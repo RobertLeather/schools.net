@@ -403,7 +403,7 @@ GET  /api/v1/platform/tenants
 
 ### Experience
 
-- Reactive SPA; Blazor FluentUI for chrome and forms. Website chrome is a left navigation panel (icon plus label, collapsible to icons on desktop; labelled drawer on narrow viewports).
+- Reactive SPA; Blazor FluentUI for chrome and forms. Website chrome is a fixed top status bar (heading, language, sign-in/out) plus a left navigation panel (icon plus label, collapsible to icons on desktop; labelled drawer on narrow viewports).
 - Include third-party JavaScript from **cdnjs** only.
 - Usable from 360px; dates UTC ISO-8601 in storage.
 - **Multi-language:** website and API ship with English, Welsh, Spanish, and Bulgarian; architecture allows additional languages without feature rewrites (see §5.2a).
@@ -447,7 +447,7 @@ Phase 0 remaining foundation work is on branch `phase0-remaining-foundation`. Ch
 - [x] Pupil create/read/update API with core identity, year group, and registration group (REC-01); stable pupil/staff UUIDs (REC-05)
 - [x] SSO IdP config stored; local login/invite/logout/`/me` work (SEC-03 config, SEC-04 hash + lockout)
 - [x] Audit events for admin actions; `/healthz` and `/readyz`; OpenAPI for `/api/v1` (SEC-05)
-- [x] Fluent UI shell (left navigation panel, collapse to icons on desktop, labelled hamburger drawer ≤720px); module registry seeded (`portal-shell`, `mis-core`)
+- [x] Fluent UI shell (fixed top status bar with heading, language, and sign-in/out; left navigation panel, collapse to icons on desktop, labelled hamburger drawer ≤720px); module registry seeded (`portal-shell`, `mis-core`)
 - [x] Website and API support English, Welsh, Spanish, and Bulgarian (I18N-01–I18N-05); language switcher works; README documents how to add a language
 - [x] Website and API unit-test suites exist, are runnable, and cover Phase 0 behaviour (TEST-01, TEST-02); Domain unit tests (TEST-04)
 - [x] Page inventory documents AAA target (≥80%) vs AA floor; open-source a11y suite (axe-core) is runnable (A11Y-01, A11Y-02, A11Y-05)

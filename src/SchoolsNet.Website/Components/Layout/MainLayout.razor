@@ -13,7 +13,7 @@
 <a class="skip-link" href="#main-content">@L["SkipToContent"]</a>
 
 <div class="app-shell" @onkeydown="OnShellKeyDown">
-    <div class="app-topbar">
+    <header class="app-header">
         <button type="button"
                 class="app-menu-toggle"
                 aria-expanded="@navOpen"
@@ -23,8 +23,47 @@
             <span class="app-menu-toggle__icon" aria-hidden="true"></span>
             <span class="visually-hidden">@(navOpen ? L["CloseMenu"] : L["OpenMenu"])</span>
         </button>
-        <span class="app-topbar__title">schools.net</span>
-    </div>
+        <a class="app-brand" href="/" aria-label="@L["AppTitle"]">
+            <span class="app-logo" aria-hidden="true">S</span>
+            <span class="app-title">schools.net</span>
+        </a>
+        <div class="app-header__end">
+            @if (!string.IsNullOrEmpty(Session.TenantSlug))
+            {
+                <span class="tenant-chip">@Session.TenantSlug</span>
+            }
+
+            <label class="lang-select">
+                <span class="visually-hidden">@L["Language"]</span>
+                <select @bind="SelectedLanguage" @bind:after="OnLanguageChangedAsync" aria-label="@L["Language"]">
+                    @foreach (var lang in LanguageService.Supported)
+                    {
+                        <option value="@lang">@lang</option>
+                    }
+                </select>
+            </label>
+
+            @if (Session.IsAuthenticated)
+            {
+                <span class="signed-in">@Session.DisplayName</span>
+                <button type="button" class="action-btn" title="@L["NavLogout"]" @onclick="LogoutAsync">
+                    <span class="app-nav__icon" aria-hidden="true">
+                        <FluentIcon Icon="@(Icons.Regular.Size20.SignOut)" Color="Color.Custom" CustomColor="currentColor" />
+                    </span>
+                    <span class="app-header__action-label">@L["NavLogout"]</span>
+                </button>
+            }
+            else
+            {
+                <a class="action-btn action-btn--primary" href="@LoginHref" title="@L["NavLogin"]">
+                    <span class="app-nav__icon" aria-hidden="true">
+                        <FluentIcon Icon="@(Icons.Regular.Size20.Person)" Color="Color.Custom" CustomColor="currentColor" />
+                    </span>
+                    <span class="app-header__action-label">@L["NavLogin"]</span>
+                </a>
+            }
+        </div>
+    </header>
 
     @if (navOpen)
     {
@@ -33,11 +72,6 @@
 
     <aside id="app-sidebar"
            class="app-sidebar @(navOpen ? "app-sidebar--open" : null) @(navCollapsed ? "app-sidebar--collapsed" : null)">
-        <a class="app-brand" href="/" aria-label="@L["AppTitle"]">
-            <span class="app-logo" aria-hidden="true">S</span>
-            <span class="app-title app-sidebar-label">schools.net</span>
-        </a>
-
         <button type="button"
                 class="app-sidebar-collapse"
                 aria-expanded="@(navCollapsed ? "false" : "true")"
@@ -89,43 +123,6 @@
                 <span class="app-sidebar-label">@L["NavSettings"]</span>
             </NavLink>
         </nav>
-
-        <div class="app-sidebar__end">
-            @if (!string.IsNullOrEmpty(Session.TenantSlug))
-            {
-                <span class="tenant-chip">@Session.TenantSlug</span>
-            }
-
-            <label class="lang-select">
-                <span class="visually-hidden">@L["Language"]</span>
-                <select @bind="SelectedLanguage" @bind:after="OnLanguageChangedAsync" aria-label="@L["Language"]">
-                    @foreach (var lang in LanguageService.Supported)
-                    {
-                        <option value="@lang">@lang</option>
-                    }
-                </select>
-            </label>
-
-            @if (Session.IsAuthenticated)
-            {
-                <span class="signed-in">@Session.DisplayName</span>
-                <button type="button" class="action-btn" title="@L["NavLogout"]" @onclick="LogoutAsync">
-                    <span class="app-nav__icon" aria-hidden="true">
-                        <FluentIcon Icon="@(Icons.Regular.Size20.SignOut)" Color="Color.Custom" CustomColor="currentColor" />
-                    </span>
-                    <span class="app-sidebar-label">@L["NavLogout"]</span>
-                </button>
-            }
-            else
-            {
-                <a class="action-btn action-btn--primary" href="@LoginHref" title="@L["NavLogin"]">
-                    <span class="app-nav__icon" aria-hidden="true">
-                        <FluentIcon Icon="@(Icons.Regular.Size20.Person)" Color="Color.Custom" CustomColor="currentColor" />
-                    </span>
-                    <span class="app-sidebar-label">@L["NavLogin"]</span>
-                </a>
-            }
-        </div>
     </aside>
 
     <main id="main-content" class="app-main" tabindex="-1">
