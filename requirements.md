@@ -99,16 +99,16 @@ Do not introduce a second application language for the website or API. Stick to 
 
 ## 3. Development phases
 
-| Phase | Name | Goal |
-| --- | --- | --- |
-| **0** | Platform foundation | DDD + shared Domain library, tenancy, per-school PostgreSQL databases, Redis session store, SSO/security baseline, core people records, roles, audit, multi-language (EN/CY/ES/BG), WCAG 2.2 a11y tests, health, Compose-on-Podman |
-| **1** | Core MIS — attendance & behaviour | Daily registers, trends/intervention signals, behaviour incidents; SEND/safeguarding fields with behaviour |
-| **2** | Core MIS — meals & statutory | Meal register/eligibility; School Census & SWF Census collect/validate/submit; statutory assessments; CTF/S2S |
-| **3** | Core MIS — reporting | Operational and decision-making reports over MIS data |
-| **4** | Primary components | PASS Tracker (EYFS–KS2), MIS→Tracker assessment feed, role views (teacher, SBM, SLT, MAT) |
-| **5** | Secondary components | PASS Analytics (KS3–5), Pupil Progress; secondary MIS essentials with early adopters |
-| **6** | Engagement & operations | School Website (DfE-compliant), Communicate (TheHub), Events, PASS Observe, MAT dashboards |
-| **Later** | Out of scope | Education App / Parent App; PostgreSQL HA / resilient topology |
+| Phase | Name | Goal | Status |
+| --- | --- | --- | --- |
+| **0** | Platform foundation | DDD + shared Domain library, tenancy, per-school PostgreSQL databases, Redis session store, SSO/security baseline, core people records, roles, audit, multi-language (EN/CY/ES/BG), WCAG 2.2 a11y tests, health, Compose-on-Podman | **In progress** — completed vs remaining in §9 |
+| **1** | Core MIS — attendance & behaviour | Daily registers, trends/intervention signals, behaviour incidents; SEND/safeguarding fields with behaviour | Not started |
+| **2** | Core MIS — meals & statutory | Meal register/eligibility; School Census & SWF Census collect/validate/submit; statutory assessments; CTF/S2S | Not started |
+| **3** | Core MIS — reporting | Operational and decision-making reports over MIS data | Not started |
+| **4** | Primary components | PASS Tracker (EYFS–KS2), MIS→Tracker assessment feed, role views (teacher, SBM, SLT, MAT) | Not started |
+| **5** | Secondary components | PASS Analytics (KS3–5), Pupil Progress; secondary MIS essentials with early adopters | Not started |
+| **6** | Engagement & operations | School Website (DfE-compliant), Communicate (TheHub), Events, PASS Observe, MAT dashboards | Not started |
+| **Later** | Out of scope | Education App / Parent App; PostgreSQL HA / resilient topology | Out of scope |
 
 Phase dependencies: 0 → 1 → 2 → 3 for Core MIS. Phase 4 needs Phase 0 people/assessment hooks and benefits from Phase 2 statutory assessments. Phase 5 needs Phase 0–3 data. Phase 6 consumes MIS identity and pupil/parent contacts from Phase 0+.
 
@@ -160,72 +160,74 @@ Priority: **Must** / **Should** / **Could**. **Phase** is when it must work.
 
 ### 5.1 Security, access, and compliance (Phase 0+)
 
-| ID | Requirement | Pri | Phase | Acceptance |
-| --- | --- | --- | --- | --- |
-| SEC-01 | Multi-tenant isolation via per-school DB | Must | 0 | Each school has its own PostgreSQL database; automated tests prove requests for school A cannot read/write school B’s database; aligns with DfE secure data segmentation |
-| SEC-01a | School DB provisioning | Must | 0 | Creating a tenant creates and migrates a dedicated school database and registers `database_name` in the platform catalog |
-| SEC-02 | Role-based access control | Must | 0 | Right information shown to right role; deny by default |
-| SEC-03 | Single sign-on (OIDC/SAML) | Must | 0 config / 1 live | Tenant stores IdP metadata; at least one sandbox OIDC login path |
-| SEC-04 | Local invite/password fallback | Must | 0 | Modern hash (Argon2id or bcrypt cost ≥ 12); lockout; rate limits |
-| SEC-04a | Redis session management | Must | 0 | Auth/session state stored in Redis so multiple website and API instances share sessions; logout revokes the Redis-backed session |
-| SEC-05 | Audit trail | Must | 0 | Admin and sensitive data changes logged with actor, tenant, timestamp |
-| SEC-06 | UK GDPR / DPA 2018 design | Must | 0 | Data minimisation, purpose limitation, retention hooks documented |
-| SEC-07 | ISO 27001-aligned controls | Must | 0–2 | Secrets from env; TLS non-local; access logging; documented backup/restore; vulnerability and change practices in README/runbooks |
-| SEC-08 | Sensitive record protection | Must | 1 | SEND/safeguarding fields restricted to authorised roles (e.g. SENCO, DSL) |
+Status: **Done** (acceptance met) · **Partial** (in repo, gaps remain) · **Open** (not started) · **Ongoing** (every-phase rule) · **—** (later phase).
+
+| ID | Requirement | Pri | Phase | Status | Acceptance |
+| --- | --- | --- | --- | --- | --- |
+| SEC-01 | Multi-tenant isolation via per-school DB | Must | 0 | Partial | Each school has its own PostgreSQL database; automated tests prove requests for school A cannot read/write school B’s database; aligns with DfE secure data segmentation |
+| SEC-01a | School DB provisioning | Must | 0 | Done | Creating a tenant creates and migrates a dedicated school database and registers `database_name` in the platform catalog |
+| SEC-02 | Role-based access control | Must | 0 | Partial | Right information shown to right role; deny by default |
+| SEC-03 | Single sign-on (OIDC/SAML) | Must | 0 config / 1 live | Done (config) | Tenant stores IdP metadata; at least one sandbox OIDC login path |
+| SEC-04 | Local invite/password fallback | Must | 0 | Partial | Modern hash (Argon2id or bcrypt cost ≥ 12); lockout; rate limits |
+| SEC-04a | Redis session management | Must | 0 | Done | Auth/session state stored in Redis so multiple website and API instances share sessions; logout revokes the Redis-backed session |
+| SEC-05 | Audit trail | Must | 0 | Done | Admin and sensitive data changes logged with actor, tenant, timestamp |
+| SEC-06 | UK GDPR / DPA 2018 design | Must | 0 | Open | Data minimisation, purpose limitation, retention hooks documented |
+| SEC-07 | ISO 27001-aligned controls | Must | 0–2 | Partial | Secrets from env; TLS non-local; access logging; documented backup/restore; vulnerability and change practices in README/runbooks |
+| SEC-08 | Sensitive record protection | Must | 1 | — | SEND/safeguarding fields restricted to authorised roles (e.g. SENCO, DSL) |
 
 ### 5.2 Pupil, parent, and staff records (Phase 0)
 
-| ID | Requirement | Pri | Phase | Acceptance |
-| --- | --- | --- | --- | --- |
-| REC-01 | Pupil record | Must | 0 | Create/read/update pupil with core identity, year group, registration group |
-| REC-02 | Parent/carer contacts | Must | 0 | Link contacts to pupils with relationship and priority |
-| REC-03 | Staff record | Must | 0 | Staff linked to user account and basic employment fields needed for later SWF |
-| REC-04 | Role-filtered views | Must | 0 | Teacher sees teaching-relevant fields; SBM/admin sees admin fields; DSL/SENCO see protected fields when authorised |
-| REC-05 | One secure record | Must | 0 | Single pupil/staff ID reused by attendance, behaviour, meals, returns, modules |
+| ID | Requirement | Pri | Phase | Status | Acceptance |
+| --- | --- | --- | --- | --- | --- |
+| REC-01 | Pupil record | Must | 0 | Done | Create/read/update pupil with core identity, year group, registration group |
+| REC-02 | Parent/carer contacts | Must | 0 | Partial | Link contacts to pupils with relationship and priority |
+| REC-03 | Staff record | Must | 0 | Partial | Staff linked to user account and basic employment fields needed for later SWF |
+| REC-04 | Role-filtered views | Must | 0 | Partial | Teacher sees teaching-relevant fields; SBM/admin sees admin fields; DSL/SENCO see protected fields when authorised |
+| REC-05 | One secure record | Must | 0 | Done | Single pupil/staff ID reused by attendance, behaviour, meals, returns, modules |
 
 ### 5.2a Internationalisation — website and API (Phase 0)
 
 Both the **website** and the **API** must support multiple languages from Phase 0.
 
-| ID | Requirement | Pri | Phase | Acceptance |
-| --- | --- | --- | --- | --- |
-| I18N-01 | Launch languages | Must | 0 | English (`en`), Welsh (`cy`), Spanish (`es`), and Bulgarian (`bg`) are fully selectable for UI chrome and user-facing API messages |
-| I18N-02 | Language selection | Must | 0 | User (or tenant default) can choose language; preference persists across sessions (cookie/profile); `Accept-Language` respected as fallback |
-| I18N-03 | Website localisation | Must | 0 | All Phase 0 website strings (login, shell, settings, records UI) come from resource files / localisation pipeline — no hard-coded user-facing copy in one language only |
-| I18N-04 | API localisation | Must | 0 | User-facing API error and validation `message` values are localised for the request language; stable `error.code` remains language-independent |
-| I18N-05 | Extensible language pack | Must | 0 | Adding a new language is done by adding resource packs (and registering the culture) without rewriting features; document the add-language steps in README |
-| I18N-06 | Locale-aware formatting | Should | 0 | Dates/numbers displayed per selected culture; storage remains UTC ISO-8601 and culture-neutral in the database |
-| I18N-07 | Tenant default language | Should | 0 | School admin can set a default language for the tenant; users may override |
+| ID | Requirement | Pri | Phase | Status | Acceptance |
+| --- | --- | --- | --- | --- | --- |
+| I18N-01 | Launch languages | Must | 0 | Done | English (`en`), Welsh (`cy`), Spanish (`es`), and Bulgarian (`bg`) are fully selectable for UI chrome and user-facing API messages |
+| I18N-02 | Language selection | Must | 0 | Done | User (or tenant default) can choose language; preference persists across sessions (cookie/profile); `Accept-Language` respected as fallback |
+| I18N-03 | Website localisation | Must | 0 | Done | All Phase 0 website strings (login, shell, settings, records UI) come from resource files / localisation pipeline — no hard-coded user-facing copy in one language only |
+| I18N-04 | API localisation | Must | 0 | Done | User-facing API error and validation `message` values are localised for the request language; stable `error.code` remains language-independent |
+| I18N-05 | Extensible language pack | Must | 0 | Done | Adding a new language is done by adding resource packs (and registering the culture) without rewriting features; document the add-language steps in README |
+| I18N-06 | Locale-aware formatting | Should | 0 | Open | Dates/numbers displayed per selected culture; storage remains UTC ISO-8601 and culture-neutral in the database |
+| I18N-07 | Tenant default language | Should | 0 | Partial | School admin can set a default language for the tenant; users may override |
 
 Initial cultures: **English, Welsh, Spanish, Bulgarian**. Further languages are expected after Phase 0 via I18N-05.
 
 ### 5.2b Domain-Driven Design and shared Domain library (Phase 0+)
 
-| ID | Requirement | Pri | Phase | Acceptance |
-| --- | --- | --- | --- | --- |
-| DDD-01 | Domain-Driven Design | Must | 0 | Solution is structured around DDD: bounded contexts, aggregates/entities/value objects, and application use cases sitting outside the Domain model. Controllers and Blazor pages orchestrate; they do not own core business invariants. |
-| DDD-02 | Shared Domain class library | Must | 0 | A single Domain class library contains **all shared domain objects** used by website and API. Both host projects reference it. No duplicate copies of shared entities/VOs/enums across projects. |
-| DDD-03 | Domain purity | Must | 0 | Domain project has no dependency on ASP.NET, EF Core, Redis clients, or Blazor. Persistence and UI adapters live in Infrastructure / presentation projects. |
-| DDD-04 | New features extend Domain | Must | every | New MIS capabilities add or extend types in the Domain library (and Application) before wiring API/UI; PRs cite the bounded context touched. |
+| ID | Requirement | Pri | Phase | Status | Acceptance |
+| --- | --- | --- | --- | --- | --- |
+| DDD-01 | Domain-Driven Design | Must | 0 | Done | Solution is structured around DDD: bounded contexts, aggregates/entities/value objects, and application use cases sitting outside the Domain model. Controllers and Blazor pages orchestrate; they do not own core business invariants. |
+| DDD-02 | Shared Domain class library | Must | 0 | Done | A single Domain class library contains **all shared domain objects** used by website and API. Both host projects reference it. No duplicate copies of shared entities/VOs/enums across projects. |
+| DDD-03 | Domain purity | Must | 0 | Done | Domain project has no dependency on ASP.NET, EF Core, Redis clients, or Blazor. Persistence and UI adapters live in Infrastructure / presentation projects. |
+| DDD-04 | New features extend Domain | Must | every | Ongoing | New MIS capabilities add or extend types in the Domain library (and Application) before wiring API/UI; PRs cite the bounded context touched. |
 
 ### 5.2c Unit testing — website and API (Phase 0+)
 
-| ID | Requirement | Pri | Phase | Acceptance |
-| --- | --- | --- | --- | --- |
-| TEST-01 | API unit tests | Must | 0 | API project has an automated unit-test suite; Phase 0 domain/auth/tenant-routing logic covered; suite runs in CI (or documented local `test` command) and fails the build on failure |
-| TEST-02 | Website unit tests | Must | 0 | Website project has an automated unit-test suite; Phase 0 components/services (e.g. localisation, tenant bootstrap consumption) covered; suite runs in CI (or documented local `test` command) and fails the build on failure |
-| TEST-03 | Tests per phase | Must | every | Each phase adds unit tests for new website and API behaviour before that phase is accepted |
-| TEST-04 | Domain unit tests | Must | 0 | Domain (and Application) invariants have unit tests in a dedicated test project; aggregate rules tested without a database |
+| ID | Requirement | Pri | Phase | Status | Acceptance |
+| --- | --- | --- | --- | --- | --- |
+| TEST-01 | API unit tests | Must | 0 | Done | API project has an automated unit-test suite; Phase 0 domain/auth/tenant-routing logic covered; suite runs in CI (or documented local `test` command) and fails the build on failure |
+| TEST-02 | Website unit tests | Must | 0 | Done | Website project has an automated unit-test suite; Phase 0 components/services (e.g. localisation, tenant bootstrap consumption) covered; suite runs in CI (or documented local `test` command) and fails the build on failure |
+| TEST-03 | Tests per phase | Must | every | Ongoing | Each phase adds unit tests for new website and API behaviour before that phase is accepted |
+| TEST-04 | Domain unit tests | Must | 0 | Done | Domain (and Application) invariants have unit tests in a dedicated test project; aggregate rules tested without a database |
 
 ### 5.2d Accessibility — WCAG 2.2 (Phase 0+)
 
-| ID | Requirement | Pri | Phase | Acceptance |
-| --- | --- | --- | --- | --- |
-| A11Y-01 | WCAG 2.2 Level AAA target | Must | 0 | The website targets **WCAG 2.2 Level AAA** for **at least 80%** of in-scope pages/views (by page inventory). Remaining pages meet **WCAG 2.2 Level AA** as a floor. Document the inventory and which pages are in the AAA 80% set. |
-| A11Y-02 | Open-source automated a11y tests | Must | 0 | Compliance is checked with **open-source** tooling (no paid-only gate). Baseline stack: **axe-core** (e.g. `@axe-core/playwright` or equivalent) and/or **Pa11y** / **pa11y-ci**, run against key routes. Prefer axe tags covering WCAG 2.2 including AAA rules where the engine provides them (`wcag2a`, `wcag2aa`, `wcag2aaa`, `wcag21a`, `wcag21aa`, `wcag22aa`, and AAA tags as available). |
-| A11Y-03 | A11y tests in the pipeline | Must | 0 | Accessibility suite is runnable via a documented command and fails CI (or the documented gate) on serious/critical automated violations for AAA-target pages. |
-| A11Y-04 | Coverage of new UI | Must | every | Each phase that adds website UI extends the a11y page inventory and automated scans; do not ship new primary flows without an a11y scan entry. |
-| A11Y-05 | Manual / residual checks | Should | 0 | README notes that automated tools catch only a subset of WCAG issues; include a short manual checklist (keyboard, focus, zoom, screen-reader smoke) for AAA criteria that tools cannot fully assert. |
+| ID | Requirement | Pri | Phase | Status | Acceptance |
+| --- | --- | --- | --- | --- | --- |
+| A11Y-01 | WCAG 2.2 Level AAA target | Must | 0 | Done | The website targets **WCAG 2.2 Level AAA** for **at least 80%** of in-scope pages/views (by page inventory). Remaining pages meet **WCAG 2.2 Level AA** as a floor. Document the inventory and which pages are in the AAA 80% set. |
+| A11Y-02 | Open-source automated a11y tests | Must | 0 | Done | Compliance is checked with **open-source** tooling (no paid-only gate). Baseline stack: **axe-core** (e.g. `@axe-core/playwright` or equivalent) and/or **Pa11y** / **pa11y-ci**, run against key routes. Prefer axe tags covering WCAG 2.2 including AAA rules where the engine provides them (`wcag2a`, `wcag2aa`, `wcag2aaa`, `wcag21a`, `wcag21aa`, `wcag22aa`, and AAA tags as available). |
+| A11Y-03 | A11y tests in the pipeline | Must | 0 | Partial | Accessibility suite is runnable via a documented command and fails CI (or the documented gate) on serious/critical automated violations for AAA-target pages. |
+| A11Y-04 | Coverage of new UI | Must | every | Ongoing | Each phase that adds website UI extends the a11y page inventory and automated scans; do not ship new primary flows without an a11y scan entry. |
+| A11Y-05 | Manual / residual checks | Should | 0 | Done | README notes that automated tools catch only a subset of WCAG issues; include a short manual checklist (keyboard, focus, zoom, screen-reader smoke) for AAA criteria that tools cannot fully assert. |
 
 Design and Fluent UI usage must support keyboard access, visible focus, labelled controls, sufficient contrast (including AAA contrast where targeted), and landmarks on login, shell, and settings from Phase 0.
 
@@ -431,20 +433,38 @@ GET  /api/v1/platform/tenants
 
 ### Phase 0 — Platform foundation
 
-- [ ] Solution targets **.NET 10** (`net10.0`); website and API are C#
-- [ ] Shared Domain class library exists; website and API reference it; Domain has no infrastructure dependencies (DDD-01–DDD-03)
-- [ ] Podman Compose brings up separate `website`, `api`, `db`, and `redis` containers
-- [ ] Platform catalog DB plus a dedicated PostgreSQL database per sample school
-- [ ] Two sample tenants on separate school DBs; user in A cannot access B (automated test)
-- [ ] Tenant provision creates/migrates a new school database (SEC-01a)
-- [ ] Sessions stored in Redis; logout revokes Redis session (SEC-04a)
-- [ ] Pupil, parent/carer, and staff records CRUD with role-filtered fields
-- [ ] SSO config stored; local login/invite/logout/`/me` work
-- [ ] Audit events for admin actions; `/healthz` and `/readyz`; OpenAPI for `/api/v1`
-- [ ] Fluent UI shell; JS from cdnjs; module registry seeded
-- [ ] Website and API support English, Welsh, Spanish, and Bulgarian (I18N-01–I18N-05); language switcher works; README documents how to add a language
-- [ ] Website and API unit-test suites exist, are runnable, and cover Phase 0 behaviour (TEST-01, TEST-02)
-- [ ] Page inventory documents AAA target (≥80%) vs AA floor; open-source a11y suite (axe-core and/or Pa11y) runs and gates serious violations on AAA-target Phase 0 routes (A11Y-01–A11Y-03)
+Phase 0 is **in progress**. Checked items are in the repo; unchecked items still block Phase 0 acceptance.
+
+**Done**
+
+- [x] Solution targets **.NET 10** (`net10.0`); website and API are C#
+- [x] Shared Domain class library exists; website and API reference it; Domain has no infrastructure dependencies (DDD-01–DDD-03)
+- [x] Podman Compose brings up separate `website`, `api`, `db`, and `redis` containers
+- [x] Platform catalog DB plus a dedicated PostgreSQL database per sample school
+- [x] Two sample tenants on separate school DBs (`oak` → `school_oak`, `river` → `school_river`)
+- [x] Tenant provision creates/migrates a new school database (SEC-01a)
+- [x] Sessions stored in Redis; logout revokes Redis session (SEC-04a)
+- [x] Pupil create/read/update API with core identity, year group, and registration group (REC-01); stable pupil/staff UUIDs (REC-05)
+- [x] SSO IdP config stored; local login/invite/logout/`/me` work (SEC-03 config, SEC-04 hash + lockout)
+- [x] Audit events for admin actions; `/healthz` and `/readyz`; OpenAPI for `/api/v1` (SEC-05)
+- [x] Fluent UI shell; module registry seeded (`portal-shell`, `mis-core`)
+- [x] Website and API support English, Welsh, Spanish, and Bulgarian (I18N-01–I18N-05); language switcher works; README documents how to add a language
+- [x] Website and API unit-test suites exist, are runnable, and cover Phase 0 behaviour (TEST-01, TEST-02); Domain unit tests (TEST-04)
+- [x] Page inventory documents AAA target (≥80%) vs AA floor; open-source a11y suite (axe-core) is runnable (A11Y-01, A11Y-02, A11Y-05)
+
+**Remaining**
+
+- [ ] Automated test that a user in tenant A cannot read/write tenant B’s database (SEC-01)
+- [ ] Parent/carer contact list/read UI and full link workflow on the website (REC-02)
+- [ ] Staff linked to a user account via API (REC-03); staff update/get-by-id
+- [ ] Role-filtered pupil fields applied on API read paths and UI (REC-04, SEC-02)
+- [ ] Login/invite **rate limits** (SEC-04)
+- [ ] UK GDPR / DPA 2018 design notes: data minimisation, purpose limitation, retention hooks (SEC-06)
+- [ ] Remaining ISO 27001-aligned runbook items: access logging, vulnerability and change practices (SEC-07)
+- [ ] Third-party JavaScript from **cdnjs**
+- [ ] Locale-aware date/number formatting (I18N-06)
+- [ ] School-admin UI to set tenant default language (I18N-07)
+- [ ] A11y gate on all AAA-target Phase 0 routes (authenticated pages included) and CI or equivalent documented pipeline failure (A11Y-03)
 
 ### Phase 1 — Attendance & behaviour
 

@@ -23,9 +23,19 @@ School MIS platform (C# / .NET 10, Domain-Driven Design, shared Domain library) 
 
 ## Quick start (Podman)
 
+Full stack (website, API, PostgreSQL, Redis):
+
 ```bash
 podman compose up --build
 ```
+
+PostgreSQL and Redis only (`compose-dev.yaml`), for running the API and website on the host:
+
+```bash
+podman compose -f compose-dev.yaml up --build -d
+```
+
+Stop the data services with `podman compose -f compose-dev.yaml down`. Do not run `compose.yaml` and `compose-dev.yaml` at the same time (same ports and container names).
 
 - Website: http://localhost:8081
 - API: http://localhost:8080
@@ -41,14 +51,17 @@ Demo tenants (separate school databases):
 
 Pass tenant via header `X-Tenant-Slug: oak` or website `?tenant=oak`.
 
-## Local run without containers
+## Local run without application containers
 
-Start PostgreSQL 16 and Redis 7, then:
+Start PostgreSQL 16 and Redis 7 with `compose-dev.yaml`, then run the API and website on the host:
 
 ```bash
+podman compose -f compose-dev.yaml up --build -d
 dotnet run --project src/SchoolsNet.Api
 dotnet run --project src/SchoolsNet.Website
 ```
+
+The API uses `localhost:5432` (platform DB) and `localhost:6379` (Redis) from `src/SchoolsNet.Api/appsettings.json`. The website calls the API at `http://localhost:8080`.
 
 ## Tests
 

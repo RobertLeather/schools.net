@@ -1,0 +1,51 @@
+# Podman Compose — local data services only (PostgreSQL + Redis)
+# Usage: podman compose -f compose-dev.yaml up --build -d
+# Run the API and website on the host with `dotnet run` against these containers.
+# Do not start this file and compose.yaml at the same time (same ports and container names).
+
+name: schoolsnet
+
+services:
+  db:
+    image: docker.io/library/postgres:16-alpine
+    container_name: schoolsnet-db
+    environment:
+      POSTGRES_USER: schoolsnet
+      POSTGRES_PASSWORD: schoolsnet_dev_password
+      POSTGRES_DB: platform
+    ports:
+      - "5432:5432"
+    volumes:
+      - schoolsnet-pgdata:/var/lib/postgresql/data
+    # Init SQL is applied by DemoDataSeeder / provisioner (Podman SELinux often blocks :ro bind mounts into entrypoint).
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U schoolsnet -d platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - schoolsnet
+
+  redis:
+    image: docker.io/library/redis:7-alpine
+    container_name: schoolsnet-redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - schoolsnet-redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - schoolsnet
+
+volumes:
+  schoolsnet-pgdata:
+  schoolsnet-redis:
+
+networks:
+  schoolsnet:
+    driver: bridge
