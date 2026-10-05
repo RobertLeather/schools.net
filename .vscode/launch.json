@@ -1,0 +1,27 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "SchoolsNet.Api",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/src/SchoolsNet.Api/SchoolsNet.Api.csproj"
+    },
+    {
+      "name": "SchoolsNet.Website",
+      "type": "dotnet",
+      "request": "launch",
+      "projectPath": "${workspaceFolder}/src/SchoolsNet.Website/SchoolsNet.Website.csproj"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "api and web",
+      "configurations": [
+        "SchoolsNet.Api",
+        "SchoolsNet.Website"
+      ],
+      "stopAll": true
+    }
+  ]
+}
