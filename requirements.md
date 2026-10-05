@@ -4,7 +4,7 @@
 >
 > Product: multi-tenant Management Information System (MIS) for UK schools, with primary-focused assessment tools, secondary analytics, and shared engagement/operations modules on one platform.
 >
-> Stack (retained): Blazor FluentUI website, HTTP API, PostgreSQL, Redis — each in its own container. Development uses Podman. JavaScript packages via cdnjs. Redis holds shared session state so multiple website and API instances can run against PostgreSQL.
+> Stack: **C# on .NET 10** with **Domain-Driven Design** — shared Domain class library, Blazor FluentUI website, HTTP API, PostgreSQL, Redis — each runtime service in its own container. Development uses Podman. JavaScript packages via cdnjs. Redis holds shared session state so multiple website and API instances can run against PostgreSQL.
 
 ---
 
@@ -16,6 +16,7 @@
 - Website UI targets **WCAG 2.2 Level AAA** for at least 80% of pages; verify with open-source a11y tooling (A11Y-01–A11Y-04).
 - Tenant isolation is non-negotiable: each school has its own PostgreSQL database. A cross-school data leak is a release blocker.
 - Prefer extension points over hard-coding school-specific behaviour.
+- Use **Domain-Driven Design**. Put all shared domain objects in the shared **Domain** class library (DDD-01, DDD-02).
 - Work only the phase the user names. Later phases are planning context, not permission to build.
 
 ---
@@ -70,21 +71,29 @@ The platform is the system of record for school operational and statutory data. 
 - A **platform (catalog) database** holds tenant registry, MAT groupings, routing (slug → database name), and platform-operator config. After resolving the tenant, the API opens a connection to that school’s database for all school-scoped work.
 - Tenant resolved from **Host** (`{slug}.portal.example`) and/or path prefix; bind tenant **and school DB connection** to every authenticated request.
 - API instances are otherwise stateless (durable data in PostgreSQL; shared session state in Redis). Background jobs allowed for census export, CTF generation, SMS/email queues (document and containerise workers if introduced).
-- UI is a reactive SPA (Blazor FluentUI). Business logic lives in the API.
+- UI is a reactive SPA (Blazor FluentUI on **.NET 10**). API is **ASP.NET Core on .NET 10**. All application code is **C#**.
+- **Domain-Driven Design (DDD):** model the MIS as bounded contexts (e.g. identity/tenancy, pupils, attendance, behaviour). Express ubiquitous language in code. Keep domain logic in the domain model — not only in controllers or Blazor pages.
+- **Shared Domain class library:** one .NET class library (e.g. `SchoolsNet.Domain`) holds **all shared domain objects** — entities, value objects, aggregates, domain events, repository ports/interfaces, and shared enums/IDs. Website and API both reference this library. Do not duplicate shared types across projects; do not put infrastructure (EF, Redis, HTTP) inside the Domain project.
+- Typical solution shape: `Domain` ← `Application` (use cases) ← `Infrastructure` (PostgreSQL, Redis) ← `Api` / `Website` (or Api and Website depending on Application + Infrastructure). Adjust project names to the repo, but keep the Domain library free of UI and persistence concerns.
 - **Website and API are multi-language** from Phase 0: English, Welsh, Spanish, Bulgarian, with resource packs so further languages can be added later.
 - **JavaScript packages load from cdnjs** (cdnjs.cloudflare.com), not from a local npm/bundler pipeline for third-party scripts.
 - **Out of scope:** evolving the single PostgreSQL server into a more resilient HA/clustered production topology. This programme assumes one PostgreSQL server (with per-school databases) suitable for development and initial deployment.
 
-| Layer | Default |
+| Layer | Mandate |
 | --- | --- |
-| Frontend | Blazor Web App + Fluent UI for Blazor (`Microsoft.FluentUI.AspNetCore.Components`), own container; scale out to N instances |
+| Language / runtime | **C#** on **.NET 10** for website, API, Domain, and test projects |
+| Architecture | **Domain-Driven Design**; shared **Domain** class library for all shared objects |
+| Domain | Class library: entities, value objects, aggregates, domain events, ports — no EF/Redis/HTTP dependencies |
+| Frontend | Blazor Web App (.NET 10) + Fluent UI for Blazor (`Microsoft.FluentUI.AspNetCore.Components`), own container; scale out to N instances; references Domain (and Application as needed) |
 | JS packages | cdnjs script/link tags |
-| Backend | HTTP API with OpenAPI from code, own container; scale out to N instances |
+| Backend | ASP.NET Core HTTP API (.NET 10) with OpenAPI from code, own container; scale out to N instances; references Domain / Application / Infrastructure |
 | DB | PostgreSQL 16+ in own container; **one database per school** plus a platform catalog DB; forward migrations applied per school DB |
 | Session store | **Redis** in own container — shared session management across website/API instances |
 | Orchestration (dev) | Podman + Compose file (`website`, `api`, `db`, `redis`) |
 | Auth | SSO (OIDC/SAML) + local fallback; sessions in Redis; HttpOnly Secure cookies or access + rotating refresh |
 | IDs | UUID v4 / v7 for tenants, people, modules; retain DfE / UPN / ULN / Staff ID where statutory |
+
+Do not introduce a second application language for the website or API. Stick to C# / .NET 10.
 
 ---
 
@@ -92,7 +101,7 @@ The platform is the system of record for school operational and statutory data. 
 
 | Phase | Name | Goal |
 | --- | --- | --- |
-| **0** | Platform foundation | Tenancy, per-school PostgreSQL databases, Redis session store, SSO/security baseline, core people records, roles, audit, multi-language (EN/CY/ES/BG), WCAG 2.2 a11y tests, health, Compose-on-Podman |
+| **0** | Platform foundation | DDD + shared Domain library, tenancy, per-school PostgreSQL databases, Redis session store, SSO/security baseline, core people records, roles, audit, multi-language (EN/CY/ES/BG), WCAG 2.2 a11y tests, health, Compose-on-Podman |
 | **1** | Core MIS — attendance & behaviour | Daily registers, trends/intervention signals, behaviour incidents; SEND/safeguarding fields with behaviour |
 | **2** | Core MIS — meals & statutory | Meal register/eligibility; School Census & SWF Census collect/validate/submit; statutory assessments; CTF/S2S |
 | **3** | Core MIS — reporting | Operational and decision-making reports over MIS data |
@@ -106,6 +115,8 @@ Phase dependencies: 0 → 1 → 2 → 3 for Core MIS. Phase 4 needs Phase 0 peop
 ---
 
 ## 4. Domain model (foundation)
+
+Shared types below are implemented in the **Domain** class library (DDD-02). Persistence mappings live in Infrastructure; HTTP/Blazor DTOs may mirror Domain concepts but must not replace them.
 
 ### 4.1 Data placement
 
@@ -188,15 +199,25 @@ Both the **website** and the **API** must support multiple languages from Phase 
 
 Initial cultures: **English, Welsh, Spanish, Bulgarian**. Further languages are expected after Phase 0 via I18N-05.
 
-### 5.2b Unit testing — website and API (Phase 0+)
+### 5.2b Domain-Driven Design and shared Domain library (Phase 0+)
+
+| ID | Requirement | Pri | Phase | Acceptance |
+| --- | --- | --- | --- | --- |
+| DDD-01 | Domain-Driven Design | Must | 0 | Solution is structured around DDD: bounded contexts, aggregates/entities/value objects, and application use cases sitting outside the Domain model. Controllers and Blazor pages orchestrate; they do not own core business invariants. |
+| DDD-02 | Shared Domain class library | Must | 0 | A single Domain class library contains **all shared domain objects** used by website and API. Both host projects reference it. No duplicate copies of shared entities/VOs/enums across projects. |
+| DDD-03 | Domain purity | Must | 0 | Domain project has no dependency on ASP.NET, EF Core, Redis clients, or Blazor. Persistence and UI adapters live in Infrastructure / presentation projects. |
+| DDD-04 | New features extend Domain | Must | every | New MIS capabilities add or extend types in the Domain library (and Application) before wiring API/UI; PRs cite the bounded context touched. |
+
+### 5.2c Unit testing — website and API (Phase 0+)
 
 | ID | Requirement | Pri | Phase | Acceptance |
 | --- | --- | --- | --- | --- |
 | TEST-01 | API unit tests | Must | 0 | API project has an automated unit-test suite; Phase 0 domain/auth/tenant-routing logic covered; suite runs in CI (or documented local `test` command) and fails the build on failure |
 | TEST-02 | Website unit tests | Must | 0 | Website project has an automated unit-test suite; Phase 0 components/services (e.g. localisation, tenant bootstrap consumption) covered; suite runs in CI (or documented local `test` command) and fails the build on failure |
 | TEST-03 | Tests per phase | Must | every | Each phase adds unit tests for new website and API behaviour before that phase is accepted |
+| TEST-04 | Domain unit tests | Must | 0 | Domain (and Application) invariants have unit tests in a dedicated test project; aggregate rules tested without a database |
 
-### 5.2c Accessibility — WCAG 2.2 (Phase 0+)
+### 5.2d Accessibility — WCAG 2.2 (Phase 0+)
 
 | ID | Requirement | Pri | Phase | Acceptance |
 | --- | --- | --- | --- | --- |
@@ -336,6 +357,7 @@ Future and phase modules register without rewriting identity or tenancy:
 Rules:
 
 - Module tables live in the **school database** and FK to stable pupil/staff/user UUIDs in that DB.
+- Module domain types that are shared across hosts belong in the **Domain** class library (or a Domain project slice per bounded context still referenced as the shared Domain surface).
 - Disabled module: hide nav + API 403/404.
 - Feature flags are per school (primary vs secondary product mix).
 - Phase 0 seeds `portal-shell` (or `mis-core`) in each school DB. Later phases seed their module IDs when migrating school schemas.
@@ -409,6 +431,8 @@ GET  /api/v1/platform/tenants
 
 ### Phase 0 — Platform foundation
 
+- [ ] Solution targets **.NET 10** (`net10.0`); website and API are C#
+- [ ] Shared Domain class library exists; website and API reference it; Domain has no infrastructure dependencies (DDD-01–DDD-03)
 - [ ] Podman Compose brings up separate `website`, `api`, `db`, and `redis` containers
 - [ ] Platform catalog DB plus a dedicated PostgreSQL database per sample school
 - [ ] Two sample tenants on separate school DBs; user in A cannot access B (automated test)
@@ -466,7 +490,7 @@ GET  /api/v1/platform/tenants
 
 When asked for a phase, follow this sequence within that phase. Do not start the next phase unprompted.
 
-**Phase 0:** Compose/Podman scaffold (`website`, `api`, `db`, `redis`) → platform catalog + per-school DB provisioning → school schema migrations → users/roles/audit in school DB → pupils/contacts/staff → auth with Redis session store (invite, password, session, IdP config) → i18n resources for `en`/`cy`/`es`/`bg` on website and API → FluentUI shell + cdnjs (keyboard, focus, contrast, landmarks) → website and API unit-test projects (TEST-01, TEST-02) → open-source WCAG 2.2 a11y suite with axe-core and/or Pa11y (A11Y-01–A11Y-03) → health/OpenAPI/cross-DB isolation tests → seed two demo tenants (two school databases) + README (add-language, unit tests, a11y tests, page inventory).
+**Phase 0:** .NET 10 solution scaffold (Domain class library + Application + Infrastructure + C# website + API) with DDD boundaries → Compose/Podman (`website`, `api`, `db`, `redis`) → platform catalog + per-school DB provisioning → school schema migrations → Domain entities for users/roles/pupils/contacts/staff → auth with Redis session store (invite, password, session, IdP config) → i18n resources for `en`/`cy`/`es`/`bg` on website and API → FluentUI shell + cdnjs (keyboard, focus, contrast, landmarks) → Domain/Application + website + API unit-test projects (TEST-01, TEST-02, TEST-04) → open-source WCAG 2.2 a11y suite with axe-core and/or Pa11y (A11Y-01–A11Y-03) → health/OpenAPI/cross-DB isolation tests → seed two demo tenants (two school databases) + README (add-language, unit tests, a11y tests, page inventory, DDD project map; target framework `net10.0`).
 
 **Phase 1:** Groups/classes → attendance registers + codes + trends → behaviour incidents + timeline → SEND/safeguarding ACL fields → teacher-facing register/behaviour UI.
 
@@ -492,8 +516,10 @@ When asked for a phase, follow this sequence within that phase. Do not start the
 
 Minimum automated coverage for every phase:
 
+- Unit tests for the **Domain** (and Application) library covering aggregates and invariants without infrastructure (TEST-04)
 - Unit tests in the **API** project for new services, validators, tenant/DB routing, and auth logic
 - Unit tests in the **website** project for new components, view-models/services, and localisation behaviour
+- Shared types live only in the Domain library — tests fail review if the same entity/VO is redefined in Api or Website
 - Open-source **WCAG 2.2** scans on in-scope routes; AAA-tagged rules enabled where the engine supports them; serious/critical violations fail the gate on AAA-target pages
 - Maintained page inventory showing which routes count toward the ≥80% AAA target
 - Tenant isolation for new endpoints and UI routes, including proof that school A’s connection never serves school B’s data (separate databases)
@@ -525,6 +551,9 @@ Minimum automated coverage for every phase:
 | CTF | Common Transfer File |
 | S2S | School to School transfer service |
 | SWF | School Workforce Census |
+| .NET 10 | Required runtime/SDK for website, API, Domain, and test projects (`net10.0`) |
+| Domain library | Shared class library of all shared domain objects (entities, VOs, aggregates, events, ports) |
+| DDD | Domain-Driven Design — bounded contexts and domain model drive the design |
 | Fluent UI | UI kit via `Microsoft.FluentUI.AspNetCore.Components` |
 | cdnjs | CDN used for third-party JavaScript packages |
 
