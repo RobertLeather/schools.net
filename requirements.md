@@ -1,0 +1,542 @@
+# School MIS Platform — Implementation Requirements
+
+> Spec for agentic coding. Treat IDs as the source of truth. Do not invent scope outside the current phase unless a later phase is explicitly requested.
+>
+> Product: multi-tenant Management Information System (MIS) for UK schools, with primary-focused assessment tools, secondary analytics, and shared engagement/operations modules on one platform.
+>
+> Stack (retained): Blazor FluentUI website, HTTP API, PostgreSQL, Redis — each in its own container. Development uses Podman. JavaScript packages via cdnjs. Redis holds shared session state so multiple website and API instances can run against PostgreSQL.
+
+---
+
+## 0. How to use this file
+
+- Implement **Must** items in the active phase. **Should** items if they fit without delaying Must. **Could** items are stubs or deferred UX only.
+- Every requirement has an ID (`REC-01`, `ATT-02`, …). Tests and PR descriptions should cite IDs.
+- Both the **website** and the **API** require unit tests (TEST-01, TEST-02). New behaviour ships with unit coverage in the matching project.
+- Website UI targets **WCAG 2.2 Level AAA** for at least 80% of pages; verify with open-source a11y tooling (A11Y-01–A11Y-04).
+- Tenant isolation is non-negotiable: each school has its own PostgreSQL database. A cross-school data leak is a release blocker.
+- Prefer extension points over hard-coding school-specific behaviour.
+- Work only the phase the user names. Later phases are planning context, not permission to build.
+
+---
+
+## 1. Vision
+
+One secure platform for school data and operations:
+
+1. **Core MIS** — attendance, people records, behaviour, SEND/safeguarding, meals, statutory returns and assessments, reporting, CTF/S2S transfers, SSO and compliance-grade security. Primary use is the first delivery focus; secondary MIS essentials follow with school input.
+2. **Primary-focused components** — PASS Tracker fed by MIS assessment data; role-specific views for teachers, business managers, SLT, and MAT leaders.
+3. **Secondary-focused components** — PASS Analytics, Pupil Progress; remaining secondary MIS essentials defined with early-adopter schools (“the 30% schools actually use”).
+4. **Shared engagement and operations** — DfE-compliant school website, Communicate (TheHub), Events, PASS Observe, MAT dashboards — all linked to MIS data.
+5. **Out of this programme** — Education App / Parent App (staff and parent mobile access); hardening PostgreSQL into a more resilient/HA production topology.
+
+The platform is the system of record for school operational and statutory data. Modules share identity, tenancy, pupil/staff IDs, and audit.
+
+---
+
+## 2. Architecture
+
+```
+[Browser]
+        |
+        | HTTPS, tenant host or slug
+        v
+┌───────────────────────────────────────────────────────────────┐
+│ Podman Compose (dev) / Compose-compatible orchestrator        │
+│                                                               │
+│  [website × N]  →  [api × N]                                  │
+│  Blazor FluentUI    /api/v1                                   │
+│         │               │                                     │
+│         └───────┬───────┘                                     │
+│                 v                                             │
+│          [redis container]                                    │
+│          session management                                   │
+│                 │                                             │
+│                 v                                             │
+│          [db container]                                       │
+│          PostgreSQL server                                    │
+│   platform DB  |  school_oak DB  |  school_river DB …       │
+└───────────────────────────────────────────────────────────────┘
+        |                           |
+        v                           v
+[Object storage]            [SMTP / SMS providers]
+```
+
+- **Separate containers**: website, API, PostgreSQL, and Redis. Communicate over the container network; do not co-locate services in one container.
+- **Development runtime is Podman.** Use `podman` / `podman compose` (or `podman-compose`). Document Podman commands in the README.
+- One deployment serves many schools (tenants) and optional MAT (multi-academy trust) groupings.
+- **Horizontal scale:** multiple website and API instances may run against the same PostgreSQL server. **Redis** provides shared **session management** so auth/session state is not pinned to a single process.
+- **Database-per-school:** each school is allocated its **own PostgreSQL database** on the shared PostgreSQL server. School MIS data is segmented at the database boundary to meet DfE secure-segmentation expectations. Do not store multiple schools’ pupil/staff MIS data in one shared school schema with only a `tenant_id` column.
+- A **platform (catalog) database** holds tenant registry, MAT groupings, routing (slug → database name), and platform-operator config. After resolving the tenant, the API opens a connection to that school’s database for all school-scoped work.
+- Tenant resolved from **Host** (`{slug}.portal.example`) and/or path prefix; bind tenant **and school DB connection** to every authenticated request.
+- API instances are otherwise stateless (durable data in PostgreSQL; shared session state in Redis). Background jobs allowed for census export, CTF generation, SMS/email queues (document and containerise workers if introduced).
+- UI is a reactive SPA (Blazor FluentUI). Business logic lives in the API.
+- **Website and API are multi-language** from Phase 0: English, Welsh, Spanish, Bulgarian, with resource packs so further languages can be added later.
+- **JavaScript packages load from cdnjs** (cdnjs.cloudflare.com), not from a local npm/bundler pipeline for third-party scripts.
+- **Out of scope:** evolving the single PostgreSQL server into a more resilient HA/clustered production topology. This programme assumes one PostgreSQL server (with per-school databases) suitable for development and initial deployment.
+
+| Layer | Default |
+| --- | --- |
+| Frontend | Blazor Web App + Fluent UI for Blazor (`Microsoft.FluentUI.AspNetCore.Components`), own container; scale out to N instances |
+| JS packages | cdnjs script/link tags |
+| Backend | HTTP API with OpenAPI from code, own container; scale out to N instances |
+| DB | PostgreSQL 16+ in own container; **one database per school** plus a platform catalog DB; forward migrations applied per school DB |
+| Session store | **Redis** in own container — shared session management across website/API instances |
+| Orchestration (dev) | Podman + Compose file (`website`, `api`, `db`, `redis`) |
+| Auth | SSO (OIDC/SAML) + local fallback; sessions in Redis; HttpOnly Secure cookies or access + rotating refresh |
+| IDs | UUID v4 / v7 for tenants, people, modules; retain DfE / UPN / ULN / Staff ID where statutory |
+
+---
+
+## 3. Development phases
+
+| Phase | Name | Goal |
+| --- | --- | --- |
+| **0** | Platform foundation | Tenancy, per-school PostgreSQL databases, Redis session store, SSO/security baseline, core people records, roles, audit, multi-language (EN/CY/ES/BG), WCAG 2.2 a11y tests, health, Compose-on-Podman |
+| **1** | Core MIS — attendance & behaviour | Daily registers, trends/intervention signals, behaviour incidents; SEND/safeguarding fields with behaviour |
+| **2** | Core MIS — meals & statutory | Meal register/eligibility; School Census & SWF Census collect/validate/submit; statutory assessments; CTF/S2S |
+| **3** | Core MIS — reporting | Operational and decision-making reports over MIS data |
+| **4** | Primary components | PASS Tracker (EYFS–KS2), MIS→Tracker assessment feed, role views (teacher, SBM, SLT, MAT) |
+| **5** | Secondary components | PASS Analytics (KS3–5), Pupil Progress; secondary MIS essentials with early adopters |
+| **6** | Engagement & operations | School Website (DfE-compliant), Communicate (TheHub), Events, PASS Observe, MAT dashboards |
+| **Later** | Out of scope | Education App / Parent App; PostgreSQL HA / resilient topology |
+
+Phase dependencies: 0 → 1 → 2 → 3 for Core MIS. Phase 4 needs Phase 0 people/assessment hooks and benefits from Phase 2 statutory assessments. Phase 5 needs Phase 0–3 data. Phase 6 consumes MIS identity and pupil/parent contacts from Phase 0+.
+
+---
+
+## 4. Domain model (foundation)
+
+### 4.1 Data placement
+
+| Database | Holds |
+| --- | --- |
+| **Platform catalog DB** | `tenants` (including `database_name`), `mats` / `tenant_groups`, platform operators, global feature flags, routing metadata |
+| **School DB** (one per school) | That school’s users (school-scoped), roles assignments, pupils, contacts, staff, groups/classes, modules flags, IdP config, audit events, and all MIS module tables |
+
+Provisioning a tenant **creates** its PostgreSQL database (naming convention documented, e.g. `school_{slug}`), runs school-schema migrations, and registers the mapping in the platform catalog. Decommissioning marks the tenant suspended/deleted and retains or archives the DB per retention policy — it does not drop data silently.
+
+### 4.2 Core entities
+
+| Table / concept | Database | Purpose |
+| --- | --- | --- |
+| `tenants` | Platform | School registry. `slug`, `name`, `urn`/`la_estab`, `phase`, `status`, **`database_name`** |
+| `mats` / `tenant_groups` | Platform | Trust grouping for MAT dashboards |
+| `users` | School (and platform operators as designed) | Login principals linked to staff/parent/pupil where relevant |
+| `roles` | School | `platform_operator`, `mat_leader`, `headteacher`, `slt`, `school_business_manager`, `teacher`, `staff`, `sen_co`, `dsl`, `parent` (parent UI limited until apps phase) |
+| `pupils` | School | One secure pupil record for that school |
+| `contacts` / `guardians` | School | Parents/carers with relationship and parental responsibility flags |
+| `staff` | School | Staff records for workforce and access |
+| `groups` / `classes` / `year_groups` | School | Organisation structures for registers and teaching |
+| `modules` / `tenant_modules` | School | Feature flags for that school |
+| `audit_events` | School | Who did what, when, on which record (school-local) |
+| `idp_configs` | School | OIDC/SAML metadata for that school |
+
+School databases are single-tenant: school tables do **not** rely on a `tenant_id` column for isolation. Isolation is the separate database. MAT aggregate reads use explicit, authorised cross-DB queries or materialised aggregates — never an accidental shared school schema.
+
+### 4.3 Constraints
+
+- Unique `email` within a school DB; unique `tenants.slug` and `tenants.database_name` in the platform DB; unique statutory identifiers within a school where DfE rules require.
+- Soft-delete people and tenants (`status` / `deleted_at`). No hard-delete of pupil history in production without an approved purge process.
+- Prepared statements only. Never trust client-supplied tenant or database name over host/session resolution from the platform catalog.
+- Migrations run against **each** school database (and the platform DB). New school provision applies the current school schema version.
+
+---
+
+## 5. Functional requirements by area
+
+Priority: **Must** / **Should** / **Could**. **Phase** is when it must work.
+
+### 5.1 Security, access, and compliance (Phase 0+)
+
+| ID | Requirement | Pri | Phase | Acceptance |
+| --- | --- | --- | --- | --- |
+| SEC-01 | Multi-tenant isolation via per-school DB | Must | 0 | Each school has its own PostgreSQL database; automated tests prove requests for school A cannot read/write school B’s database; aligns with DfE secure data segmentation |
+| SEC-01a | School DB provisioning | Must | 0 | Creating a tenant creates and migrates a dedicated school database and registers `database_name` in the platform catalog |
+| SEC-02 | Role-based access control | Must | 0 | Right information shown to right role; deny by default |
+| SEC-03 | Single sign-on (OIDC/SAML) | Must | 0 config / 1 live | Tenant stores IdP metadata; at least one sandbox OIDC login path |
+| SEC-04 | Local invite/password fallback | Must | 0 | Modern hash (Argon2id or bcrypt cost ≥ 12); lockout; rate limits |
+| SEC-04a | Redis session management | Must | 0 | Auth/session state stored in Redis so multiple website and API instances share sessions; logout revokes the Redis-backed session |
+| SEC-05 | Audit trail | Must | 0 | Admin and sensitive data changes logged with actor, tenant, timestamp |
+| SEC-06 | UK GDPR / DPA 2018 design | Must | 0 | Data minimisation, purpose limitation, retention hooks documented |
+| SEC-07 | ISO 27001-aligned controls | Must | 0–2 | Secrets from env; TLS non-local; access logging; documented backup/restore; vulnerability and change practices in README/runbooks |
+| SEC-08 | Sensitive record protection | Must | 1 | SEND/safeguarding fields restricted to authorised roles (e.g. SENCO, DSL) |
+
+### 5.2 Pupil, parent, and staff records (Phase 0)
+
+| ID | Requirement | Pri | Phase | Acceptance |
+| --- | --- | --- | --- | --- |
+| REC-01 | Pupil record | Must | 0 | Create/read/update pupil with core identity, year group, registration group |
+| REC-02 | Parent/carer contacts | Must | 0 | Link contacts to pupils with relationship and priority |
+| REC-03 | Staff record | Must | 0 | Staff linked to user account and basic employment fields needed for later SWF |
+| REC-04 | Role-filtered views | Must | 0 | Teacher sees teaching-relevant fields; SBM/admin sees admin fields; DSL/SENCO see protected fields when authorised |
+| REC-05 | One secure record | Must | 0 | Single pupil/staff ID reused by attendance, behaviour, meals, returns, modules |
+
+### 5.2a Internationalisation — website and API (Phase 0)
+
+Both the **website** and the **API** must support multiple languages from Phase 0.
+
+| ID | Requirement | Pri | Phase | Acceptance |
+| --- | --- | --- | --- | --- |
+| I18N-01 | Launch languages | Must | 0 | English (`en`), Welsh (`cy`), Spanish (`es`), and Bulgarian (`bg`) are fully selectable for UI chrome and user-facing API messages |
+| I18N-02 | Language selection | Must | 0 | User (or tenant default) can choose language; preference persists across sessions (cookie/profile); `Accept-Language` respected as fallback |
+| I18N-03 | Website localisation | Must | 0 | All Phase 0 website strings (login, shell, settings, records UI) come from resource files / localisation pipeline — no hard-coded user-facing copy in one language only |
+| I18N-04 | API localisation | Must | 0 | User-facing API error and validation `message` values are localised for the request language; stable `error.code` remains language-independent |
+| I18N-05 | Extensible language pack | Must | 0 | Adding a new language is done by adding resource packs (and registering the culture) without rewriting features; document the add-language steps in README |
+| I18N-06 | Locale-aware formatting | Should | 0 | Dates/numbers displayed per selected culture; storage remains UTC ISO-8601 and culture-neutral in the database |
+| I18N-07 | Tenant default language | Should | 0 | School admin can set a default language for the tenant; users may override |
+
+Initial cultures: **English, Welsh, Spanish, Bulgarian**. Further languages are expected after Phase 0 via I18N-05.
+
+### 5.2b Unit testing — website and API (Phase 0+)
+
+| ID | Requirement | Pri | Phase | Acceptance |
+| --- | --- | --- | --- | --- |
+| TEST-01 | API unit tests | Must | 0 | API project has an automated unit-test suite; Phase 0 domain/auth/tenant-routing logic covered; suite runs in CI (or documented local `test` command) and fails the build on failure |
+| TEST-02 | Website unit tests | Must | 0 | Website project has an automated unit-test suite; Phase 0 components/services (e.g. localisation, tenant bootstrap consumption) covered; suite runs in CI (or documented local `test` command) and fails the build on failure |
+| TEST-03 | Tests per phase | Must | every | Each phase adds unit tests for new website and API behaviour before that phase is accepted |
+
+### 5.2c Accessibility — WCAG 2.2 (Phase 0+)
+
+| ID | Requirement | Pri | Phase | Acceptance |
+| --- | --- | --- | --- | --- |
+| A11Y-01 | WCAG 2.2 Level AAA target | Must | 0 | The website targets **WCAG 2.2 Level AAA** for **at least 80%** of in-scope pages/views (by page inventory). Remaining pages meet **WCAG 2.2 Level AA** as a floor. Document the inventory and which pages are in the AAA 80% set. |
+| A11Y-02 | Open-source automated a11y tests | Must | 0 | Compliance is checked with **open-source** tooling (no paid-only gate). Baseline stack: **axe-core** (e.g. `@axe-core/playwright` or equivalent) and/or **Pa11y** / **pa11y-ci**, run against key routes. Prefer axe tags covering WCAG 2.2 including AAA rules where the engine provides them (`wcag2a`, `wcag2aa`, `wcag2aaa`, `wcag21a`, `wcag21aa`, `wcag22aa`, and AAA tags as available). |
+| A11Y-03 | A11y tests in the pipeline | Must | 0 | Accessibility suite is runnable via a documented command and fails CI (or the documented gate) on serious/critical automated violations for AAA-target pages. |
+| A11Y-04 | Coverage of new UI | Must | every | Each phase that adds website UI extends the a11y page inventory and automated scans; do not ship new primary flows without an a11y scan entry. |
+| A11Y-05 | Manual / residual checks | Should | 0 | README notes that automated tools catch only a subset of WCAG issues; include a short manual checklist (keyboard, focus, zoom, screen-reader smoke) for AAA criteria that tools cannot fully assert. |
+
+Design and Fluent UI usage must support keyboard access, visible focus, labelled controls, sufficient contrast (including AAA contrast where targeted), and landmarks on login, shell, and settings from Phase 0.
+
+### 5.3 Attendance register (Phase 1)
+
+| ID | Requirement | Pri | Phase | Acceptance |
+| --- | --- | --- | --- | --- |
+| ATT-01 | Daily registers | Must | 1 | Take AM/PM (or session) registers by class/group; mark codes; save and reopen same day |
+| ATT-02 | Historical registers | Must | 1 | View and authorised amend with audit |
+| ATT-03 | Trend analysis | Must | 1 | Absence/attendance rates by pupil, group, year; date range filters |
+| ATT-04 | Intervention data | Should | 1 | Flags/lists for persistent absence and declining trends for pastoral use |
+| ATT-05 | Safeguarding/returns feed | Must | 1 | Attendance data available to safeguarding views and statutory return extracts without re-keying |
+
+### 5.4 Behaviour, SEND, and safeguarding (Phase 1)
+
+| ID | Requirement | Pri | Phase | Acceptance |
+| --- | --- | --- | --- | --- |
+| BEH-01 | Incident logging | Must | 1 | Log behaviour incidents against pupil(s), time, location, category, staff |
+| BEH-02 | Tracking in one place | Must | 1 | Timeline/history per pupil; filters by date, type, outcome |
+| BEH-03 | SEND information with behaviour | Must | 1 | SEND flags/plans visible to authorised roles alongside behaviour context |
+| BEH-04 | Safeguarding information with behaviour | Must | 1 | Safeguarding concerns/notes held with appropriate ACL; linked from pupil and incident context |
+| BEH-05 | Outcomes and follow-up | Should | 1 | Record actions, sanctions, resolutions; open/closed status |
+
+### 5.5 School meals / meal register (Phase 2)
+
+| ID | Requirement | Pri | Phase | Acceptance |
+| --- | --- | --- | --- | --- |
+| MEAL-01 | Meal choices | Must | 2 | Record daily meal choice per pupil (or default + exceptions) |
+| MEAL-02 | Eligibility | Must | 2 | Store FSM/eligibility markers used for register and reporting |
+| MEAL-03 | Meal reporting | Must | 2 | Counts by day/choice/eligibility for kitchen and finance reporting |
+
+### 5.6 Statutory returns (Phase 2)
+
+| ID | Requirement | Pri | Phase | Acceptance |
+| --- | --- | --- | --- | --- |
+| STAT-01 | School Census collect | Must | 2 | Pull required fields from MIS records into a census preparation workspace |
+| STAT-02 | School Census validate | Must | 2 | Run validation rules; surface errors/warnings before submit |
+| STAT-03 | School Census submit | Must | 2 | Produce submission artefact / guided submit path without re-keying core data |
+| STAT-04 | School Workforce (SWF) Census | Must | 2 | Same collect → validate → submit flow for workforce data from staff records |
+| STAT-05 | No re-keying | Must | 2 | Census fields sourced from live MIS entities; manual override audited |
+
+### 5.7 Statutory assessments (Phase 2)
+
+| ID | Requirement | Pri | Phase | Acceptance |
+| --- | --- | --- | --- | --- |
+| ASM-01 | Record once | Must | 2 | Enter statutory assessment results against pupil once in MIS |
+| ASM-02 | Accurate submit | Must | 2 | Export/submit path uses stored results; validation before submit |
+| ASM-03 | Feed to PASS Tracker | Must | 4 | Assessment data available via API/events to PASS Tracker without duplicate entry |
+
+### 5.8 Secure transfers CTF / S2S (Phase 2)
+
+| ID | Requirement | Pri | Phase | Acceptance |
+| --- | --- | --- | --- | --- |
+| XFR-01 | CTF export | Must | 2 | Generate Common Transfer File for selected pupil(s) |
+| XFR-02 | CTF import | Must | 2 | Import CTF into pupil records with conflict handling and audit |
+| XFR-03 | S2S integration path | Should | 2 | Documented and implemented path to exchange via School to School (or agreed equivalent); credentials from secrets |
+
+### 5.9 Reporting (Phase 3)
+
+| ID | Requirement | Pri | Phase | Acceptance |
+| --- | --- | --- | --- | --- |
+| RPT-01 | Operational reports | Must | 3 | Attendance, behaviour, meals, census readiness reports runnable by authorised roles |
+| RPT-02 | Decision-making reports | Must | 3 | SLT/MAT summaries: trends, cohorts, exceptions |
+| RPT-03 | Export | Should | 3 | CSV/PDF export of standard reports |
+| RPT-04 | Tenant and role scoping | Must | 3 | Reports run only against the resolved school database (or authorised MAT aggregate path); never leak other schools; respect SEC-02/SEC-08 |
+
+### 5.10 PASS Tracker — primary (Phase 4)
+
+| ID | Requirement | Pri | Phase | Acceptance |
+| --- | --- | --- | --- | --- |
+| PT-01 | EYFS–KS2 tracker | Must | 4 | Assessment and progress tracking across year groups EYFS to KS2 |
+| PT-02 | Early gap identification | Must | 4 | Surfaces pupils/groups below expected progress for intervention |
+| PT-03 | MIS assessment feed | Must | 4 | Statutory/MIS assessment data flows into Tracker (ASM-03); no re-key for those items |
+| PT-04 | Teacher workflow | Must | 4 | Classroom teacher can view class trackers and update formative judgements as designed |
+
+### 5.11 Role views (Phase 4)
+
+| ID | Requirement | Pri | Phase | Acceptance |
+| --- | --- | --- | --- | --- |
+| ROLE-01 | Classroom teacher | Must | 4 | Registers, behaviour, pupil records (teaching-appropriate), PASS Tracker class views |
+| ROLE-02 | School business manager | Must | 4 | Returns, admin, meals eligibility, census/SWF workspaces |
+| ROLE-03 | Headteacher / SLT | Must | 4 | Whole-school attendance/behaviour/assessment summaries and alerts |
+| ROLE-04 | MAT leaders | Must | 4 | Cross-school read of approved aggregates (detail rules documented) |
+
+### 5.12 Secondary components (Phase 5)
+
+| ID | Requirement | Pri | Phase | Acceptance |
+| --- | --- | --- | --- | --- |
+| SECND-01 | PASS Analytics | Must | 5 | Whole-school performance KS3–5: progress, interventions, SEF evidence views |
+| SECND-02 | Pupil Progress | Must | 5 | In-year tracking across subjects and year groups |
+| SECND-03 | Secondary MIS essentials | Should | 5 | Scope “30% schools actually use” with early-adopter schools; backlog and first features delivered under explicit IDs added here |
+| SECND-04 | Early-adopter features | Could | 5 | Priority features agreed with pilot secondaries; behind tenant module flags |
+
+### 5.13 Shared engagement and operations (Phase 6)
+
+| ID | Requirement | Pri | Phase | Acceptance |
+| --- | --- | --- | --- | --- |
+| WEB-01 | School Website | Must | 6 | DfE-compliant school sites; content managed per tenant; tied to school identity |
+| WEB-02 | Parent communication pages | Should | 6 | Site supports parent-facing notices linked to school data where appropriate |
+| COM-01 | Communicate (TheHub) | Must | 6 | Email and SMS from a hub using MIS contacts and groups |
+| COM-02 | MIS-tied audiences | Must | 6 | Select recipients by year, class, cohort, or custom lists from MIS |
+| EVT-01 | Events | Must | 6 | Clubs, trips, parents’ evenings: create, assign pupils, track consents/attendance as designed |
+| OBS-01 | PASS Observe | Must | 6 | Lesson observations linked to improvement priorities |
+| MAT-01 | MAT dashboards | Must | 6 | Trust-level oversight of attendance, behaviour, assessment aggregates across schools |
+
+### 5.14 Out of scope (do not implement unless asked)
+
+| ID | Scope | Notes |
+| --- | --- | --- |
+| APP-01 | Education App / Parent App | Staff and parent mobile access — later development outside this programme |
+| OPS-01 | PostgreSQL resilience / HA | Clustering, failover, managed multi-AZ, or other hardened production topologies for PostgreSQL — outside this programme. Use a single PostgreSQL server with per-school databases. |
+
+---
+
+## 6. Module contract
+
+Future and phase modules register without rewriting identity or tenancy:
+
+```json
+{
+  "id": "attendance",
+  "title": "Attendance",
+  "nav": [{ "label": "Registers", "href": "/app/attendance", "roles": ["teacher", "slt", "headteacher"] }],
+  "apiPrefix": "/api/v1/modules/attendance",
+  "requiredRolesToEnable": ["school_business_manager", "headteacher"]
+}
+```
+
+Rules:
+
+- Module tables live in the **school database** and FK to stable pupil/staff/user UUIDs in that DB.
+- Disabled module: hide nav + API 403/404.
+- Feature flags are per school (primary vs secondary product mix).
+- Phase 0 seeds `portal-shell` (or `mis-core`) in each school DB. Later phases seed their module IDs when migrating school schemas.
+
+---
+
+## 7. API conventions
+
+- Public surface under `/api/v1`; OpenAPI generated from code.
+- JSON in/out. Errors: `{ "error": { "code": "...", "message": "..." } }` — `code` is stable English identifier tokens; `message` is localised (I18N-04).
+- Resolve request culture from user preference, then `Accept-Language`, then tenant default, then `en`.
+- Middleware order: resolve tenant from host/slug via **platform catalog** → open **that school’s database** connection → resolve principal → resolve culture → authorize role → enforce record ACLs (esp. SEND/safeguarding).
+- Health: `/healthz` liveness; `/readyz` includes connectivity to the platform DB and Redis (and optionally a smoke check that school DB routing works).
+
+Core authenticated route families (grow per phase):
+
+```
+GET/PUT    /api/v1/tenants/current
+GET/POST   /api/v1/pupils
+GET/PUT    /api/v1/pupils/{id}
+GET/POST   /api/v1/staff
+GET/POST   /api/v1/attendance/registers
+GET/POST   /api/v1/behaviour/incidents
+GET/POST   /api/v1/meals/registers
+POST       /api/v1/returns/census/...
+POST       /api/v1/transfers/ctf/export
+POST       /api/v1/transfers/ctf/import
+GET        /api/v1/reports/...
+```
+
+Platform operator:
+
+```
+POST /api/v1/platform/tenants
+GET  /api/v1/platform/tenants
+```
+
+---
+
+## 8. Non-functional requirements
+
+### Experience
+
+- Reactive SPA; Blazor FluentUI for chrome and forms.
+- Include third-party JavaScript from **cdnjs** only.
+- Usable from 360px; dates UTC ISO-8601 in storage.
+- **Multi-language:** website and API ship with English, Welsh, Spanish, and Bulgarian; architecture allows additional languages without feature rewrites (see §5.2a).
+- **Accessibility:** WCAG 2.2 Level **AAA** for at least **80%** of the site (by documented page inventory); Level **AA** minimum elsewhere. Verify with open-source automated tests (axe-core, Pa11y/pa11y-ci) plus manual checks for criteria automation cannot fully cover (see §5.2c).
+
+### Security
+
+- TLS in non-local environments.
+- Secrets from environment / secret store; never commit.
+- Rate-limit login and invite.
+- Structured logs include `tenant_id` (or slug), `database_name`, and `request_id`. Never log passwords, tokens, or safeguarding note bodies at info level.
+
+### Operability
+
+- 12-factor config.
+- Forward-only migrations in production; reversible in development. Apply school-schema migrations to **every** school database (tooling must enumerate tenants from the platform catalog).
+- Document PostgreSQL backup/restore in README, including **per-school database** backup and restore.
+- Website, API, PostgreSQL, and Redis each in a **separate container**; **Podman** for development. Compose-compatible file is the documented local/CI path (`website`, `api`, `db`, `redis`). Dev seeds at least two school databases on the one PostgreSQL server.
+- Design website and API so instances are interchangeable: no in-process-only session affinity; sessions live in Redis.
+- Do not implement PostgreSQL HA/clustering in this programme (OPS-01).
+- Website and API unit-test suites are part of the Definition of Done for each phase (TEST-01–TEST-03).
+- Open-source WCAG 2.2 accessibility scans (A11Y-01–A11Y-04) are part of the Definition of Done for website UI.
+
+---
+
+## 9. Phase acceptance checklists
+
+### Phase 0 — Platform foundation
+
+- [ ] Podman Compose brings up separate `website`, `api`, `db`, and `redis` containers
+- [ ] Platform catalog DB plus a dedicated PostgreSQL database per sample school
+- [ ] Two sample tenants on separate school DBs; user in A cannot access B (automated test)
+- [ ] Tenant provision creates/migrates a new school database (SEC-01a)
+- [ ] Sessions stored in Redis; logout revokes Redis session (SEC-04a)
+- [ ] Pupil, parent/carer, and staff records CRUD with role-filtered fields
+- [ ] SSO config stored; local login/invite/logout/`/me` work
+- [ ] Audit events for admin actions; `/healthz` and `/readyz`; OpenAPI for `/api/v1`
+- [ ] Fluent UI shell; JS from cdnjs; module registry seeded
+- [ ] Website and API support English, Welsh, Spanish, and Bulgarian (I18N-01–I18N-05); language switcher works; README documents how to add a language
+- [ ] Website and API unit-test suites exist, are runnable, and cover Phase 0 behaviour (TEST-01, TEST-02)
+- [ ] Page inventory documents AAA target (≥80%) vs AA floor; open-source a11y suite (axe-core and/or Pa11y) runs and gates serious violations on AAA-target Phase 0 routes (A11Y-01–A11Y-03)
+
+### Phase 1 — Attendance & behaviour
+
+- [ ] Daily registers takeable and historied with audit
+- [ ] Attendance trends and intervention lists available
+- [ ] Behaviour incidents logged and tracked per pupil
+- [ ] SEND and safeguarding info held with behaviour under restricted roles (SEC-08)
+
+### Phase 2 — Meals & statutory
+
+- [ ] Meal choices and eligibility recorded; basic meal reports
+- [ ] School Census and SWF: collect, validate, submit without re-keying
+- [ ] Statutory assessments recorded once with submit path
+- [ ] CTF export/import; S2S path documented/implemented as agreed
+
+### Phase 3 — Reporting
+
+- [ ] Operational and SLT/MAT decision reports with export
+- [ ] Reports respect tenant isolation and sensitive-field ACLs
+
+### Phase 4 — Primary components
+
+- [ ] PASS Tracker covers EYFS–KS2 with gap identification
+- [ ] MIS assessment data feeds Tracker
+- [ ] Teacher, SBM, SLT, and MAT leader role views delivered
+
+### Phase 5 — Secondary components
+
+- [ ] PASS Analytics (KS3–5) and Pupil Progress live for pilot tenants
+- [ ] Secondary essentials backlog agreed; first early-adopter features flagged
+
+### Phase 6 — Engagement & operations
+
+- [ ] DfE-compliant School Website per tenant
+- [ ] Communicate email/SMS with MIS audiences
+- [ ] Events (clubs, trips, parents’ evenings)
+- [ ] PASS Observe linked to improvement priorities
+- [ ] MAT dashboards for trust oversight
+
+---
+
+## 10. Implementation order for agents
+
+When asked for a phase, follow this sequence within that phase. Do not start the next phase unprompted.
+
+**Phase 0:** Compose/Podman scaffold (`website`, `api`, `db`, `redis`) → platform catalog + per-school DB provisioning → school schema migrations → users/roles/audit in school DB → pupils/contacts/staff → auth with Redis session store (invite, password, session, IdP config) → i18n resources for `en`/`cy`/`es`/`bg` on website and API → FluentUI shell + cdnjs (keyboard, focus, contrast, landmarks) → website and API unit-test projects (TEST-01, TEST-02) → open-source WCAG 2.2 a11y suite with axe-core and/or Pa11y (A11Y-01–A11Y-03) → health/OpenAPI/cross-DB isolation tests → seed two demo tenants (two school databases) + README (add-language, unit tests, a11y tests, page inventory).
+
+**Phase 1:** Groups/classes → attendance registers + codes + trends → behaviour incidents + timeline → SEND/safeguarding ACL fields → teacher-facing register/behaviour UI.
+
+**Phase 2:** Meals register/eligibility → census/SWF pipelines → statutory assessments store/submit → CTF import/export → S2S wiring.
+
+**Phase 3:** Report definitions → authorised runners → CSV/PDF → SLT/MAT summary views.
+
+**Phase 4:** PASS Tracker domain + UI → MIS assessment ingestion → role home dashboards (ROLE-01–04).
+
+**Phase 5:** PASS Analytics → Pupil Progress → workshop-driven secondary essentials behind flags.
+
+**Phase 6:** Website generator/compliance → Communicate hub → Events → PASS Observe → MAT dashboards.
+
+**Stop** before Education/Parent apps or PostgreSQL HA work unless explicitly requested.
+
+---
+
+## 11. Test expectations (every phase)
+
+**Unit tests are required for both the website and the API** (TEST-01, TEST-02, TEST-03). Do not accept a phase that adds website or API behaviour without corresponding unit tests.
+
+**Accessibility compliance tests are required for the website** (A11Y-01–A11Y-04). Use **open-source** solutions only for the automated gate (e.g. **axe-core** via Playwright or similar, and/or **Pa11y** / **pa11y-ci**). Target **WCAG 2.2 Level AAA** on at least **80%** of the site; Level AA elsewhere.
+
+Minimum automated coverage for every phase:
+
+- Unit tests in the **API** project for new services, validators, tenant/DB routing, and auth logic
+- Unit tests in the **website** project for new components, view-models/services, and localisation behaviour
+- Open-source **WCAG 2.2** scans on in-scope routes; AAA-tagged rules enabled where the engine supports them; serious/critical violations fail the gate on AAA-target pages
+- Maintained page inventory showing which routes count toward the ≥80% AAA target
+- Tenant isolation for new endpoints and UI routes, including proof that school A’s connection never serves school B’s data (separate databases)
+- Role and sensitive-field ACL tests (especially SEND/safeguarding)
+- Passwords and tokens never returned in JSON
+- Logout invalidates the Redis-backed session (visible to all website/API instances)
+- Module-disabled routes return 403/404
+- Localised UI/API messages for `en`, `cy`, `es`, and `bg` on a sample of Phase 0 screens and error responses; `error.code` unchanged across languages
+- Phase-specific acceptance rows in §9 automated or scripted where practical
+- Documented commands to run website unit tests, API unit tests, and a11y scans (README); CI or local gate must fail on unit-test or a11y-gate failure
+
+---
+
+## 12. Glossary
+
+| Term | Meaning |
+| --- | --- |
+| Tenant | One school’s isolated configuration and data |
+| School database | Dedicated PostgreSQL database for one school on the shared server (DfE-aligned segmentation) |
+| Platform catalog DB | Registry of tenants, MAT links, and slug → `database_name` routing |
+| Redis session store | Shared session management so multiple website and API instances can run against PostgreSQL |
+| Launch languages | English (`en`), Welsh (`cy`), Spanish (`es`), Bulgarian (`bg`) — required from Phase 0 on website and API |
+| WCAG 2.2 AAA (80%) | Accessibility target: Level AAA on ≥80% of site pages; AA floor on the rest; tested with open-source tools (axe-core, Pa11y) |
+| MAT | Multi-academy trust; group of tenants for oversight |
+| Core MIS | Attendance, records, behaviour, meals, statutory, transfers, reporting |
+| PASS Tracker | Primary assessment/progress tracker (EYFS–KS2) |
+| PASS Analytics | Secondary whole-school performance and SEF evidence |
+| Communicate (TheHub) | Email/SMS hub driven by MIS cohorts |
+| CTF | Common Transfer File |
+| S2S | School to School transfer service |
+| SWF | School Workforce Census |
+| Fluent UI | UI kit via `Microsoft.FluentUI.AspNetCore.Components` |
+| cdnjs | CDN used for third-party JavaScript packages |
+
+---
+
+## 13. Open questions (do not block Phase 0)
+
+- First live IdPs: Entra ID, Google Workspace for Education, AD FS?
+- Exact DfE census year schemas and validation pack source of truth?
+- S2S: direct integration vs export-for-upload in first release?
+- Secondary “30%” essentials: which pilot schools and deadline?
+- Parent role: read-only web in Phase 6 vs wait for Parent App?
+- Data residency region for first production cluster?
+- Who owns translation updates for Welsh/Spanish/Bulgarian (internal vs external linguists)?
+- Next languages after the launch four?
