@@ -1,0 +1,39 @@
+namespace SchoolsNet.Application.People;
+
+public sealed record PupilDto(
+    Guid Id,
+    string GivenName,
+    string FamilyName,
+    string? PreferredName,
+    DateOnly? DateOfBirth,
+    string? Upn,
+    string? YearGroup,
+    string? RegistrationGroup,
+    string Status);
+
+public sealed record ContactDto(
+    Guid Id,
+    string GivenName,
+    string FamilyName,
+    string? PreferredName,
+    string? Email,
+    string? Phone);
+
+public sealed record PupilContactLinkDto(
+    Guid Id,
+    Guid PupilId,
+    Guid ContactId,
+    string Relationship,
+    int Priority,
+    bool HasParentalResponsibility);
+
+public sealed record StaffDto(
+    Guid Id,
+    string GivenName,
+    string FamilyName,
+    string? PreferredName,
+    string? Email,
+    string? StaffCode,
+    DateOnly? StartDate,
+    string EmploymentStatus,
+    Guid? UserAccountId);

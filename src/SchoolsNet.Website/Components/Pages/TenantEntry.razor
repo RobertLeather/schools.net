@@ -1,0 +1,28 @@
+@page "/t/{Slug}"
+@page "/t/{Slug}/{*Rest}"
+@inject IStringLocalizer<UiStrings> L
+@inject SessionState Session
+@inject NavigationManager Navigation
+
+<PageTitle>@L["AppTitle"]</PageTitle>
+
+<p aria-live="polite">@L["Loading"]</p>
+
+@code {
+    [Parameter]
+    public string Slug { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Rest { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (!string.IsNullOrWhiteSpace(Slug))
+        {
+            Session.TenantSlug = Slug.Trim().ToLowerInvariant();
+            Session.NotifyChanged();
+        }
+
+        Navigation.NavigateTo("/");
+    }
+}

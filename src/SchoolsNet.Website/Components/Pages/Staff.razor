@@ -1,0 +1,86 @@
+@page "/app/staff"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["StaffList"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["StaffList"]</h1>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else if (staff.Count == 0)
+    {
+        <p>@L["NoResults"]</p>
+    }
+    else
+    {
+        <table class="data-table">
+            <caption class="visually-hidden">@L["StaffList"]</caption>
+            <thead>
+                <tr>
+                    <th scope="col">@L["GivenName"]</th>
+                    <th scope="col">@L["FamilyName"]</th>
+                    <th scope="col">@L["Email"]</th>
+                    <th scope="col">@L["Status"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var member in staff)
+                {
+                    <tr>
+                        <td>@member.GivenName</td>
+                        <td>@member.FamilyName</td>
+                        <td>@(member.Email ?? "—")</td>
+                        <td>@member.EmploymentStatus</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+@code {
+    private readonly List<StaffDto> staff = [];
+    private string? errorMessage;
+    private bool loading = true;
+
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login?tenant=oak"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        var result = await Api.GetAsync<List<StaffDto>>("/api/v1/staff");
+        loading = false;
+        if (!result.Succeeded || result.Value is null)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        staff.AddRange(result.Value);
+    }
+}

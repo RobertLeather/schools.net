@@ -1,0 +1,86 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using SchoolsNet.Application.Abstractions;
+using SchoolsNet.Domain.Ports;
+using SchoolsNet.Infrastructure.Context;
+using SchoolsNet.Infrastructure.Health;
+using SchoolsNet.Infrastructure.Options;
+using SchoolsNet.Infrastructure.Persistence;
+using SchoolsNet.Infrastructure.Persistence.Repositories;
+using SchoolsNet.Infrastructure.Redis;
+using SchoolsNet.Infrastructure.Security;
+using SchoolsNet.Infrastructure.Seeding;
+using StackExchange.Redis;
+
+namespace SchoolsNet.Infrastructure.DependencyInjection;
+
+public static class ServiceCollectionExtensions
+{
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        services.Configure<SchoolsNetOptions>(options =>
+        {
+            configuration.GetSection(SchoolsNetOptions.SectionName).Bind(options);
+
+            if (string.IsNullOrWhiteSpace(options.PlatformConnectionString))
+            {
+                options.PlatformConnectionString =
+                    configuration.GetConnectionString("Platform") ?? string.Empty;
+            }
+
+            if (string.IsNullOrWhiteSpace(options.RedisConnectionString))
+            {
+                options.RedisConnectionString =
+                    configuration.GetConnectionString("Redis") ?? string.Empty;
+            }
+        });
+
+        var platformCs = configuration.GetConnectionString("Platform")
+            ?? configuration.GetSection(SchoolsNetOptions.SectionName)["PlatformConnectionString"]
+            ?? string.Empty;
+
+        var redisCs = configuration.GetConnectionString("Redis")
+            ?? configuration.GetSection(SchoolsNetOptions.SectionName)["RedisConnectionString"]
+            ?? string.Empty;
+
+        services.AddDbContext<PlatformDbContext>(options =>
+            options.UseNpgsql(platformCs));
+
+        services.AddSingleton<ISchoolDbContextFactory, SchoolDbContextFactory>();
+        services.AddScoped<ISchoolDbContextAccessor, SchoolDbContextAccessor>();
+
+        services.AddScoped<TenantContext>();
+        services.AddScoped<ICurrentTenant>(sp => sp.GetRequiredService<TenantContext>());
+        services.AddScoped<UserContext>();
+        services.AddScoped<ICurrentUser>(sp => sp.GetRequiredService<UserContext>());
+
+        services.AddScoped<ITenantRepository, TenantRepository>();
+        services.AddScoped<ISchoolUserRepository, SchoolUserRepository>();
+        services.AddScoped<IPupilRepository, PupilRepository>();
+        services.AddScoped<IContactRepository, ContactRepository>();
+        services.AddScoped<IStaffRepository, StaffRepository>();
+        services.AddScoped<IAuditWriter, AuditWriter>();
+        services.AddScoped<ISchoolDbProvisioner, SchoolDbProvisioner>();
+
+        services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
+
+        if (!string.IsNullOrWhiteSpace(redisCs))
+        {
+            services.AddSingleton<IConnectionMultiplexer>(_ => ConnectionMultiplexer.Connect(redisCs));
+            services.AddSingleton<ISessionStore, RedisSessionStore>();
+        }
+
+        services.AddHostedService<DemoDataSeeder>();
+
+        services.AddHealthChecks()
+            .AddCheck("self", () => HealthCheckResult.Healthy(), tags: ["live"])
+            .AddCheck<PlatformDbHealthCheck>("platform-db", tags: ["ready"])
+            .AddCheck<RedisHealthCheck>("redis", tags: ["ready"]);
+
+        return services;
+    }
+}

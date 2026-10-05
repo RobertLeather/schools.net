@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="validation.failed" xml:space="preserve"><value>Validation failed.</value></data>
+  <data name="not_found" xml:space="preserve"><value>The requested resource was not found.</value></data>
+  <data name="unauthorized" xml:space="preserve"><value>Authentication is required.</value></data>
+  <data name="forbidden" xml:space="preserve"><value>You do not have permission to perform this action.</value></data>
+  <data name="tenant.not_resolved" xml:space="preserve"><value>School tenant could not be resolved from the request.</value></data>
+  <data name="tenant.not_found" xml:space="preserve"><value>School tenant was not found.</value></data>
+  <data name="tenant.exists" xml:space="preserve"><value>A school with this slug already exists.</value></data>
+  <data name="auth.invalid_credentials" xml:space="preserve"><value>Invalid email or password.</value></data>
+  <data name="auth.account_locked" xml:space="preserve"><value>This account is temporarily locked. Try again later.</value></data>
+  <data name="auth.session_invalid" xml:space="preserve"><value>Your session is invalid or has expired.</value></data>
+  <data name="auth.invite_invalid" xml:space="preserve"><value>This invite is invalid.</value></data>
+  <data name="auth.invite_expired" xml:space="preserve"><value>This invite has expired.</value></data>
+  <data name="conflict" xml:space="preserve"><value>The request conflicts with the current state.</value></data>
+</root>

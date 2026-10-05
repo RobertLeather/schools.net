@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>schools.net MIS</value></data>
+  <data name="NavHome" xml:space="preserve"><value>Начало</value></data>
+  <data name="NavPupils" xml:space="preserve"><value>Ученици</value></data>
+  <data name="NavStaff" xml:space="preserve"><value>Персонал</value></data>
+  <data name="NavSettings" xml:space="preserve"><value>Настройки</value></data>
+  <data name="NavLogin" xml:space="preserve"><value>Вход</value></data>
+  <data name="NavLogout" xml:space="preserve"><value>Изход</value></data>
+  <data name="Language" xml:space="preserve"><value>Език</value></data>
+  <data name="Email" xml:space="preserve"><value>Имейл</value></data>
+  <data name="Password" xml:space="preserve"><value>Парола</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Вход</value></data>
+  <data name="SkipToContent" xml:space="preserve"><value>Към основното съдържание</value></data>
+  <data name="PupilList" xml:space="preserve"><value>Ученици</value></data>
+  <data name="StaffList" xml:space="preserve"><value>Персонал</value></data>
+  <data name="GivenName" xml:space="preserve"><value>Име</value></data>
+  <data name="FamilyName" xml:space="preserve"><value>Фамилия</value></data>
+  <data name="YearGroup" xml:space="preserve"><value>Клас/година</value></data>
+  <data name="RegistrationGroup" xml:space="preserve"><value>Регистрационна група</value></data>
+  <data name="Save" xml:space="preserve"><value>Запази</value></data>
+  <data name="Create" xml:space="preserve"><value>Създай</value></data>
+  <data name="Welcome" xml:space="preserve"><value>Добре дошли в училищната MIS</value></data>
+  <data name="TenantHint" xml:space="preserve"><value>Използвайте хост или път със slug на училището.</value></data>
+  <data name="NotFound" xml:space="preserve"><value>Страницата не е намерена</value></data>
+  <data name="ErrorTitle" xml:space="preserve"><value>Нещо се обърка</value></data>
+  <data name="Loading" xml:space="preserve"><value>Зареждане…</value></data>
+  <data name="ApiError" xml:space="preserve"><value>API не е достъпно. Показваме контролирана грешка.</value></data>
+  <data name="DemoTenants" xml:space="preserve"><value>Демо училища: oak, river</value></data>
+  <data name="AppHomeWelcome" xml:space="preserve"><value>Начало след вход</value></data>
+  <data name="BackToList" xml:space="preserve"><value>Назад към списъка</value></data>
+  <data name="Status" xml:space="preserve"><value>Статус</value></data>
+  <data name="SignedInAs" xml:space="preserve"><value>Влезли сте като</value></data>
+  <data name="TenantLabel" xml:space="preserve"><value>Училище</value></data>
+  <data name="NoResults" xml:space="preserve"><value>Няма намерени записи.</value></data>
+  <data name="PupilDetail" xml:space="preserve"><value>Данни за ученик</value></data>
+  <data name="LanguageSaved" xml:space="preserve"><value>Езиковата предпочитание е запазена.</value></data>
+  <data name="LoginTitle" xml:space="preserve"><value>Вход в училището</value></data>
+  <data name="MainNavigation" xml:space="preserve"><value>Основна навигация</value></data>
+  <data name="RequestId" xml:space="preserve"><value>ID на заявка</value></data>
+</root>

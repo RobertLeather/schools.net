@@ -1,0 +1,92 @@
+# Podman Compose — Phase 0 platform foundation
+# Usage: podman compose up --build
+# Services: website, api, db (PostgreSQL), redis
+
+name: schoolsnet
+
+services:
+  db:
+    image: docker.io/library/postgres:16-alpine
+    container_name: schoolsnet-db
+    environment:
+      POSTGRES_USER: schoolsnet
+      POSTGRES_PASSWORD: schoolsnet_dev_password
+      POSTGRES_DB: platform
+    ports:
+      - "5432:5432"
+    volumes:
+      - schoolsnet-pgdata:/var/lib/postgresql/data
+    # Init SQL is applied by DemoDataSeeder / provisioner (Podman SELinux often blocks :ro bind mounts into entrypoint).
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U schoolsnet -d platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - schoolsnet
+
+  redis:
+    image: docker.io/library/redis:7-alpine
+    container_name: schoolsnet-redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - schoolsnet-redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - schoolsnet
+
+  api:
+    build:
+      context: .
+      dockerfile: deploy/api/Containerfile
+    container_name: schoolsnet-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Platform: Host=db;Port=5432;Database=platform;Username=schoolsnet;Password=schoolsnet_dev_password
+      ConnectionStrings__Redis: redis:6379
+      SchoolsNet__SeedDemoTenants: "true"
+      SchoolsNet__PublicBaseHost: localhost
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - schoolsnet
+
+  website:
+    build:
+      context: .
+      dockerfile: deploy/website/Containerfile
+    container_name: schoolsnet-website
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8081
+      Api__BaseUrl: http://api:8080
+      ConnectionStrings__Redis: redis:6379
+    ports:
+      - "8081:8081"
+    depends_on:
+      api:
+        condition: service_started
+      redis:
+        condition: service_healthy
+    networks:
+      - schoolsnet
+
+volumes:
+  schoolsnet-pgdata:
+  schoolsnet-redis:
+
+networks:
+  schoolsnet:
+    driver: bridge

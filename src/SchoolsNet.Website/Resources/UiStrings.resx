@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>schools.net MIS</value></data>
+  <data name="NavHome" xml:space="preserve"><value>Home</value></data>
+  <data name="NavPupils" xml:space="preserve"><value>Pupils</value></data>
+  <data name="NavStaff" xml:space="preserve"><value>Staff</value></data>
+  <data name="NavSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="NavLogin" xml:space="preserve"><value>Sign in</value></data>
+  <data name="NavLogout" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Password" xml:space="preserve"><value>Password</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="SkipToContent" xml:space="preserve"><value>Skip to main content</value></data>
+  <data name="PupilList" xml:space="preserve"><value>Pupils</value></data>
+  <data name="StaffList" xml:space="preserve"><value>Staff</value></data>
+  <data name="GivenName" xml:space="preserve"><value>Given name</value></data>
+  <data name="FamilyName" xml:space="preserve"><value>Family name</value></data>
+  <data name="YearGroup" xml:space="preserve"><value>Year group</value></data>
+  <data name="RegistrationGroup" xml:space="preserve"><value>Registration group</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Create" xml:space="preserve"><value>Create</value></data>
+  <data name="Welcome" xml:space="preserve"><value>Welcome to the school MIS</value></data>
+  <data name="TenantHint" xml:space="preserve"><value>Use a school slug host or path to open a tenant.</value></data>
+  <data name="NotFound" xml:space="preserve"><value>Page not found</value></data>
+  <data name="ErrorTitle" xml:space="preserve"><value>Something went wrong</value></data>
+  <data name="Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="ApiError" xml:space="preserve"><value>Unable to reach the API. Showing a graceful error.</value></data>
+  <data name="DemoTenants" xml:space="preserve"><value>Demo tenants: oak, river</value></data>
+  <data name="AppHomeWelcome" xml:space="preserve"><value>Signed-in home</value></data>
+  <data name="BackToList" xml:space="preserve"><value>Back to list</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="SignedInAs" xml:space="preserve"><value>Signed in as</value></data>
+  <data name="TenantLabel" xml:space="preserve"><value>School</value></data>
+  <data name="NoResults" xml:space="preserve"><value>No records found.</value></data>
+  <data name="PupilDetail" xml:space="preserve"><value>Pupil detail</value></data>
+  <data name="LanguageSaved" xml:space="preserve"><value>Language preference saved.</value></data>
+  <data name="LoginTitle" xml:space="preserve"><value>Sign in to your school</value></data>
+  <data name="MainNavigation" xml:space="preserve"><value>Main navigation</value></data>
+  <data name="RequestId" xml:space="preserve"><value>Request ID</value></data>
+</root>

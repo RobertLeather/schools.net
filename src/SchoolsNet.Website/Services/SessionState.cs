@@ -1,0 +1,24 @@
+namespace SchoolsNet.Website.Services;
+
+public sealed class SessionState
+{
+    public string? SessionId { get; set; }
+    public string? TenantSlug { get; set; }
+    public string Language { get; set; } = "en";
+    public string? Email { get; set; }
+    public string? DisplayName { get; set; }
+    public IReadOnlyList<string> Roles { get; set; } = [];
+    public bool IsAuthenticated => !string.IsNullOrEmpty(SessionId);
+
+    public void Clear()
+    {
+        SessionId = null;
+        Email = null;
+        DisplayName = null;
+        Roles = [];
+    }
+
+    public event Action? Changed;
+
+    public void NotifyChanged() => Changed?.Invoke();
+}

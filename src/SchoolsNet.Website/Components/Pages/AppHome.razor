@@ -1,0 +1,39 @@
+@page "/app"
+@inject IStringLocalizer<UiStrings> L
+@inject SessionState Session
+
+<PageTitle>@L["AppHomeWelcome"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["AppHomeWelcome"]</h1>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">
+            @L["NavLogin"]
+        </div>
+        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">
+            @L["NavLogin"]
+        </FluentAnchorButton>
+    }
+    else
+    {
+        <p>@L["SignedInAs"] <strong>@Session.DisplayName</strong> (@Session.Email)</p>
+        @if (!string.IsNullOrEmpty(Session.TenantSlug))
+        {
+            <p><strong>@L["TenantLabel"]:</strong> @Session.TenantSlug</p>
+        }
+        <div class="demo-links">
+            <FluentAnchorButton Appearance="ButtonAppearance.Outline" Href="/app/pupils">@L["NavPupils"]</FluentAnchorButton>
+            <FluentAnchorButton Appearance="ButtonAppearance.Outline" Href="/app/staff">@L["NavStaff"]</FluentAnchorButton>
+            <FluentAnchorButton Appearance="ButtonAppearance.Outline" Href="/app/settings">@L["NavSettings"]</FluentAnchorButton>
+        </div>
+    }
+</section>
+
+@code {
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login?tenant=oak"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+}

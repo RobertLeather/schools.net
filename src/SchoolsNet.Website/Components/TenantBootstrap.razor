@@ -1,0 +1,53 @@
+@inject NavigationManager Navigation
+@inject SessionState Session
+@implements IDisposable
+
+@code {
+    protected override void OnInitialized()
+    {
+        Navigation.LocationChanged += OnLocationChanged;
+        ApplyTenantFromUri();
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => ApplyTenantFromUri();
+
+    private void ApplyTenantFromUri()
+    {
+        var uri = Navigation.ToAbsoluteUri(Navigation.Uri);
+        var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(uri.Query);
+        if (query.TryGetValue("tenant", out var tenantValues))
+        {
+            var tenant = tenantValues.FirstOrDefault();
+            if (!string.IsNullOrWhiteSpace(tenant))
+            {
+                SetTenant(tenant);
+                return;
+            }
+        }
+
+        var path = uri.AbsolutePath.TrimEnd('/');
+        if (path.StartsWith("/t/", StringComparison.OrdinalIgnoreCase))
+        {
+            var rest = path[3..];
+            var slug = rest.Split('/', 2, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+            if (!string.IsNullOrWhiteSpace(slug))
+            {
+                SetTenant(slug);
+            }
+        }
+    }
+
+    private void SetTenant(string slug)
+    {
+        var normalised = slug.Trim().ToLowerInvariant();
+        if (string.Equals(Session.TenantSlug, normalised, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        Session.TenantSlug = normalised;
+        Session.NotifyChanged();
+    }
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}

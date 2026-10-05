@@ -1,0 +1,115 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject IStringLocalizer<UiStrings> L
+@inject SessionState Session
+@inject LanguageService LanguageService
+@inject ApiClient Api
+@inject NavigationManager Navigation
+@inject IJSRuntime Js
+
+<TenantBootstrap />
+
+<a class="skip-link" href="#main-content">@L["SkipToContent"]</a>
+
+<header class="app-header" role="banner">
+    <div class="app-header__start">
+        <a class="app-brand" href="/" aria-label="@L["AppTitle"]">
+            <span class="app-logo" aria-hidden="true">S</span>
+            <span class="app-title">schools.net</span>
+        </a>
+
+        <nav class="app-nav" aria-label="@L["MainNavigation"]">
+            <NavLink class="app-nav__link" href="/" Match="NavLinkMatch.All">@L["NavHome"]</NavLink>
+            <NavLink class="app-nav__link" href="/app/pupils">@L["NavPupils"]</NavLink>
+            <NavLink class="app-nav__link" href="/app/staff">@L["NavStaff"]</NavLink>
+            <NavLink class="app-nav__link" href="/app/settings">@L["NavSettings"]</NavLink>
+        </nav>
+    </div>
+
+    <div class="app-header__end">
+        @if (!string.IsNullOrEmpty(Session.TenantSlug))
+        {
+            <span class="tenant-chip">@Session.TenantSlug</span>
+        }
+
+        <label class="lang-select">
+            <span class="visually-hidden">@L["Language"]</span>
+            <select @bind="SelectedLanguage" @bind:after="OnLanguageChangedAsync" aria-label="@L["Language"]">
+                @foreach (var lang in LanguageService.Supported)
+                {
+                    <option value="@lang">@lang</option>
+                }
+            </select>
+        </label>
+
+        @if (Session.IsAuthenticated)
+        {
+            <span class="signed-in">@Session.DisplayName</span>
+            <button type="button" class="action-btn" @onclick="LogoutAsync">@L["NavLogout"]</button>
+        }
+        else
+        {
+            <a class="action-btn action-btn--primary" href="@LoginHref">@L["NavLogin"]</a>
+        }
+    </div>
+</header>
+
+<main id="main-content" class="app-main" tabindex="-1">
+    @Body
+</main>
+
+<FluentProviders />
+
+<div id="blazor-error-ui" data-nosnippet>
+    @L["ErrorTitle"]
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    private string SelectedLanguage = "en";
+
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+
+    protected override void OnInitialized()
+    {
+        SelectedLanguage = LanguageService.Current;
+        LanguageService.ApplyCurrentCulture();
+        Session.Changed += OnSessionChanged;
+    }
+
+    private void OnSessionChanged() => InvokeAsync(StateHasChanged);
+
+    private async Task OnLanguageChangedAsync() => await ChangeLanguageAsync(SelectedLanguage);
+
+    private async Task ChangeLanguageAsync(string lang)
+    {
+        LanguageService.SetLanguage(lang);
+        SelectedLanguage = LanguageService.Current;
+        try
+        {
+            await Js.InvokeVoidAsync("eval", $"document.documentElement.lang = '{SelectedLanguage}';");
+        }
+        catch (JSException)
+        {
+            // SSR or JS not ready — culture still applied for localizer.
+        }
+    }
+
+    private async Task LogoutAsync()
+    {
+        if (!string.IsNullOrEmpty(Session.SessionId))
+        {
+            await Api.PostAsync<object>("/api/v1/auth/logout", new { sessionId = Session.SessionId });
+        }
+
+        Session.Clear();
+        Session.NotifyChanged();
+        Navigation.NavigateTo("/");
+    }
+
+    public void Dispose() => Session.Changed -= OnSessionChanged;
+}

@@ -1,0 +1,31 @@
+@page "/"
+@inject IStringLocalizer<UiStrings> L
+@inject SessionState Session
+
+<PageTitle>@L["NavHome"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["Welcome"]</h1>
+    <p>@L["TenantHint"]</p>
+    <p class="muted">@L["DemoTenants"]</p>
+
+    @if (!string.IsNullOrEmpty(Session.TenantSlug))
+    {
+        <p>
+            <strong>@L["TenantLabel"]:</strong> @Session.TenantSlug
+        </p>
+    }
+
+    <div class="demo-links">
+        <a class="action-btn" href="/t/oak">oak</a>
+        <a class="action-btn" href="/t/river">river</a>
+        <a class="action-btn action-btn--primary" href="@LoginHref">@L["NavLogin"]</a>
+    </div>
+</section>
+
+@code {
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login?tenant=oak"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+}

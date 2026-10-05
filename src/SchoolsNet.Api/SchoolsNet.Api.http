@@ -1,0 +1,30 @@
+@SchoolsNet.Api_HostAddress = http://localhost:5235
+@TenantSlug = oak
+
+### Liveness
+GET {{SchoolsNet.Api_HostAddress}}/healthz
+
+### Readiness
+GET {{SchoolsNet.Api_HostAddress}}/readyz
+
+### OpenAPI
+GET {{SchoolsNet.Api_HostAddress}}/openapi/v1.json
+
+### Current tenant
+GET {{SchoolsNet.Api_HostAddress}}/api/v1/tenants/current
+X-Tenant-Slug: {{TenantSlug}}
+
+### Login
+POST {{SchoolsNet.Api_HostAddress}}/api/v1/auth/login
+Content-Type: application/json
+X-Tenant-Slug: {{TenantSlug}}
+
+{
+  "email": "admin@oak.schools.local",
+  "password": "ChangeMe!123"
+}
+
+### Me
+GET {{SchoolsNet.Api_HostAddress}}/api/v1/auth/me
+X-Tenant-Slug: {{TenantSlug}}
+X-Session-Id: {{sessionId}}

@@ -1,0 +1,16 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+COPY SchoolsNet.slnx ./
+COPY src/SchoolsNet.Domain/SchoolsNet.Domain.csproj src/SchoolsNet.Domain/
+COPY src/SchoolsNet.Application/SchoolsNet.Application.csproj src/SchoolsNet.Application/
+COPY src/SchoolsNet.Website/SchoolsNet.Website.csproj src/SchoolsNet.Website/
+RUN dotnet restore src/SchoolsNet.Website/SchoolsNet.Website.csproj
+COPY src/ ./src/
+RUN dotnet publish src/SchoolsNet.Website/SchoolsNet.Website.csproj -c Release -o /app/publish --no-restore
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+WORKDIR /app
+COPY --from=build /app/publish .
+ENV ASPNETCORE_URLS=http://+:8081
+EXPOSE 8081
+ENTRYPOINT ["dotnet", "SchoolsNet.Website.dll"]

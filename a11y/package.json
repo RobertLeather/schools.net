@@ -1,0 +1,15 @@
+{
+  "name": "schoolsnet-a11y",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Open-source WCAG 2.2 a11y gate (axe-core via Playwright)",
+  "scripts": {
+    "test:a11y": "playwright test",
+    "test:a11y:aaa": "playwright test --grep @aaa"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.1",
+    "@playwright/test": "^1.49.0",
+    "axe-core": "^4.10.2"
+  }
+}

@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SchoolsNet.Api/SchoolsNet.Api.csproj" />
+    <Project Path="src/SchoolsNet.Application/SchoolsNet.Application.csproj" />
+    <Project Path="src/SchoolsNet.Domain/SchoolsNet.Domain.csproj" />
+    <Project Path="src/SchoolsNet.Infrastructure/SchoolsNet.Infrastructure.csproj" />
+    <Project Path="src/SchoolsNet.Website/SchoolsNet.Website.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SchoolsNet.Api.Tests/SchoolsNet.Api.Tests.csproj" />
+    <Project Path="tests/SchoolsNet.Application.Tests/SchoolsNet.Application.Tests.csproj" />
+    <Project Path="tests/SchoolsNet.Domain.Tests/SchoolsNet.Domain.Tests.csproj" />
+    <Project Path="tests/SchoolsNet.Website.Tests/SchoolsNet.Website.Tests.csproj" />
+  </Folder>
+</Solution>

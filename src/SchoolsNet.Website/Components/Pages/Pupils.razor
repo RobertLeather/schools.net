@@ -1,0 +1,88 @@
+@page "/app/pupils"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["PupilList"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["PupilList"]</h1>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else if (pupils.Count == 0)
+    {
+        <p>@L["NoResults"]</p>
+    }
+    else
+    {
+        <table class="data-table">
+            <caption class="visually-hidden">@L["PupilList"]</caption>
+            <thead>
+                <tr>
+                    <th scope="col">@L["GivenName"]</th>
+                    <th scope="col">@L["FamilyName"]</th>
+                    <th scope="col">@L["YearGroup"]</th>
+                    <th scope="col">@L["RegistrationGroup"]</th>
+                    <th scope="col">@L["Status"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var pupil in pupils)
+                {
+                    <tr>
+                        <td><a href="@($"/app/pupils/{pupil.Id}")">@pupil.GivenName</a></td>
+                        <td>@pupil.FamilyName</td>
+                        <td>@(pupil.YearGroup ?? "—")</td>
+                        <td>@(pupil.RegistrationGroup ?? "—")</td>
+                        <td>@pupil.Status</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+@code {
+    private readonly List<PupilDto> pupils = [];
+    private string? errorMessage;
+    private bool loading = true;
+
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login?tenant=oak"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        var result = await Api.GetAsync<List<PupilDto>>("/api/v1/pupils");
+        loading = false;
+        if (!result.Succeeded || result.Value is null)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        pupils.AddRange(result.Value);
+    }
+}

@@ -1,0 +1,12 @@
+@page "/not-found"
+@layout MainLayout
+@inject IStringLocalizer<UiStrings> L
+
+<PageTitle>@L["NotFound"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["NotFound"]</h1>
+    <p>
+        <FluentLink Href="/">@L["NavHome"]</FluentLink>
+    </p>
+</section>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SchoolsNet.Application\SchoolsNet.Application.csproj" />
+    <ProjectReference Include="..\SchoolsNet.Infrastructure\SchoolsNet.Infrastructure.csproj" />
+    <ProjectReference Include="..\SchoolsNet.Domain\SchoolsNet.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SchoolsNet.Api.Tests" />
+  </ItemGroup>
+
+</Project>

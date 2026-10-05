@@ -1,0 +1,54 @@
+@page "/app/settings"
+@inject IStringLocalizer<UiStrings> L
+@inject LanguageService LanguageService
+@inject SessionState Session
+@inject IJSRuntime Js
+
+<PageTitle>@L["NavSettings"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["NavSettings"]</h1>
+
+    <div class="settings-card page-stack">
+        <h2>@L["Language"]</h2>
+        <p class="muted">@L["DemoTenants"]</p>
+
+        @if (!string.IsNullOrEmpty(savedMessage))
+        {
+            <div class="success-banner" role="status">@savedMessage</div>
+        }
+
+        <div class="demo-links" role="group" aria-label="@L["Language"]">
+            @foreach (var lang in LanguageService.Supported)
+            {
+                <FluentButton Appearance="@(lang == LanguageService.Current ? ButtonAppearance.Primary : ButtonAppearance.Outline)"
+                              Title="@($"{L["Language"]}: {lang}")"
+                              OnClick="@(() => SaveLanguageAsync(lang))">
+                    @lang
+                </FluentButton>
+            }
+        </div>
+
+        @if (!string.IsNullOrEmpty(Session.TenantSlug))
+        {
+            <p><strong>@L["TenantLabel"]:</strong> @Session.TenantSlug</p>
+        }
+    </div>
+</section>
+
+@code {
+    private string? savedMessage;
+
+    private async Task SaveLanguageAsync(string lang)
+    {
+        LanguageService.SetLanguage(lang);
+        savedMessage = L["LanguageSaved"];
+        try
+        {
+            await Js.InvokeVoidAsync("eval", $"document.documentElement.lang = '{lang}';");
+        }
+        catch (JSException)
+        {
+        }
+    }
+}

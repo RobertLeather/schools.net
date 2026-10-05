@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="validation.failed" xml:space="preserve"><value>Methodiad wedi methu.</value></data>
+  <data name="not_found" xml:space="preserve"><value>Ni chafwyd hyd i'r adnodd.</value></data>
+  <data name="unauthorized" xml:space="preserve"><value>Mae angen dilysu.</value></data>
+  <data name="forbidden" xml:space="preserve"><value>Nid oes gennych ganiatâd i wneud hyn.</value></data>
+  <data name="tenant.not_resolved" xml:space="preserve"><value>Methu datrys tenant yr ysgol o'r cais.</value></data>
+  <data name="tenant.not_found" xml:space="preserve"><value>Ni chafwyd hyd i denant yr ysgol.</value></data>
+  <data name="tenant.exists" xml:space="preserve"><value>Mae ysgol gyda'r enw byr hwn eisoes yn bodoli.</value></data>
+  <data name="auth.invalid_credentials" xml:space="preserve"><value>E-bost neu gyfrinair annilys.</value></data>
+  <data name="auth.account_locked" xml:space="preserve"><value>Mae'r cyfrif hwn wedi'i gloi dros dro. Ceisiwch eto yn nes ymlaen.</value></data>
+  <data name="auth.session_invalid" xml:space="preserve"><value>Mae eich sesiwn yn annilys neu wedi dod i ben.</value></data>
+  <data name="auth.invite_invalid" xml:space="preserve"><value>Mae'r gwahoddiad hwn yn annilys.</value></data>
+  <data name="auth.invite_expired" xml:space="preserve"><value>Mae'r gwahoddiad hwn wedi dod i ben.</value></data>
+  <data name="conflict" xml:space="preserve"><value>Mae'r cais yn gwrthdaro â'r cyflwr cyfredol.</value></data>
+</root>

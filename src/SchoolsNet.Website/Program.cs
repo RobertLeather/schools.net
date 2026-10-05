@@ -1,0 +1,63 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.FluentUI.AspNetCore.Components;
+using SchoolsNet.Domain.Tenancy;
+using SchoolsNet.Website.Components;
+using SchoolsNet.Website.Services;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// UiStrings.resx embeds as SchoolsNet.Website.UiStrings — do not set ResourcesPath
+// or the localizer looks for SchoolsNet.Website.Resources.UiStrings and misses keys.
+builder.Services.AddLocalization();
+
+var supportedCultures = SupportedLanguages.Launch
+    .Select(c => new CultureInfo(c))
+    .ToList();
+
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    options.DefaultRequestCulture = new RequestCulture("en");
+    options.SupportedCultures = supportedCultures;
+    options.SupportedUICultures = supportedCultures;
+    options.RequestCultureProviders =
+    [
+        new QueryStringRequestCultureProvider(),
+        new CookieRequestCultureProvider(),
+        new AcceptLanguageHeaderRequestCultureProvider()
+    ];
+});
+
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents();
+
+builder.Services.AddHttpClient<ApiClient>(client =>
+{
+    var baseUrl = builder.Configuration["Api:BaseUrl"] ?? "http://localhost:8080";
+    client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
+});
+
+builder.Services.AddScoped<SessionState>();
+builder.Services.AddScoped<LanguageService>();
+builder.Services.AddFluentUIComponents();
+
+var app = builder.Build();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Error", createScopeForErrors: true);
+    app.UseHsts();
+}
+
+app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
+app.UseHttpsRedirection();
+app.UseRequestLocalization();
+app.UseAntiforgery();
+
+app.MapStaticAssets();
+app.MapRazorComponents<App>()
+    .AddInteractiveServerRenderMode();
+
+app.Run();

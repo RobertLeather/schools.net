@@ -55,3 +55,8 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+node_modules/
+a11y/node_modules/
+a11y/test-results/
+a11y/playwright-report/

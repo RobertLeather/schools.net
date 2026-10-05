@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>schools.net MIS</value></data>
+  <data name="NavHome" xml:space="preserve"><value>Hafan</value></data>
+  <data name="NavPupils" xml:space="preserve"><value>Disgyblion</value></data>
+  <data name="NavStaff" xml:space="preserve"><value>Staff</value></data>
+  <data name="NavSettings" xml:space="preserve"><value>Gosodiadau</value></data>
+  <data name="NavLogin" xml:space="preserve"><value>Mewngofnodi</value></data>
+  <data name="NavLogout" xml:space="preserve"><value>Allgofnodi</value></data>
+  <data name="Language" xml:space="preserve"><value>Iaith</value></data>
+  <data name="Email" xml:space="preserve"><value>E-bost</value></data>
+  <data name="Password" xml:space="preserve"><value>Cyfrinair</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Mewngofnodi</value></data>
+  <data name="SkipToContent" xml:space="preserve"><value>Neidio i'r prif gynnwys</value></data>
+  <data name="PupilList" xml:space="preserve"><value>Disgyblion</value></data>
+  <data name="StaffList" xml:space="preserve"><value>Staff</value></data>
+  <data name="GivenName" xml:space="preserve"><value>Enw cyntaf</value></data>
+  <data name="FamilyName" xml:space="preserve"><value>Cyfenw</value></data>
+  <data name="YearGroup" xml:space="preserve"><value>Grŵp blwyddyn</value></data>
+  <data name="RegistrationGroup" xml:space="preserve"><value>Grŵp cofrestru</value></data>
+  <data name="Save" xml:space="preserve"><value>Cadw</value></data>
+  <data name="Create" xml:space="preserve"><value>Creu</value></data>
+  <data name="Welcome" xml:space="preserve"><value>Croeso i MIS yr ysgol</value></data>
+  <data name="TenantHint" xml:space="preserve"><value>Defnyddiwch westeiwr neu lwybr slug yr ysgol i agor tenant.</value></data>
+  <data name="NotFound" xml:space="preserve"><value>Heb ganfod y dudalen</value></data>
+  <data name="ErrorTitle" xml:space="preserve"><value>Aeth rhywbeth o'i le</value></data>
+  <data name="Loading" xml:space="preserve"><value>Yn llwytho…</value></data>
+  <data name="ApiError" xml:space="preserve"><value>Methu cyrraedd yr API. Yn dangos gwall yn llawn gras.</value></data>
+  <data name="DemoTenants" xml:space="preserve"><value>Tenantau demo: oak, river</value></data>
+  <data name="AppHomeWelcome" xml:space="preserve"><value>Hafan wedi mewngofnodi</value></data>
+  <data name="BackToList" xml:space="preserve"><value>Yn ôl i'r rhestr</value></data>
+  <data name="Status" xml:space="preserve"><value>Statws</value></data>
+  <data name="SignedInAs" xml:space="preserve"><value>Wedi mewngofnodi fel</value></data>
+  <data name="TenantLabel" xml:space="preserve"><value>Ysgol</value></data>
+  <data name="NoResults" xml:space="preserve"><value>Dim cofnodion wedi'u canfod.</value></data>
+  <data name="PupilDetail" xml:space="preserve"><value>Manylion disgybl</value></data>
+  <data name="LanguageSaved" xml:space="preserve"><value>Dewis iaith wedi'i gadw.</value></data>
+  <data name="LoginTitle" xml:space="preserve"><value>Mewngofnodi i'ch ysgol</value></data>
+  <data name="MainNavigation" xml:space="preserve"><value>Prif lywio</value></data>
+  <data name="RequestId" xml:space="preserve"><value>ID cais</value></data>
+</root>

@@ -1,0 +1,111 @@
+@page "/login"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject LanguageService LanguageService
+@inject NavigationManager Navigation
+
+<PageTitle>@L["LoginTitle"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["LoginTitle"]</h1>
+    <p class="muted">@L["DemoTenants"]</p>
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-banner" role="alert">@errorMessage</div>
+    }
+
+    <EditForm Model="model" OnValidSubmit="SignInAsync" class="login-card form-grid">
+        <DataAnnotationsValidator />
+
+        <FluentTextInput @bind-Value="model.Email"
+                         Label="@L["Email"]"
+                         TextInputType="TextInputType.Email"
+                         Required="true"
+                         AutoComplete="username"
+                         Name="email" />
+
+        <FluentTextInput @bind-Value="model.Password"
+                         Label="@L["Password"]"
+                         TextInputType="TextInputType.Password"
+                         Required="true"
+                         AutoComplete="current-password"
+                         Name="password" />
+
+        <FluentTextInput @bind-Value="model.TenantSlug"
+                         Label="@L["TenantLabel"]"
+                         Required="true"
+                         Name="tenant" />
+
+
+        <button type="submit" class="action-btn action-btn--primary" disabled="@busy">
+            @L["SignIn"]
+        </button>
+    </EditForm>
+</section>
+
+@code {
+    private readonly LoginModel model = new();
+    private string? errorMessage;
+    private bool busy;
+
+    [SupplyParameterFromQuery(Name = "tenant")]
+    public string? TenantFromQuery { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (!string.IsNullOrWhiteSpace(TenantFromQuery))
+        {
+            Session.TenantSlug = TenantFromQuery.Trim().ToLowerInvariant();
+        }
+
+        model.TenantSlug = Session.TenantSlug ?? "oak";
+    }
+
+    private async Task SignInAsync()
+    {
+        busy = true;
+        errorMessage = null;
+
+        try
+        {
+            Session.TenantSlug = model.TenantSlug.Trim().ToLowerInvariant();
+            Session.NotifyChanged();
+
+            var result = await Api.PostAsync<SessionDto>(
+                "/api/v1/auth/login",
+                new { email = model.Email.Trim(), password = model.Password });
+
+            if (!result.Succeeded || result.Value is null)
+            {
+                errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            var session = result.Value;
+            Session.SessionId = session.SessionId;
+            Session.Email = session.Email;
+            Session.DisplayName = session.DisplayName;
+            Session.Roles = session.Roles;
+            if (!string.IsNullOrWhiteSpace(session.PreferredLanguage))
+            {
+                LanguageService.SetLanguage(session.PreferredLanguage);
+            }
+
+            Session.NotifyChanged();
+            Navigation.NavigateTo("/app");
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private sealed class LoginModel
+    {
+        public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+        public string TenantSlug { get; set; } = "oak";
+    }
+}

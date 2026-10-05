@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="validation.failed" xml:space="preserve"><value>Error de validación.</value></data>
+  <data name="not_found" xml:space="preserve"><value>No se encontró el recurso solicitado.</value></data>
+  <data name="unauthorized" xml:space="preserve"><value>Se requiere autenticación.</value></data>
+  <data name="forbidden" xml:space="preserve"><value>No tiene permiso para realizar esta acción.</value></data>
+  <data name="tenant.not_resolved" xml:space="preserve"><value>No se pudo resolver el centro escolar de la solicitud.</value></data>
+  <data name="tenant.not_found" xml:space="preserve"><value>No se encontró el centro escolar.</value></data>
+  <data name="tenant.exists" xml:space="preserve"><value>Ya existe un centro con este identificador.</value></data>
+  <data name="auth.invalid_credentials" xml:space="preserve"><value>Correo o contraseña no válidos.</value></data>
+  <data name="auth.account_locked" xml:space="preserve"><value>Esta cuenta está bloqueada temporalmente. Inténtelo más tarde.</value></data>
+  <data name="auth.session_invalid" xml:space="preserve"><value>Su sesión no es válida o ha caducado.</value></data>
+  <data name="auth.invite_invalid" xml:space="preserve"><value>Esta invitación no es válida.</value></data>
+  <data name="auth.invite_expired" xml:space="preserve"><value>Esta invitación ha caducado.</value></data>
+  <data name="conflict" xml:space="preserve"><value>La solicitud entra en conflicto con el estado actual.</value></data>
+</root>
