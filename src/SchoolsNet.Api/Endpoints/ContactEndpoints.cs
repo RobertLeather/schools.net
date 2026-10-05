@@ -9,8 +9,19 @@ public static class ContactEndpoints
 {
     public static RouteGroupBuilder MapContactEndpoints(this RouteGroupBuilder api)
     {
+        api.MapGet("/contacts", ListAsync);
         api.MapPost("/contacts", CreateAsync);
+        api.MapGet("/contacts/{id:guid}", GetAsync);
         return api;
+    }
+
+    private static async Task<IResult> ListAsync(
+        ListContactsHandler handler,
+        IStringLocalizer<ApiMessages> localizer,
+        CancellationToken cancellationToken)
+    {
+        var result = await handler.HandleAsync(new ListContactsQuery(), cancellationToken);
+        return ApiResults.FromResult(localizer, result);
     }
 
     private static async Task<IResult> CreateAsync(
@@ -28,6 +39,16 @@ public static class ContactEndpoints
                 body.Phone),
             cancellationToken);
         return ApiResults.FromResult(localizer, result, StatusCodes.Status201Created);
+    }
+
+    private static async Task<IResult> GetAsync(
+        Guid id,
+        GetContactHandler handler,
+        IStringLocalizer<ApiMessages> localizer,
+        CancellationToken cancellationToken)
+    {
+        var result = await handler.HandleAsync(new GetContactQuery(id), cancellationToken);
+        return ApiResults.FromResult(localizer, result);
     }
 
     private sealed record CreateContactRequest(

@@ -17,14 +17,11 @@ public sealed class SchoolDbContextFactory : ISchoolDbContextFactory
 
     public SchoolDbContext Create(string databaseName)
     {
-        if (string.IsNullOrWhiteSpace(databaseName))
-        {
-            throw new ArgumentException("Database name is required.", nameof(databaseName));
-        }
+        var normalised = NormaliseDatabaseName(databaseName);
 
         var builder = new NpgsqlConnectionStringBuilder(_platformConnectionString)
         {
-            Database = databaseName.Trim().ToLowerInvariant()
+            Database = normalised
         };
 
         var options = new DbContextOptionsBuilder<SchoolDbContext>()
@@ -32,5 +29,32 @@ public sealed class SchoolDbContextFactory : ISchoolDbContextFactory
             .Options;
 
         return new SchoolDbContext(options);
+    }
+
+    /// <summary>
+    /// SEC-01: school connections are opened only with a catalog database name.
+    /// Client-supplied connection fragments (spaces, semicolons) are rejected.
+    /// </summary>
+    public static string NormaliseDatabaseName(string databaseName)
+    {
+        if (string.IsNullOrWhiteSpace(databaseName))
+        {
+            throw new ArgumentException("Database name is required.", nameof(databaseName));
+        }
+
+        var normalised = databaseName.Trim().ToLowerInvariant();
+        if (normalised.Length is < 3 or > 63)
+        {
+            throw new ArgumentException("Database name must be between 3 and 63 characters.", nameof(databaseName));
+        }
+
+        if (!normalised.All(c => char.IsAsciiLetterOrDigit(c) || c == '_'))
+        {
+            throw new ArgumentException(
+                "Database name may only contain letters, digits, and underscores.",
+                nameof(databaseName));
+        }
+
+        return normalised;
     }
 }

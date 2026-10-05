@@ -1,5 +1,6 @@
 using SchoolsNet.Application.Abstractions;
 using SchoolsNet.Application.Common;
+using SchoolsNet.Application.Records;
 using SchoolsNet.Domain.Audit;
 using SchoolsNet.Domain.Ports;
 
@@ -41,6 +42,11 @@ public sealed class LinkStaffUserHandler
         if (!_currentUser.IsAuthenticated)
         {
             return Result.Failure<StaffDto>(AppErrorCodes.Unauthorized, "Not authenticated.");
+        }
+
+        if (!RoleFieldFilter.IsSchoolAdmin(_currentUser.Roles))
+        {
+            return Result.Failure<StaffDto>(AppErrorCodes.Forbidden, "Insufficient permissions to link a user account.");
         }
 
         var staff = await _staff.GetByIdAsync(command.StaffId, cancellationToken);

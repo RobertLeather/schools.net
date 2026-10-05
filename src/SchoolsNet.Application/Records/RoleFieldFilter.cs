@@ -1,3 +1,4 @@
+using SchoolsNet.Application.People;
 using SchoolsNet.Domain.Identity;
 
 namespace SchoolsNet.Application.Records;
@@ -66,5 +67,32 @@ public static class RoleFieldFilter
         }
 
         return visible;
+    }
+
+    public static bool CanSeeAdminFields(IEnumerable<string> roles) =>
+        roles.Any(r => AdminRoles.Contains(r) || ProtectedRoles.Contains(r));
+
+    public static bool CanSeeProtectedFields(IEnumerable<string> roles) =>
+        roles.Any(r => ProtectedRoles.Contains(r));
+
+    public static bool IsSchoolAdmin(IEnumerable<string> roles)
+    {
+        var roleList = roles as ICollection<string> ?? roles.ToList();
+        return roleList.Any(r => AdminRoles.Contains(r));
+    }
+
+    public static PupilDto FilterPupil(PupilDto dto, IEnumerable<string> roles)
+    {
+        var visible = GetVisiblePupilFields(roles);
+        return dto with
+        {
+            PreferredName = visible.Contains("PreferredName") ? dto.PreferredName : null,
+            DateOfBirth = visible.Contains("DateOfBirth") ? dto.DateOfBirth : null,
+            Upn = visible.Contains("Upn") ? dto.Upn : null,
+            YearGroup = visible.Contains("YearGroup") ? dto.YearGroup : null,
+            RegistrationGroup = visible.Contains("RegistrationGroup") ? dto.RegistrationGroup : null,
+            SendFlags = visible.Contains("SendFlags") ? dto.SendFlags : null,
+            SafeguardingNotes = visible.Contains("SafeguardingNotes") ? dto.SafeguardingNotes : null
+        };
     }
 }

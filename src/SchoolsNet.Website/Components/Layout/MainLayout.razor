@@ -5,58 +5,133 @@
 @inject LanguageService LanguageService
 @inject ApiClient Api
 @inject NavigationManager Navigation
-@inject IJSRuntime Js
+@inject IThemeService ThemeService
+@inject IJSRuntime JS
 
 <TenantBootstrap />
 
 <a class="skip-link" href="#main-content">@L["SkipToContent"]</a>
 
-<header class="app-header" role="banner">
-    <div class="app-header__start">
+<div class="app-shell" @onkeydown="OnShellKeyDown">
+    <div class="app-topbar">
+        <button type="button"
+                class="app-menu-toggle"
+                aria-expanded="@navOpen"
+                aria-controls="app-sidebar"
+                @onclick="ToggleNav"
+                @onclick:stopPropagation="true">
+            <span class="app-menu-toggle__icon" aria-hidden="true"></span>
+            <span class="visually-hidden">@(navOpen ? L["CloseMenu"] : L["OpenMenu"])</span>
+        </button>
+        <span class="app-topbar__title">schools.net</span>
+    </div>
+
+    @if (navOpen)
+    {
+        <div class="app-sidebar-backdrop" @onclick="CloseNav"></div>
+    }
+
+    <aside id="app-sidebar"
+           class="app-sidebar @(navOpen ? "app-sidebar--open" : null) @(navCollapsed ? "app-sidebar--collapsed" : null)">
         <a class="app-brand" href="/" aria-label="@L["AppTitle"]">
             <span class="app-logo" aria-hidden="true">S</span>
-            <span class="app-title">schools.net</span>
+            <span class="app-title app-sidebar-label">schools.net</span>
         </a>
 
-        <nav class="app-nav" aria-label="@L["MainNavigation"]">
-            <NavLink class="app-nav__link" href="/" Match="NavLinkMatch.All">@L["NavHome"]</NavLink>
-            <NavLink class="app-nav__link" href="/app/pupils">@L["NavPupils"]</NavLink>
-            <NavLink class="app-nav__link" href="/app/staff">@L["NavStaff"]</NavLink>
-            <NavLink class="app-nav__link" href="/app/settings">@L["NavSettings"]</NavLink>
-        </nav>
-    </div>
-
-    <div class="app-header__end">
-        @if (!string.IsNullOrEmpty(Session.TenantSlug))
-        {
-            <span class="tenant-chip">@Session.TenantSlug</span>
-        }
-
-        <label class="lang-select">
-            <span class="visually-hidden">@L["Language"]</span>
-            <select @bind="SelectedLanguage" @bind:after="OnLanguageChangedAsync" aria-label="@L["Language"]">
-                @foreach (var lang in LanguageService.Supported)
+        <button type="button"
+                class="app-sidebar-collapse"
+                aria-expanded="@(navCollapsed ? "false" : "true")"
+                aria-controls="app-sidebar"
+                title="@(navCollapsed ? L["ExpandNav"] : L["CollapseNav"])"
+                @onclick="ToggleCollapseAsync">
+            <span class="app-nav__icon" aria-hidden="true">
+                @if (navCollapsed)
                 {
-                    <option value="@lang">@lang</option>
+                    <FluentIcon Icon="@(Icons.Regular.Size20.PanelLeftExpand)" Color="Color.Custom" CustomColor="currentColor" />
                 }
-            </select>
-        </label>
+                else
+                {
+                    <FluentIcon Icon="@(Icons.Regular.Size20.PanelLeftContract)" Color="Color.Custom" CustomColor="currentColor" />
+                }
+            </span>
+            <span class="app-sidebar-label">@(navCollapsed ? L["ExpandNav"] : L["CollapseNav"])</span>
+        </button>
 
-        @if (Session.IsAuthenticated)
-        {
-            <span class="signed-in">@Session.DisplayName</span>
-            <button type="button" class="action-btn" @onclick="LogoutAsync">@L["NavLogout"]</button>
-        }
-        else
-        {
-            <a class="action-btn action-btn--primary" href="@LoginHref">@L["NavLogin"]</a>
-        }
-    </div>
-</header>
+        <nav class="app-nav" aria-label="@L["MainNavigation"]">
+            <NavLink class="app-nav__link" href="/" Match="NavLinkMatch.All" title="@L["NavHome"]">
+                <span class="app-nav__icon" aria-hidden="true">
+                    <FluentIcon Icon="@(Icons.Regular.Size20.Home)" Color="Color.Custom" CustomColor="currentColor" />
+                </span>
+                <span class="app-sidebar-label">@L["NavHome"]</span>
+            </NavLink>
+            <NavLink class="app-nav__link" href="/app/pupils" title="@L["NavPupils"]">
+                <span class="app-nav__icon" aria-hidden="true">
+                    <FluentIcon Icon="@(Icons.Regular.Size20.People)" Color="Color.Custom" CustomColor="currentColor" />
+                </span>
+                <span class="app-sidebar-label">@L["NavPupils"]</span>
+            </NavLink>
+            <NavLink class="app-nav__link" href="/app/contacts" title="@L["NavContacts"]">
+                <span class="app-nav__icon" aria-hidden="true">
+                    <FluentIcon Icon="@(Icons.Regular.Size20.ContactCard)" Color="Color.Custom" CustomColor="currentColor" />
+                </span>
+                <span class="app-sidebar-label">@L["NavContacts"]</span>
+            </NavLink>
+            <NavLink class="app-nav__link" href="/app/staff" title="@L["NavStaff"]">
+                <span class="app-nav__icon" aria-hidden="true">
+                    <FluentIcon Icon="@(Icons.Regular.Size20.Person)" Color="Color.Custom" CustomColor="currentColor" />
+                </span>
+                <span class="app-sidebar-label">@L["NavStaff"]</span>
+            </NavLink>
+            <NavLink class="app-nav__link" href="/app/settings" title="@L["NavSettings"]">
+                <span class="app-nav__icon" aria-hidden="true">
+                    <FluentIcon Icon="@(Icons.Regular.Size20.Settings)" Color="Color.Custom" CustomColor="currentColor" />
+                </span>
+                <span class="app-sidebar-label">@L["NavSettings"]</span>
+            </NavLink>
+        </nav>
 
-<main id="main-content" class="app-main" tabindex="-1">
-    @Body
-</main>
+        <div class="app-sidebar__end">
+            @if (!string.IsNullOrEmpty(Session.TenantSlug))
+            {
+                <span class="tenant-chip">@Session.TenantSlug</span>
+            }
+
+            <label class="lang-select">
+                <span class="visually-hidden">@L["Language"]</span>
+                <select @bind="SelectedLanguage" @bind:after="OnLanguageChangedAsync" aria-label="@L["Language"]">
+                    @foreach (var lang in LanguageService.Supported)
+                    {
+                        <option value="@lang">@lang</option>
+                    }
+                </select>
+            </label>
+
+            @if (Session.IsAuthenticated)
+            {
+                <span class="signed-in">@Session.DisplayName</span>
+                <button type="button" class="action-btn" title="@L["NavLogout"]" @onclick="LogoutAsync">
+                    <span class="app-nav__icon" aria-hidden="true">
+                        <FluentIcon Icon="@(Icons.Regular.Size20.SignOut)" Color="Color.Custom" CustomColor="currentColor" />
+                    </span>
+                    <span class="app-sidebar-label">@L["NavLogout"]</span>
+                </button>
+            }
+            else
+            {
+                <a class="action-btn action-btn--primary" href="@LoginHref" title="@L["NavLogin"]">
+                    <span class="app-nav__icon" aria-hidden="true">
+                        <FluentIcon Icon="@(Icons.Regular.Size20.Person)" Color="Color.Custom" CustomColor="currentColor" />
+                    </span>
+                    <span class="app-sidebar-label">@L["NavLogin"]</span>
+                </a>
+            }
+        </div>
+    </aside>
+
+    <main id="main-content" class="app-main" tabindex="-1">
+        @Body
+    </main>
+</div>
 
 <FluentProviders />
 
@@ -67,7 +142,10 @@
 </div>
 
 @code {
+    private const string NavCollapsedStorageKey = "schoolsnet.navCollapsed";
     private string SelectedLanguage = "en";
+    private bool navOpen;
+    private bool navCollapsed;
 
     private string LoginHref =>
         string.IsNullOrEmpty(Session.TenantSlug)
@@ -79,24 +157,84 @@
         SelectedLanguage = LanguageService.Current;
         LanguageService.ApplyCurrentCulture();
         Session.Changed += OnSessionChanged;
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            await ThemeService.SetThemeAsync(ThemeMode.Light);
+            var stored = await JS.InvokeAsync<string?>("localStorage.getItem", NavCollapsedStorageKey);
+            var collapsed = string.Equals(stored, "1", StringComparison.Ordinal);
+            if (collapsed != navCollapsed)
+            {
+                navCollapsed = collapsed;
+                StateHasChanged();
+            }
+        }
+        catch (JSException)
+        {
+            // data-theme="light" on the document still applies before JS is ready.
+        }
+    }
+
+    private async Task ToggleCollapseAsync()
+    {
+        navCollapsed = !navCollapsed;
+        try
+        {
+            await JS.InvokeVoidAsync(
+                "localStorage.setItem",
+                NavCollapsedStorageKey,
+                navCollapsed ? "1" : "0");
+        }
+        catch (JSException)
+        {
+        }
     }
 
     private void OnSessionChanged() => InvokeAsync(StateHasChanged);
 
-    private async Task OnLanguageChangedAsync() => await ChangeLanguageAsync(SelectedLanguage);
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => CloseNav();
 
-    private async Task ChangeLanguageAsync(string lang)
+    private void ToggleNav() => navOpen = !navOpen;
+
+    private void CloseNav()
     {
-        LanguageService.SetLanguage(lang);
-        SelectedLanguage = LanguageService.Current;
-        try
+        if (!navOpen)
         {
-            await Js.InvokeVoidAsync("eval", $"document.documentElement.lang = '{SelectedLanguage}';");
+            return;
         }
-        catch (JSException)
+
+        navOpen = false;
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void OnShellKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
         {
-            // SSR or JS not ready — culture still applied for localizer.
+            CloseNav();
         }
+    }
+
+    private Task OnLanguageChangedAsync()
+    {
+        var lang = LanguageService.Current;
+        if (string.Equals(SelectedLanguage, lang, StringComparison.OrdinalIgnoreCase))
+        {
+            return Task.CompletedTask;
+        }
+
+        var returnUrl = new Uri(Navigation.Uri).PathAndQuery;
+        Navigation.NavigateTo(LanguageService.SwitchPath(SelectedLanguage, returnUrl), forceLoad: true);
+        return Task.CompletedTask;
     }
 
     private async Task LogoutAsync()
@@ -111,5 +249,9 @@
         Navigation.NavigateTo("/");
     }
 
-    public void Dispose() => Session.Changed -= OnSessionChanged;
+    public void Dispose()
+    {
+        Session.Changed -= OnSessionChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
 }

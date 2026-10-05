@@ -170,6 +170,7 @@ public sealed class DemoDataSeeder : IHostedService
                 upn: "A123456789012",
                 yearGroup: "Y3",
                 registrationGroup: "3A");
+            pupil.SetProtectedInformation("SEN support", "DSL-only note for Oak.");
             var contact = Contact.Create(
                 PersonName.Create("Carol", "Oakley"),
                 email: "carol.oakley@example.com",

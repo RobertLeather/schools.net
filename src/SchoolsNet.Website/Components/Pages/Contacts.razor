@@ -1,0 +1,157 @@
+@page "/app/contacts"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["ContactList"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["ContactList"]</h1>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else
+    {
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="error-banner" role="alert">
+                <p>@L["ApiError"]</p>
+                <p>@errorMessage</p>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(savedMessage))
+        {
+            <div class="success-banner" role="status">@savedMessage</div>
+        }
+
+        <form class="login-card form-grid" @onsubmit="CreateAsync" @onsubmit:preventDefault="true">
+            <h2>@L["CreateContact"]</h2>
+            <FluentTextInput @bind-Value="form.GivenName" Label="@L["GivenName"]" Name="contact-given" Required="true" />
+            <FluentTextInput @bind-Value="form.FamilyName" Label="@L["FamilyName"]" Name="contact-family" Required="true" />
+            <FluentTextInput @bind-Value="form.Email" Label="@L["Email"]" TextInputType="TextInputType.Email" Name="contact-email" />
+            <FluentTextInput @bind-Value="form.Phone" Label="@L["Phone"]" Name="contact-phone" />
+            <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["Create"]</button>
+        </form>
+
+        @if (contacts.Count == 0)
+        {
+            <p>@L["NoResults"]</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["ContactList"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["GivenName"]</th>
+                        <th scope="col">@L["FamilyName"]</th>
+                        <th scope="col">@L["Email"]</th>
+                        <th scope="col">@L["Phone"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var contact in contacts)
+                    {
+                        <tr>
+                            <td>@contact.GivenName</td>
+                            <td>@contact.FamilyName</td>
+                            <td>@(contact.Email ?? "—")</td>
+                            <td>@(contact.Phone ?? "—")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+</section>
+
+@code {
+    private readonly List<ContactDto> contacts = [];
+    private readonly ContactForm form = new();
+    private string? errorMessage;
+    private string? savedMessage;
+    private bool loading = true;
+    private bool saving;
+
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login?tenant=oak"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        var result = await Api.GetAsync<List<ContactDto>>("/api/v1/contacts");
+        loading = false;
+        contacts.Clear();
+        if (!result.Succeeded || result.Value is null)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        errorMessage = null;
+        contacts.AddRange(result.Value);
+    }
+
+    private async Task CreateAsync()
+    {
+        saving = true;
+        savedMessage = null;
+        errorMessage = null;
+        try
+        {
+            var result = await Api.PostAsync<ContactDto>("/api/v1/contacts", new
+            {
+                givenName = form.GivenName,
+                familyName = form.FamilyName,
+                email = form.Email,
+                phone = form.Phone
+            });
+
+            if (!result.Succeeded || result.Value is null)
+            {
+                errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            form.GivenName = string.Empty;
+            form.FamilyName = string.Empty;
+            form.Email = string.Empty;
+            form.Phone = string.Empty;
+            savedMessage = L["CreateContact"];
+            await LoadAsync();
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private sealed class ContactForm
+    {
+        public string GivenName { get; set; } = string.Empty;
+        public string FamilyName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Phone { get; set; } = string.Empty;
+    }
+}

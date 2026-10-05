@@ -17,4 +17,5 @@
   <data name="auth.invite_invalid" xml:space="preserve"><value>Mae'r gwahoddiad hwn yn annilys.</value></data>
   <data name="auth.invite_expired" xml:space="preserve"><value>Mae'r gwahoddiad hwn wedi dod i ben.</value></data>
   <data name="conflict" xml:space="preserve"><value>Mae'r cais yn gwrthdaro â'r cyflwr cyfredol.</value></data>
+  <data name="auth.rate_limited" xml:space="preserve"><value>Gormod o geisiadau. Ceisiwch eto yn nes ymlaen.</value></data>
 </root>

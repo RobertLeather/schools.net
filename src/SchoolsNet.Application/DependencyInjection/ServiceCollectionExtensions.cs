@@ -23,10 +23,16 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ListPupilsHandler>();
         services.AddScoped<GetPupilHandler>();
         services.AddScoped<CreateContactHandler>();
+        services.AddScoped<GetContactHandler>();
+        services.AddScoped<ListContactsHandler>();
+        services.AddScoped<ListPupilContactsHandler>();
         services.AddScoped<LinkContactToPupilHandler>();
         services.AddScoped<CreateStaffHandler>();
         services.AddScoped<ListStaffHandler>();
+        services.AddScoped<GetStaffHandler>();
+        services.AddScoped<UpdateStaffHandler>();
         services.AddScoped<LinkStaffUserHandler>();
+        services.AddScoped<UpdateTenantDefaultLanguageHandler>();
 
         return services;
     }

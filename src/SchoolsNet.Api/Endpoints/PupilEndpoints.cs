@@ -15,6 +15,7 @@ public static class PupilEndpoints
         group.MapPost("/", CreateAsync);
         group.MapGet("/{id:guid}", GetAsync);
         group.MapPut("/{id:guid}", UpdateAsync);
+        group.MapGet("/{id:guid}/contacts", ListContactsAsync);
         group.MapPost("/{id:guid}/contacts", LinkContactAsync);
 
         return api;
@@ -74,8 +75,20 @@ public static class PupilEndpoints
                 body.DateOfBirth,
                 body.Upn,
                 body.YearGroup,
-                body.RegistrationGroup),
+                body.RegistrationGroup,
+                body.SendFlags,
+                body.SafeguardingNotes),
             cancellationToken);
+        return ApiResults.FromResult(localizer, result);
+    }
+
+    private static async Task<IResult> ListContactsAsync(
+        Guid id,
+        ListPupilContactsHandler handler,
+        IStringLocalizer<ApiMessages> localizer,
+        CancellationToken cancellationToken)
+    {
+        var result = await handler.HandleAsync(new ListPupilContactsQuery(id), cancellationToken);
         return ApiResults.FromResult(localizer, result);
     }
 
@@ -113,7 +126,9 @@ public static class PupilEndpoints
         DateOnly? DateOfBirth,
         string? Upn,
         string? YearGroup,
-        string? RegistrationGroup);
+        string? RegistrationGroup,
+        string? SendFlags,
+        string? SafeguardingNotes);
 
     private sealed record LinkContactRequest(
         Guid ContactId,

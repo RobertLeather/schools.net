@@ -77,6 +77,6 @@ public sealed class CreatePupilHandler
                 entityId: pupil.Id),
             cancellationToken);
 
-        return Result.Success(PupilMapper.ToDto(pupil));
+        return Result.Success(PupilMapper.ToFilteredDto(pupil, _currentUser.Roles));
     }
 }

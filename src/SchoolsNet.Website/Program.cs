@@ -49,14 +49,25 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
     app.UseHsts();
+    app.UseHttpsRedirection();
 }
 
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-app.UseHttpsRedirection();
 app.UseRequestLocalization();
 app.UseAntiforgery();
-
+app.UseStaticFiles();
 app.MapStaticAssets();
+app.MapGet("/culture", (string culture, string? redirectUri, HttpContext http) =>
+{
+    LanguageService.WriteCultureCookie(http.Response, culture, http.Request.IsHttps);
+    var target = string.IsNullOrWhiteSpace(redirectUri) ? "/" : redirectUri;
+    if (!target.StartsWith('/') || target.StartsWith("//"))
+    {
+        target = "/";
+    }
+
+    return Results.LocalRedirect(target);
+});
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

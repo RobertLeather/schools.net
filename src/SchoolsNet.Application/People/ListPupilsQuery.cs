@@ -43,7 +43,7 @@ public sealed class ListPupilsHandler
         var pupils = await _pupils.ListAsync(cancellationToken);
         var dtos = pupils
             .Where(p => !p.IsDeleted)
-            .Select(PupilMapper.ToDto)
+            .Select(p => PupilMapper.ToFilteredDto(p, _currentUser.Roles))
             .ToList();
 
         return Result.Success<IReadOnlyList<PupilDto>>(dtos);

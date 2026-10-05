@@ -63,10 +63,19 @@ dotnet run --project src/SchoolsNet.Website
 
 The API uses `localhost:5432` (platform DB) and `localhost:6379` (Redis) from `src/SchoolsNet.Api/appsettings.json`. The website calls the API at `http://localhost:8080`.
 
+## Website shell
+
+Layout lives in `src/SchoolsNet.Website/Components/Layout/MainLayout.razor`. Navigation is a left sidebar (`aside#app-sidebar`) with a `nav` landmark (Home, Pupils, Contacts, Staff, Settings), skip link, language select, and sign-in/out.
+
+- **Desktop:** the panel shows icon plus label. **Collapse navigation** reduces it to a 4.5rem icon rail; **Expand navigation** restores labels. The preference is stored in `localStorage` under `schoolsnet.navCollapsed`.
+- **Narrow viewports (max-width 720px):** a hamburger opens a labelled drawer. The collapse control is hidden so the overlay always shows labels.
+- Language changes go through `GET /culture` (cookie) and a full reload so Interactive Server picks up the new culture.
+- Chrome strings, including Open/Close menu and Collapse/Expand navigation, are in `UiStrings*.resx` (`en`, `cy`, `es`, `bg`).
+
 ## Tests
 
 ```bash
-dotnet test                          # all unit tests
+dotnet test                          # all unit tests (CI: .github/workflows/ci.yml)
 dotnet test tests/SchoolsNet.Domain.Tests
 dotnet test tests/SchoolsNet.Application.Tests
 dotnet test tests/SchoolsNet.Api.Tests
@@ -81,9 +90,9 @@ cd a11y && npm install && npx playwright install chromium
 npm run test:a11y
 ```
 
-Serious/critical axe violations on AAA-target routes fail the gate. Inventory: `docs/a11y/page-inventory.md`.
+Serious/critical axe violations on AAA-target routes fail the gate (A11Y-03). The suite covers public routes, signed-out app shells, and signed-in AAA pages when demo login succeeds (`admin@oak.schools.local` / `ChangeMe!123` with API and data services running). Inventory: `docs/a11y/page-inventory.md`. This command is the documented pipeline failure gate until the a11y job is enabled in CI against a running website.
 
-Manual residual checks (A11Y-05): keyboard-only navigation, visible focus, 200% zoom, screen-reader smoke on login and pupil list.
+Manual residual checks (A11Y-05): keyboard-only navigation (skip link, sidebar links, collapse/expand, mobile hamburger drawer), visible focus, 200% zoom, screen-reader smoke on login and pupil list. Exercise the shell expanded and collapsed on a wide viewport, and the labelled drawer at ≤720px.
 
 ## Adding a language (I18N-05)
 
@@ -98,8 +107,12 @@ Launch languages: **en**, **cy**, **es**, **bg**.
 
 - Secrets from environment / Compose; never commit `.env` with production secrets.
 - Sessions live in Redis (SEC-04a); logout deletes the Redis key.
-- Each school has its own PostgreSQL database (SEC-01); platform catalog maps slug → `database_name`.
-- Passwords hashed with bcrypt cost ≥ 12.
+- Each school has its own PostgreSQL database (SEC-01); platform catalog maps slug → `database_name`. Isolation tests live under `tests/SchoolsNet.Api.Tests/Security` and `tests/SchoolsNet.Application.Tests/People`.
+- Passwords hashed with bcrypt cost ≥ 12. Login is limited to 5 requests / minute / IP+tenant; invites to 10 / minute / IP+tenant (SEC-04).
+- API access logs method, path, status, tenant, and user id — not bodies or secrets (SEC-07).
+- Third-party browser JavaScript loads from cdnjs with SRI (`what-input` in `App.razor`).
+- GDPR / DPA 2018 design notes: `docs/compliance/gdpr.md` (SEC-06).
+- Operations runbook (secrets, TLS, backup, vulnerabilities, change): `docs/runbooks/operations.md` (SEC-07).
 - PostgreSQL HA is out of scope (OPS-01).
 
 ## Backup / restore (per-school DB)

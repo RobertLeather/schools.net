@@ -14,6 +14,7 @@ public static class TenantEndpoints
     public static RouteGroupBuilder MapTenantEndpoints(this RouteGroupBuilder api)
     {
         api.MapGet("/tenants/current", GetCurrentAsync);
+        api.MapPut("/tenants/current/language", UpdateDefaultLanguageAsync);
 
         var platform = api.MapGroup("/platform/tenants");
         platform.MapPost("/", ProvisionAsync);
@@ -40,6 +41,18 @@ public static class TenantEndpoints
         }
 
         return Results.Json(TenantMapper.ToDto(tenant));
+    }
+
+    private static async Task<IResult> UpdateDefaultLanguageAsync(
+        UpdateTenantLanguageRequest body,
+        UpdateTenantDefaultLanguageHandler handler,
+        IStringLocalizer<ApiMessages> localizer,
+        CancellationToken cancellationToken)
+    {
+        var result = await handler.HandleAsync(
+            new UpdateTenantDefaultLanguageCommand(body.Language ?? string.Empty),
+            cancellationToken);
+        return ApiResults.FromResult(localizer, result);
     }
 
     private static async Task<IResult> ProvisionAsync(
@@ -84,4 +97,6 @@ public static class TenantEndpoints
         string? LaEstab,
         string? DefaultLanguage,
         Guid? MatId);
+
+    private sealed record UpdateTenantLanguageRequest(string? Language);
 }

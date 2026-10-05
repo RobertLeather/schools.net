@@ -44,7 +44,7 @@
                 @foreach (var member in staff)
                 {
                     <tr>
-                        <td>@member.GivenName</td>
+                        <td><a href="@($"/app/staff/{member.Id}")">@member.GivenName</a></td>
                         <td>@member.FamilyName</td>
                         <td>@(member.Email ?? "—")</td>
                         <td>@member.EmploymentStatus</td>

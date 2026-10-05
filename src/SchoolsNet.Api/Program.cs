@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Localization;
 using SchoolsNet.Api.Endpoints;
 using SchoolsNet.Api.Middleware;
+using SchoolsNet.Api.Security;
 using SchoolsNet.Application.DependencyInjection;
 using SchoolsNet.Domain.Tenancy;
 using SchoolsNet.Infrastructure.DependencyInjection;
@@ -25,6 +26,7 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
     options.RequestCultureProviders.Clear();
 });
 
+builder.Services.AddAuthRateLimiting();
 builder.Services.AddOpenApi();
 builder.Services.AddCors(options =>
 {
@@ -46,10 +48,11 @@ var app = builder.Build();
 
 app.UseCors("Website");
 app.UseRequestLocalization();
-
+app.UseMiddleware<AccessLoggingMiddleware>();
 app.UseMiddleware<TenantResolutionMiddleware>();
 app.UseMiddleware<SessionAuthMiddleware>();
 app.UseMiddleware<CultureResolutionMiddleware>();
+app.UseRateLimiter();
 
 app.MapOpenApi();
 

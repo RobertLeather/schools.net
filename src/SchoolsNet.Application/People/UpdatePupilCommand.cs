@@ -1,5 +1,6 @@
 using SchoolsNet.Application.Abstractions;
 using SchoolsNet.Application.Common;
+using SchoolsNet.Application.Records;
 using SchoolsNet.Domain.Audit;
 using SchoolsNet.Domain.People;
 using SchoolsNet.Domain.Ports;
@@ -14,7 +15,9 @@ public sealed record UpdatePupilCommand(
     DateOnly? DateOfBirth = null,
     string? Upn = null,
     string? YearGroup = null,
-    string? RegistrationGroup = null);
+    string? RegistrationGroup = null,
+    string? SendFlags = null,
+    string? SafeguardingNotes = null);
 
 public sealed class UpdatePupilHandler
 {
@@ -65,8 +68,13 @@ public sealed class UpdatePupilHandler
             return Result.Failure<PupilDto>(AppErrorCodes.ValidationFailed, ex.Message);
         }
 
-        pupil.UpdateIdentity(name, command.DateOfBirth, command.Upn);
+        var upn = RoleFieldFilter.CanSeeAdminFields(_currentUser.Roles) ? command.Upn : pupil.Upn;
+        pupil.UpdateIdentity(name, command.DateOfBirth, upn);
         pupil.AssignGroups(command.YearGroup, command.RegistrationGroup);
+        if (RoleFieldFilter.CanSeeProtectedFields(_currentUser.Roles))
+        {
+            pupil.SetProtectedInformation(command.SendFlags, command.SafeguardingNotes);
+        }
 
         await _pupils.UpdateAsync(pupil, cancellationToken);
 
@@ -80,6 +88,6 @@ public sealed class UpdatePupilHandler
                 entityId: pupil.Id),
             cancellationToken);
 
-        return Result.Success(PupilMapper.ToDto(pupil));
+        return Result.Success(PupilMapper.ToFilteredDto(pupil, _currentUser.Roles));
     }
 }

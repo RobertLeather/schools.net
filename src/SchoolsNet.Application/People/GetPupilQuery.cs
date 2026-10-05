@@ -42,6 +42,6 @@ public sealed class GetPupilHandler
             return Result.Failure<PupilDto>(AppErrorCodes.NotFound, "Pupil was not found.");
         }
 
-        return Result.Success(PupilMapper.ToDto(pupil));
+        return Result.Success(PupilMapper.ToFilteredDto(pupil, _currentUser.Roles));
     }
 }

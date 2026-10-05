@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Npgsql;
@@ -62,6 +63,12 @@ public sealed class SchoolDbProvisioner : ISchoolDbProvisioner
         await using var db = _schoolDbContextFactory.Create(databaseName);
         // Phase 0: EnsureCreated for fast local/CI bootstrap. Replace with Database.MigrateAsync in production.
         var created = await db.Database.EnsureCreatedAsync(cancellationToken);
+        await db.Database.ExecuteSqlRawAsync(
+            """
+            ALTER TABLE pupils ADD COLUMN IF NOT EXISTS "SendFlags" character varying(500);
+            ALTER TABLE pupils ADD COLUMN IF NOT EXISTS "SafeguardingNotes" character varying(4000);
+            """,
+            cancellationToken);
         _logger.LogInformation(
             created
                 ? "Ensured schema created for school database {DatabaseName}."

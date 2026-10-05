@@ -17,4 +17,5 @@
   <data name="auth.invite_invalid" xml:space="preserve"><value>This invite is invalid.</value></data>
   <data name="auth.invite_expired" xml:space="preserve"><value>This invite has expired.</value></data>
   <data name="conflict" xml:space="preserve"><value>The request conflicts with the current state.</value></data>
+  <data name="auth.rate_limited" xml:space="preserve"><value>Too many requests. Try again later.</value></data>
 </root>

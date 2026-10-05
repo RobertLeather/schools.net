@@ -41,5 +41,37 @@
   <data name="LanguageSaved" xml:space="preserve"><value>Preferencia de idioma guardada.</value></data>
   <data name="LoginTitle" xml:space="preserve"><value>Inicie sesión en su centro</value></data>
   <data name="MainNavigation" xml:space="preserve"><value>Navegación principal</value></data>
+  <data name="OpenMenu" xml:space="preserve"><value>Abrir menú</value></data>
+  <data name="CloseMenu" xml:space="preserve"><value>Cerrar menú</value></data>
+  <data name="CollapseNav" xml:space="preserve"><value>Contraer navegación</value></data>
+  <data name="ExpandNav" xml:space="preserve"><value>Expandir navegación</value></data>
   <data name="RequestId" xml:space="preserve"><value>ID de solicitud</value></data>
+  <data name="NavContacts" xml:space="preserve"><value>Contactos</value></data>
+  <data name="ContactList" xml:space="preserve"><value>Contactos</value></data>
+  <data name="CreateContact" xml:space="preserve"><value>Crear contacto</value></data>
+  <data name="Phone" xml:space="preserve"><value>Teléfono</value></data>
+  <data name="Relationship" xml:space="preserve"><value>Relación</value></data>
+  <data name="Priority" xml:space="preserve"><value>Prioridad</value></data>
+  <data name="ParentalResponsibility" xml:space="preserve"><value>Responsabilidad parental</value></data>
+  <data name="LinkContact" xml:space="preserve"><value>Vincular contacto</value></data>
+  <data name="PreferredName" xml:space="preserve"><value>Nombre preferido</value></data>
+  <data name="DateOfBirth" xml:space="preserve"><value>Fecha de nacimiento</value></data>
+  <data name="Upn" xml:space="preserve"><value>UPN</value></data>
+  <data name="SendFlags" xml:space="preserve"><value>Indicadores NEE</value></data>
+  <data name="SafeguardingNotes" xml:space="preserve"><value>Notas de salvaguarda</value></data>
+  <data name="StaffDetail" xml:space="preserve"><value>Detalle del personal</value></data>
+  <data name="StaffCode" xml:space="preserve"><value>Código de personal</value></data>
+  <data name="StartDate" xml:space="preserve"><value>Fecha de inicio</value></data>
+  <data name="LinkUser" xml:space="preserve"><value>Vincular cuenta de usuario</value></data>
+  <data name="UserAccountId" xml:space="preserve"><value>ID de cuenta de usuario</value></data>
+  <data name="TenantDefaultLanguage" xml:space="preserve"><value>Idioma predeterminado del centro</value></data>
+  <data name="TenantLanguageSaved" xml:space="preserve"><value>Idioma predeterminado del centro guardado.</value></data>
+  <data name="Link" xml:space="preserve"><value>Vincular</value></data>
+  <data name="Linked" xml:space="preserve"><value>Vinculado.</value></data>
+  <data name="PupilContacts" xml:space="preserve"><value>Contactos de padres y tutores</value></data>
+  <data name="ExistingContact" xml:space="preserve"><value>Contacto existente</value></data>
+  <data name="EmploymentStatus" xml:space="preserve"><value>Estado laboral</value></data>
+  <data name="LinkedUser" xml:space="preserve"><value>Usuario vinculado</value></data>
+  <data name="Yes" xml:space="preserve"><value>Sí</value></data>
+  <data name="No" xml:space="preserve"><value>No</value></data>
 </root>

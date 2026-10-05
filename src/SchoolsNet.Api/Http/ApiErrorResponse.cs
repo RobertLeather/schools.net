@@ -62,6 +62,7 @@ public static class ApiResults
         AppErrorCodes.NotFound or AppErrorCodes.TenantNotFound => StatusCodes.Status404NotFound,
         AppErrorCodes.TenantExists or AppErrorCodes.Conflict => StatusCodes.Status409Conflict,
         AppErrorCodes.AccountLocked => StatusCodes.Status423Locked,
+        AppErrorCodes.RateLimited => StatusCodes.Status429TooManyRequests,
         AppErrorCodes.TenantNotResolved => StatusCodes.Status400BadRequest,
         _ => StatusCodes.Status400BadRequest
     };

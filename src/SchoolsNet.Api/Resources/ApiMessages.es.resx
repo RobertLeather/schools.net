@@ -17,4 +17,5 @@
   <data name="auth.invite_invalid" xml:space="preserve"><value>Esta invitación no es válida.</value></data>
   <data name="auth.invite_expired" xml:space="preserve"><value>Esta invitación ha caducado.</value></data>
   <data name="conflict" xml:space="preserve"><value>La solicitud entra en conflicto con el estado actual.</value></data>
+  <data name="auth.rate_limited" xml:space="preserve"><value>Demasiadas solicitudes. Inténtelo más tarde.</value></data>
 </root>

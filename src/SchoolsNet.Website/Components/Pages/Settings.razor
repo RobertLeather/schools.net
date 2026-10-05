@@ -2,21 +2,26 @@
 @inject IStringLocalizer<UiStrings> L
 @inject LanguageService LanguageService
 @inject SessionState Session
-@inject IJSRuntime Js
+@inject ApiClient Api
+@inject NavigationManager Navigation
 
 <PageTitle>@L["NavSettings"] — @L["AppTitle"]</PageTitle>
 
 <section class="page-stack">
     <h1>@L["NavSettings"]</h1>
 
+    @if (!string.IsNullOrEmpty(savedMessage))
+    {
+        <div class="success-banner" role="status">@savedMessage</div>
+    }
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-banner" role="alert">@errorMessage</div>
+    }
+
     <div class="settings-card page-stack">
         <h2>@L["Language"]</h2>
         <p class="muted">@L["DemoTenants"]</p>
-
-        @if (!string.IsNullOrEmpty(savedMessage))
-        {
-            <div class="success-banner" role="status">@savedMessage</div>
-        }
 
         <div class="demo-links" role="group" aria-label="@L["Language"]">
             @foreach (var lang in LanguageService.Supported)
@@ -34,21 +39,71 @@
             <p><strong>@L["TenantLabel"]:</strong> @Session.TenantSlug</p>
         }
     </div>
+
+    @if (Session.IsAuthenticated && Session.IsSchoolAdmin)
+    {
+        <div class="settings-card page-stack">
+            <h2>@L["TenantDefaultLanguage"]</h2>
+            <div class="demo-links" role="group" aria-label="@L["TenantDefaultLanguage"]">
+                @foreach (var lang in LanguageService.Supported)
+                {
+                    <FluentButton Appearance="@(lang == tenantDefaultLanguage ? ButtonAppearance.Primary : ButtonAppearance.Outline)"
+                                  Title="@($"{L["TenantDefaultLanguage"]}: {lang}")"
+                                  OnClick="@(() => SaveTenantLanguageAsync(lang))">
+                        @lang
+                    </FluentButton>
+                }
+            </div>
+        </div>
+    }
 </section>
 
 @code {
     private string? savedMessage;
+    private string? errorMessage;
+    private string tenantDefaultLanguage = "en";
 
-    private async Task SaveLanguageAsync(string lang)
+    protected override async Task OnInitializedAsync()
     {
-        LanguageService.SetLanguage(lang);
-        savedMessage = L["LanguageSaved"];
-        try
+        if (!Session.IsAuthenticated)
         {
-            await Js.InvokeVoidAsync("eval", $"document.documentElement.lang = '{lang}';");
+            return;
         }
-        catch (JSException)
+
+        var result = await Api.GetAsync<TenantLanguageDto>("/api/v1/tenants/current");
+        if (result.Succeeded && result.Value is not null && !string.IsNullOrWhiteSpace(result.Value.DefaultLanguage))
         {
+            tenantDefaultLanguage = result.Value.DefaultLanguage!;
         }
     }
+
+    private Task SaveLanguageAsync(string lang)
+    {
+        if (string.Equals(lang, LanguageService.Current, StringComparison.OrdinalIgnoreCase))
+        {
+            return Task.CompletedTask;
+        }
+
+        var returnUrl = new Uri(Navigation.Uri).PathAndQuery;
+        Navigation.NavigateTo(LanguageService.SwitchPath(lang, returnUrl), forceLoad: true);
+        return Task.CompletedTask;
+    }
+
+    private async Task SaveTenantLanguageAsync(string lang)
+    {
+        errorMessage = null;
+        var result = await Api.PutAsync<TenantLanguageDto>(
+            "/api/v1/tenants/current/language",
+            new { language = lang });
+        if (!result.Succeeded || result.Value is null)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        tenantDefaultLanguage = result.Value.DefaultLanguage ?? lang;
+        savedMessage = L["TenantLanguageSaved"];
+    }
+
+    private sealed record TenantLanguageDto(string? DefaultLanguage);
 }

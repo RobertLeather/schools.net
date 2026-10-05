@@ -15,5 +15,6 @@ public static class AppErrorCodes
     public const string SessionInvalid = "auth.session_invalid";
     public const string InviteInvalid = "auth.invite_invalid";
     public const string InviteExpired = "auth.invite_expired";
+    public const string RateLimited = "auth.rate_limited";
     public const string Conflict = "conflict";
 }

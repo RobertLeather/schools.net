@@ -1,3 +1,5 @@
+using SchoolsNet.Application.Records;
+
 namespace SchoolsNet.Website.Services;
 
 public sealed class SessionState
@@ -9,6 +11,7 @@ public sealed class SessionState
     public string? DisplayName { get; set; }
     public IReadOnlyList<string> Roles { get; set; } = [];
     public bool IsAuthenticated => !string.IsNullOrEmpty(SessionId);
+    public bool IsSchoolAdmin => RoleFieldFilter.IsSchoolAdmin(Roles);
 
     public void Clear()
     {

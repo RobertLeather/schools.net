@@ -6,7 +6,7 @@ COPY src/SchoolsNet.Application/SchoolsNet.Application.csproj src/SchoolsNet.App
 COPY src/SchoolsNet.Website/SchoolsNet.Website.csproj src/SchoolsNet.Website/
 RUN dotnet restore src/SchoolsNet.Website/SchoolsNet.Website.csproj
 COPY src/ ./src/
-RUN dotnet publish src/SchoolsNet.Website/SchoolsNet.Website.csproj -c Release -o /app/publish --no-restore
+RUN dotnet publish src/SchoolsNet.Website/SchoolsNet.Website.csproj -c Release -o /app/publish
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app

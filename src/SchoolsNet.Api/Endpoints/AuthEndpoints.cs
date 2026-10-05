@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Localization;
 using SchoolsNet.Api.Http;
 using SchoolsNet.Api.Resources;
+using SchoolsNet.Api.Security;
 using SchoolsNet.Application.Auth;
 
 namespace SchoolsNet.Api.Endpoints;
@@ -11,11 +12,11 @@ public static class AuthEndpoints
     {
         var group = api.MapGroup("/auth");
 
-        group.MapPost("/login", LoginAsync);
+        group.MapPost("/login", LoginAsync).RequireRateLimiting(AuthRateLimiting.LoginPolicy);
         group.MapPost("/logout", LogoutAsync);
         group.MapGet("/me", MeAsync);
-        group.MapPost("/invites", CreateInviteAsync);
-        group.MapPost("/invites/accept", AcceptInviteAsync);
+        group.MapPost("/invites", CreateInviteAsync).RequireRateLimiting(AuthRateLimiting.InvitePolicy);
+        group.MapPost("/invites/accept", AcceptInviteAsync).RequireRateLimiting(AuthRateLimiting.InvitePolicy);
 
         return api;
     }

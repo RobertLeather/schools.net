@@ -41,5 +41,37 @@
   <data name="LanguageSaved" xml:space="preserve"><value>Language preference saved.</value></data>
   <data name="LoginTitle" xml:space="preserve"><value>Sign in to your school</value></data>
   <data name="MainNavigation" xml:space="preserve"><value>Main navigation</value></data>
+  <data name="OpenMenu" xml:space="preserve"><value>Open menu</value></data>
+  <data name="CloseMenu" xml:space="preserve"><value>Close menu</value></data>
+  <data name="CollapseNav" xml:space="preserve"><value>Collapse navigation</value></data>
+  <data name="ExpandNav" xml:space="preserve"><value>Expand navigation</value></data>
   <data name="RequestId" xml:space="preserve"><value>Request ID</value></data>
+  <data name="NavContacts" xml:space="preserve"><value>Contacts</value></data>
+  <data name="ContactList" xml:space="preserve"><value>Contacts</value></data>
+  <data name="CreateContact" xml:space="preserve"><value>Create contact</value></data>
+  <data name="Phone" xml:space="preserve"><value>Phone</value></data>
+  <data name="Relationship" xml:space="preserve"><value>Relationship</value></data>
+  <data name="Priority" xml:space="preserve"><value>Priority</value></data>
+  <data name="ParentalResponsibility" xml:space="preserve"><value>Parental responsibility</value></data>
+  <data name="LinkContact" xml:space="preserve"><value>Link contact</value></data>
+  <data name="PreferredName" xml:space="preserve"><value>Preferred name</value></data>
+  <data name="DateOfBirth" xml:space="preserve"><value>Date of birth</value></data>
+  <data name="Upn" xml:space="preserve"><value>UPN</value></data>
+  <data name="SendFlags" xml:space="preserve"><value>SEND flags</value></data>
+  <data name="SafeguardingNotes" xml:space="preserve"><value>Safeguarding notes</value></data>
+  <data name="StaffDetail" xml:space="preserve"><value>Staff detail</value></data>
+  <data name="StaffCode" xml:space="preserve"><value>Staff code</value></data>
+  <data name="StartDate" xml:space="preserve"><value>Start date</value></data>
+  <data name="LinkUser" xml:space="preserve"><value>Link user account</value></data>
+  <data name="UserAccountId" xml:space="preserve"><value>User account ID</value></data>
+  <data name="TenantDefaultLanguage" xml:space="preserve"><value>School default language</value></data>
+  <data name="TenantLanguageSaved" xml:space="preserve"><value>School default language saved.</value></data>
+  <data name="Link" xml:space="preserve"><value>Link</value></data>
+  <data name="Linked" xml:space="preserve"><value>Linked.</value></data>
+  <data name="PupilContacts" xml:space="preserve"><value>Parent and carer contacts</value></data>
+  <data name="ExistingContact" xml:space="preserve"><value>Existing contact</value></data>
+  <data name="EmploymentStatus" xml:space="preserve"><value>Employment status</value></data>
+  <data name="LinkedUser" xml:space="preserve"><value>Linked user</value></data>
+  <data name="Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="No" xml:space="preserve"><value>No</value></data>
 </root>

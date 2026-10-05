@@ -41,5 +41,37 @@
   <data name="LanguageSaved" xml:space="preserve"><value>Езиковата предпочитание е запазена.</value></data>
   <data name="LoginTitle" xml:space="preserve"><value>Вход в училището</value></data>
   <data name="MainNavigation" xml:space="preserve"><value>Основна навигация</value></data>
+  <data name="OpenMenu" xml:space="preserve"><value>Отвори меню</value></data>
+  <data name="CloseMenu" xml:space="preserve"><value>Затвори меню</value></data>
+  <data name="CollapseNav" xml:space="preserve"><value>Свий навигацията</value></data>
+  <data name="ExpandNav" xml:space="preserve"><value>Разгъни навигацията</value></data>
   <data name="RequestId" xml:space="preserve"><value>ID на заявка</value></data>
+  <data name="NavContacts" xml:space="preserve"><value>Контакти</value></data>
+  <data name="ContactList" xml:space="preserve"><value>Контакти</value></data>
+  <data name="CreateContact" xml:space="preserve"><value>Създай контакт</value></data>
+  <data name="Phone" xml:space="preserve"><value>Телефон</value></data>
+  <data name="Relationship" xml:space="preserve"><value>Връзка</value></data>
+  <data name="Priority" xml:space="preserve"><value>Приоритет</value></data>
+  <data name="ParentalResponsibility" xml:space="preserve"><value>Родителска отговорност</value></data>
+  <data name="LinkContact" xml:space="preserve"><value>Свържи контакт</value></data>
+  <data name="PreferredName" xml:space="preserve"><value>Предпочитано име</value></data>
+  <data name="DateOfBirth" xml:space="preserve"><value>Дата на раждане</value></data>
+  <data name="Upn" xml:space="preserve"><value>UPN</value></data>
+  <data name="SendFlags" xml:space="preserve"><value>Флагове SEN</value></data>
+  <data name="SafeguardingNotes" xml:space="preserve"><value>Бележки за закрила</value></data>
+  <data name="StaffDetail" xml:space="preserve"><value>Данни за персонала</value></data>
+  <data name="StaffCode" xml:space="preserve"><value>Код на персонала</value></data>
+  <data name="StartDate" xml:space="preserve"><value>Начална дата</value></data>
+  <data name="LinkUser" xml:space="preserve"><value>Свържи потребителски акаунт</value></data>
+  <data name="UserAccountId" xml:space="preserve"><value>ID на потребителски акаунт</value></data>
+  <data name="TenantDefaultLanguage" xml:space="preserve"><value>Език по подразбиране на училището</value></data>
+  <data name="TenantLanguageSaved" xml:space="preserve"><value>Езикът по подразбиране на училището е запазен.</value></data>
+  <data name="Link" xml:space="preserve"><value>Свържи</value></data>
+  <data name="Linked" xml:space="preserve"><value>Свързано.</value></data>
+  <data name="PupilContacts" xml:space="preserve"><value>Контакти на родители и настойници</value></data>
+  <data name="ExistingContact" xml:space="preserve"><value>Съществуващ контакт</value></data>
+  <data name="EmploymentStatus" xml:space="preserve"><value>Трудов статус</value></data>
+  <data name="LinkedUser" xml:space="preserve"><value>Свързан потребител</value></data>
+  <data name="Yes" xml:space="preserve"><value>Да</value></data>
+  <data name="No" xml:space="preserve"><value>Не</value></data>
 </root>

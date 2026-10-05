@@ -1,0 +1,141 @@
+@page "/app/staff/{Id:guid}"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["StaffDetail"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["StaffDetail"]</h1>
+    <p>
+        <FluentLink Href="/app/staff">@L["BackToList"]</FluentLink>
+    </p>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else if (staff is not null)
+    {
+        @if (!string.IsNullOrEmpty(savedMessage))
+        {
+            <div class="success-banner" role="status">@savedMessage</div>
+        }
+
+        <article class="detail-card">
+            <dl class="page-stack">
+                <div>
+                    <dt>@L["GivenName"]</dt>
+                    <dd>@staff.GivenName</dd>
+                </div>
+                <div>
+                    <dt>@L["FamilyName"]</dt>
+                    <dd>@staff.FamilyName</dd>
+                </div>
+                <div>
+                    <dt>@L["Email"]</dt>
+                    <dd>@(staff.Email ?? "—")</dd>
+                </div>
+                <div>
+                    <dt>@L["StaffCode"]</dt>
+                    <dd>@(staff.StaffCode ?? "—")</dd>
+                </div>
+                <div>
+                    <dt>@L["StartDate"]</dt>
+                    <dd>@LocaleFormatter.FormatDate(staff.StartDate, Session.Language)</dd>
+                </div>
+                <div>
+                    <dt>@L["EmploymentStatus"]</dt>
+                    <dd>@staff.EmploymentStatus</dd>
+                </div>
+                <div>
+                    <dt>@L["LinkedUser"]</dt>
+                    <dd>@(staff.UserAccountId?.ToString() ?? "—")</dd>
+                </div>
+            </dl>
+        </article>
+
+        @if (Session.IsSchoolAdmin)
+        {
+            <form class="login-card form-grid" @onsubmit="LinkUserAsync" @onsubmit:preventDefault="true">
+                <h2>@L["LinkUser"]</h2>
+                <FluentTextInput @bind-Value="userAccountIdText" Label="@L["UserAccountId"]" Name="user-account-id" Required="true" />
+                <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["Link"]</button>
+            </form>
+        }
+    }
+</section>
+
+@code {
+    [Parameter]
+    public Guid Id { get; set; }
+
+    private StaffDto? staff;
+    private string? errorMessage;
+    private string? savedMessage;
+    private bool loading = true;
+    private bool saving;
+    private string userAccountIdText = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        var result = await Api.GetAsync<StaffDto>($"/api/v1/staff/{Id}");
+        loading = false;
+        if (!result.Succeeded || result.Value is null)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        staff = result.Value;
+        if (staff.UserAccountId is Guid existing)
+        {
+            userAccountIdText = existing.ToString();
+        }
+    }
+
+    private async Task LinkUserAsync()
+    {
+        if (!Guid.TryParse(userAccountIdText, out var userId))
+        {
+            errorMessage = L["ApiError"].Value;
+            return;
+        }
+
+        saving = true;
+        errorMessage = null;
+        try
+        {
+            var result = await Api.PostAsync<StaffDto>($"/api/v1/staff/{Id}/user", new { userAccountId = userId });
+            if (!result.Succeeded || result.Value is null)
+            {
+                errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            staff = result.Value;
+            savedMessage = L["Linked"];
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

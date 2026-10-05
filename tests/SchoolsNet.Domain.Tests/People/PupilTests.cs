@@ -111,6 +111,17 @@ public sealed class PupilTests
     }
 
     [Fact]
+    public void SetProtectedInformation_stores_send_and_safeguarding_fields()
+    {
+        var pupil = Pupil.Create(SampleName());
+
+        pupil.SetProtectedInformation(" EHCP ", " Restricted note ");
+
+        Assert.Equal("EHCP", pupil.SendFlags);
+        Assert.Equal("Restricted note", pupil.SafeguardingNotes);
+    }
+
+    [Fact]
     public void AssignGroups_rejects_deleted_pupil()
     {
         var pupil = Pupil.Create(SampleName());

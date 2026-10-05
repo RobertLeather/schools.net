@@ -10,6 +10,8 @@ public sealed class Pupil : AggregateRoot, ISoftDeletable
     public string? YearGroup { get; private set; }
     public string? RegistrationGroup { get; private set; }
     public string Status { get; private set; } = PupilStatuses.Active;
+    public string? SendFlags { get; private set; }
+    public string? SafeguardingNotes { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public DateTimeOffset? DeletedAt { get; private set; }
@@ -88,6 +90,15 @@ public sealed class Pupil : AggregateRoot, ISoftDeletable
         EnsureNotDeleted();
         YearGroup = NormaliseOptional(yearGroup);
         RegistrationGroup = NormaliseOptional(registrationGroup);
+        Touch();
+    }
+
+    /// <summary>REC-04 / SEC-08 hooks: SEND flags and safeguarding notes (restricted roles).</summary>
+    public void SetProtectedInformation(string? sendFlags, string? safeguardingNotes)
+    {
+        EnsureNotDeleted();
+        SendFlags = NormaliseOptional(sendFlags);
+        SafeguardingNotes = NormaliseOptional(safeguardingNotes);
         Touch();
     }
 

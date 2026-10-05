@@ -17,4 +17,5 @@
   <data name="auth.invite_invalid" xml:space="preserve"><value>Тази покана е невалидна.</value></data>
   <data name="auth.invite_expired" xml:space="preserve"><value>Тази покана е изтекла.</value></data>
   <data name="conflict" xml:space="preserve"><value>Заявката противоречи на текущото състояние.</value></data>
+  <data name="auth.rate_limited" xml:space="preserve"><value>Твърде много заявки. Опитайте отново по-късно.</value></data>
 </root>

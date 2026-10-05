@@ -15,6 +15,22 @@ public sealed class ContactRepository : IContactRepository
     public Task<Contact?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
         Db.Contacts.FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
 
+    public async Task<IReadOnlyList<Contact>> ListAsync(CancellationToken cancellationToken = default) =>
+        await Db.Contacts.OrderBy(c => c.Name.FamilyName).ThenBy(c => c.Name.GivenName).ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Contact>> GetByIdsAsync(
+        IEnumerable<Guid> ids,
+        CancellationToken cancellationToken = default)
+    {
+        var idList = ids.Distinct().ToList();
+        if (idList.Count == 0)
+        {
+            return [];
+        }
+
+        return await Db.Contacts.Where(c => idList.Contains(c.Id)).ToListAsync(cancellationToken);
+    }
+
     public async Task AddAsync(Contact contact, CancellationToken cancellationToken = default)
     {
         Db.Contacts.Add(contact);

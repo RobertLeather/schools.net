@@ -132,6 +132,8 @@ public sealed class SchoolDbContext : DbContext
             b.Property(x => x.YearGroup).HasMaxLength(32);
             b.Property(x => x.RegistrationGroup).HasMaxLength(32);
             b.Property(x => x.Status).HasMaxLength(32).IsRequired();
+            b.Property(x => x.SendFlags).HasMaxLength(500);
+            b.Property(x => x.SafeguardingNotes).HasMaxLength(4000);
             b.Property(x => x.CreatedAt).IsRequired();
             b.Property(x => x.UpdatedAt).IsRequired();
             b.Property(x => x.DeletedAt);

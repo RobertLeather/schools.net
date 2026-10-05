@@ -14,7 +14,12 @@ internal static class PupilMapper
             pupil.Upn,
             pupil.YearGroup,
             pupil.RegistrationGroup,
-            pupil.Status);
+            pupil.Status,
+            pupil.SendFlags,
+            pupil.SafeguardingNotes);
+
+    public static PupilDto ToFilteredDto(Pupil pupil, IEnumerable<string> roles) =>
+        Records.RoleFieldFilter.FilterPupil(ToDto(pupil), roles);
 
     public static ContactDto ToDto(Contact contact) =>
         new(

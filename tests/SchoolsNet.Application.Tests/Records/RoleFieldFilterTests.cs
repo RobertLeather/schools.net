@@ -47,4 +47,31 @@ public class RoleFieldFilterTests
         Assert.DoesNotContain("Upn", fields);
         Assert.DoesNotContain("SafeguardingNotes", fields);
     }
+
+    [Fact]
+    public void FilterPupil_nulls_fields_the_role_cannot_see()
+    {
+        var dto = new SchoolsNet.Application.People.PupilDto(
+            Guid.CreateVersion7(),
+            "Alice",
+            "Oakley",
+            "Ali",
+            new DateOnly(2016, 3, 12),
+            "A123456789012",
+            "Y3",
+            "3A",
+            "active",
+            "SEN support",
+            "secret");
+
+        var teacher = RoleFieldFilter.FilterPupil(dto, [RoleNames.Teacher]);
+        Assert.Null(teacher.Upn);
+        Assert.Null(teacher.SendFlags);
+        Assert.Null(teacher.SafeguardingNotes);
+        Assert.Equal("Alice", teacher.GivenName);
+
+        var dsl = RoleFieldFilter.FilterPupil(dto, [RoleNames.Dsl]);
+        Assert.Equal("A123456789012", dsl.Upn);
+        Assert.Equal("secret", dsl.SafeguardingNotes);
+    }
 }

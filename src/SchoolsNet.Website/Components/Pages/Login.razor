@@ -21,6 +21,7 @@
 
         <FluentTextInput @bind-Value="model.Email"
                          Label="@L["Email"]"
+                         LabelPosition="LabelPosition.Above"
                          TextInputType="TextInputType.Email"
                          Required="true"
                          AutoComplete="username"
@@ -28,6 +29,7 @@
 
         <FluentTextInput @bind-Value="model.Password"
                          Label="@L["Password"]"
+                         LabelPosition="LabelPosition.Above"
                          TextInputType="TextInputType.Password"
                          Required="true"
                          AutoComplete="current-password"
@@ -35,6 +37,7 @@
 
         <FluentTextInput @bind-Value="model.TenantSlug"
                          Label="@L["TenantLabel"]"
+                         LabelPosition="LabelPosition.Above"
                          Required="true"
                          Name="tenant" />
 
@@ -88,12 +91,21 @@
             Session.Email = session.Email;
             Session.DisplayName = session.DisplayName;
             Session.Roles = session.Roles;
-            if (!string.IsNullOrWhiteSpace(session.PreferredLanguage))
+            Session.NotifyChanged();
+
+            if (!LanguageService.HasPersistedCookie
+                && !string.IsNullOrWhiteSpace(session.PreferredLanguage)
+                && !string.Equals(
+                    session.PreferredLanguage,
+                    LanguageService.Current,
+                    StringComparison.OrdinalIgnoreCase))
             {
-                LanguageService.SetLanguage(session.PreferredLanguage);
+                Navigation.NavigateTo(
+                    LanguageService.SwitchPath(session.PreferredLanguage, "/app"),
+                    forceLoad: true);
+                return;
             }
 
-            Session.NotifyChanged();
             Navigation.NavigateTo("/app");
         }
         finally
