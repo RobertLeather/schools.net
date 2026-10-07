@@ -6,7 +6,7 @@ ISO 27001-aligned practices for this repo. Secrets, TLS, backups, access logging
 
 - Do not commit production secrets or a populated `.env`.
 - Local Compose uses development credentials in `compose.yaml` / `compose-dev.yaml` only.
-- Production: inject `ConnectionStrings__Platform`, `ConnectionStrings__Redis`, and any IdP client secrets from the orchestrator or a secret store.
+- Production: inject `ConnectionStrings__Platform`, `ConnectionStrings__Redis`, `SchoolsNet__PublicApiBaseUrl`, `SchoolsNet__WebsiteBaseUrl`, and any IdP client secrets from the orchestrator or a secret store.
 - Password hashes use bcrypt cost ≥ 12. Invite tokens are stored hashed.
 
 ## TLS
@@ -49,7 +49,7 @@ Redis sessions are ephemeral; do not back them up as MIS records.
 - Work on a branch; cite requirement IDs (`SEC-01`, `REC-04`, …) in tests and PR description.
 - `dotnet test` must pass. The a11y gate (`cd a11y && npm run test:a11y`) must pass on AAA-target routes before website UI is accepted.
 - Do not merge changes that weaken tenant isolation, session revoke, or role field filters.
-- Schema changes to school databases must be applied to every school DB, never only the catalog.
+- Schema changes to school databases must be applied to every school DB, never only the catalog. The API hosted migrator enumerates tenants from the platform catalog and runs `Database.MigrateAsync` on each school database. Add new model changes as EF migrations in `src/SchoolsNet.Infrastructure/Persistence/Migrations`.
 - Production deploys are reviewed; rollback is redeploy the previous image set and, if needed, restore the affected school database from backup.
 
 ## Health

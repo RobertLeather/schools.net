@@ -18,4 +18,7 @@
   <data name="auth.invite_expired" xml:space="preserve"><value>Mae'r gwahoddiad hwn wedi dod i ben.</value></data>
   <data name="conflict" xml:space="preserve"><value>Mae'r cais yn gwrthdaro â'r cyflwr cyfredol.</value></data>
   <data name="auth.rate_limited" xml:space="preserve"><value>Gormod o geisiadau. Ceisiwch eto yn nes ymlaen.</value></data>
+  <data name="auth.oidc_not_configured" xml:space="preserve"><value>Nid oes darparwr OpenID Connect wedi'i alluogi ar gyfer yr ysgol hon.</value></data>
+  <data name="auth.oidc_invalid_state" xml:space="preserve"><value>Mae'r cais mewngofnodi wedi dod i ben neu'n annilys. Dechreuwch eto.</value></data>
+  <data name="auth.oidc_failed" xml:space="preserve"><value>Methodd y mewngofnodi sengl.</value></data>
 </root>

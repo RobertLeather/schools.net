@@ -11,6 +11,7 @@ School MIS platform (C# / .NET 10, Domain-Driven Design, shared Domain library) 
 | `src/SchoolsNet.Infrastructure` | PostgreSQL (EF Core), Redis sessions, bcrypt, demo seeder |
 | `src/SchoolsNet.Api` | HTTP API `/api/v1` |
 | `src/SchoolsNet.Website` | Blazor FluentUI SPA |
+| `src/SchoolsNet.SandboxIdp` | Development sandbox OIDC provider (authorization code + PKCE) |
 | `tests/*` | Domain, Application, Api, Website unit tests |
 | `a11y/` | Open-source WCAG 2.2 gate (axe-core + Playwright) |
 | `docs/a11y/page-inventory.md` | AAA ≥80% inventory |
@@ -29,39 +30,57 @@ Full stack (website, API, PostgreSQL, Redis):
 podman compose up --build
 ```
 
-PostgreSQL and Redis only (`compose-dev.yaml`), for running the API and website on the host:
+PostgreSQL, Redis, and the sandbox IdP (`compose-dev.yaml`), for running the API and website on the host — see **Development initialisation** below.
 
-```bash
-podman compose -f compose-dev.yaml up --build -d
-```
-
-Stop the data services with `podman compose -f compose-dev.yaml down`. Do not run `compose.yaml` and `compose-dev.yaml` at the same time (same ports and container names).
+Do not run `compose.yaml` and `compose-dev.yaml` at the same time (same ports and container names). Stop any host `dotnet run` API or website first — a process on port 8080 or 8081 leaves the compose website mapped but not running, which shows as `ERR_CONNECTION_RESET` in the browser.
 
 - Website: http://localhost:8081
 - API: http://localhost:8080
+- Sandbox OIDC IdP: http://localhost:8082
 - OpenAPI: http://localhost:8080/openapi/v1.json
 - Health: http://localhost:8080/healthz · http://localhost:8080/readyz
 
 Demo tenants (separate school databases):
 
-| Slug | Database | Admin |
-| --- | --- | --- |
-| `oak` | `school_oak` | `admin@oak.schools.local` / `ChangeMe!123` |
-| `river` | `school_river` | `admin@river.schools.local` / `ChangeMe!123` |
+| Slug | Database | Sign-in form | Sandbox IdP |
+| --- | --- | --- | --- |
+| `oak` | `school_oak` | `admin@oak.schools.local` / `ChangeMe!123` | same email / `Passw0rd!` |
+| `river` | `school_river` | `admin@river.schools.local` / `ChangeMe!123` | same email / `Passw0rd!` |
 
-Pass tenant via header `X-Tenant-Slug: oak` or website `?tenant=oak`.
+`Passw0rd!` is only for **Continue with Sandbox IdP**. The password form uses `ChangeMe!123`. Pass tenant via header `X-Tenant-Slug: oak` or website `?tenant=oak`.
 
-## Local run without application containers
+### Single sign-on (SEC-03)
 
-Start PostgreSQL 16 and Redis 7 with `compose-dev.yaml`, then run the API and website on the host:
+Compose starts a sandbox OIDC provider (`idp` on port 8082). Demo tenants are seeded with that IdP. From **Sign in**, choose **Continue with Sandbox IdP**, then at the IdP use:
+
+| Email | Password |
+| --- | --- |
+| `admin@oak.schools.local` | `Passw0rd!` |
+| `admin@river.schools.local` | `Passw0rd!` |
+
+The authorization-code + PKCE callback lands on `/api/v1/auth/oidc/callback` and creates a Redis session, the same as local password login. School admins can add further OIDC providers under **Settings → Identity providers**.
+
+Existing local volumes created with `EnsureCreated` are baselined onto EF migrations on first API start. For a clean schema, recreate volumes once: `podman compose down -v`.
+
+## Development initialisation (host API and website)
+
+Start PostgreSQL, Redis, and the sandbox IdP, then run the API and website on the host. Use two terminals for the `dotnet run` processes.
 
 ```bash
 podman compose -f compose-dev.yaml up --build -d
-dotnet run --project src/SchoolsNet.Api
-dotnet run --project src/SchoolsNet.Website
 ```
 
-The API uses `localhost:5432` (platform DB) and `localhost:6379` (Redis) from `src/SchoolsNet.Api/appsettings.json`. The website calls the API at `http://localhost:8080`.
+```bash
+dotnet run --project src/SchoolsNet.Api --no-launch-profile --urls http://localhost:8080
+```
+
+```bash
+dotnet run --project src/SchoolsNet.Website --no-launch-profile --urls http://localhost:8081
+```
+
+`--no-launch-profile --urls` keeps the API on port 8080 and the website on port 8081 so `Api:BaseUrl`, the OIDC redirect URI, and `SchoolsNet:WebsiteBaseUrl` match compose. Without those flags, the API `launchSettings.json` binds `http://localhost:5235`. The website profile already uses port 8081.
+
+The API uses `localhost:5432` (platform DB) and `localhost:6379` (Redis) from `src/SchoolsNet.Api/appsettings.json`. The website calls the API at `http://localhost:8080`. Stop data services with `podman compose -f compose-dev.yaml down`.
 
 ## Website shell
 
@@ -124,4 +143,6 @@ podman exec -i schoolsnet-db psql -U schoolsnet school_oak < oak.bak
 
 ## Phase scope
 
-Implement only the phase named in the request. Spec: `requirements.md`. Current branch targets **Phase 0 — Platform foundation**.
+Implement only the phase named in the request. Spec: `requirements.md`. Current branch completes **Phase 0 — Platform foundation** (live OIDC and EF migrations).
+
+School-schema upgrades: the API applies EF Core migrations to the platform catalog, then to every school database listed in the catalog (`SchemaMigrationHostedService`). New tenants are migrated in `ISchoolDbProvisioner`. Do not use `EnsureCreated` for production upgrades.

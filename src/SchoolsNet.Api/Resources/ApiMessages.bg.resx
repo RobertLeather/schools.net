@@ -18,4 +18,7 @@
   <data name="auth.invite_expired" xml:space="preserve"><value>Тази покана е изтекла.</value></data>
   <data name="conflict" xml:space="preserve"><value>Заявката противоречи на текущото състояние.</value></data>
   <data name="auth.rate_limited" xml:space="preserve"><value>Твърде много заявки. Опитайте отново по-късно.</value></data>
+  <data name="auth.oidc_not_configured" xml:space="preserve"><value>Няма активиран OpenID Connect доставчик за това училище.</value></data>
+  <data name="auth.oidc_invalid_state" xml:space="preserve"><value>Заявката за вход е изтекла или е невалидна. Започнете отново.</value></data>
+  <data name="auth.oidc_failed" xml:space="preserve"><value>Единната входна система беше неуспешна.</value></data>
 </root>

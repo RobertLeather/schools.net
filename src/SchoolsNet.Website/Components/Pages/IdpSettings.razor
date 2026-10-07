@@ -1,0 +1,155 @@
+@page "/app/settings/idp"
+@inject IStringLocalizer<UiStrings> L
+@inject SessionState Session
+@inject ApiClient Api
+
+<PageTitle>@L["NavIdpSettings"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["NavIdpSettings"]</h1>
+    <p class="muted">@L["SandboxIdpHint"]</p>
+
+    @if (!string.IsNullOrEmpty(savedMessage))
+    {
+        <div class="success-banner" role="status">@savedMessage</div>
+    }
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-banner" role="alert">@errorMessage</div>
+    }
+
+    @if (!Session.IsAuthenticated || !Session.IsSchoolAdmin)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+    }
+    else
+    {
+        @if (providers.Count == 0)
+        {
+            <p>@L["NoIdentityProviders"]</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["IdentityProviders"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["NavIdpSettings"]</th>
+                        <th scope="col">@L["ProviderType"]</th>
+                        <th scope="col">@L["Authority"]</th>
+                        <th scope="col">@L["Enabled"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var provider in providers)
+                    {
+                        <tr>
+                            <td>@provider.Name</td>
+                            <td>@provider.ProviderType</td>
+                            <td>@provider.Authority</td>
+                            <td>@(provider.IsEnabled ? L["Yes"] : L["No"])</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <form class="login-card form-grid" @onsubmit="CreateAsync" @onsubmit:preventDefault="true">
+            <h2>@L["AddIdentityProvider"]</h2>
+            <FluentTextInput @bind-Value="model.Name" Label="@L["NavIdpSettings"]" LabelPosition="LabelPosition.Above" Required="true" Name="idp-name" />
+            <FluentTextInput @bind-Value="model.Authority" Label="@L["Authority"]" LabelPosition="LabelPosition.Above" Required="true" Name="authority" />
+            <FluentTextInput @bind-Value="model.ClientId" Label="@L["ClientId"]" LabelPosition="LabelPosition.Above" Required="true" Name="client-id" />
+            <FluentTextInput @bind-Value="model.ClientSecret" Label="@L["ClientSecret"]" LabelPosition="LabelPosition.Above" TextInputType="TextInputType.Password" Name="client-secret" />
+            <FluentTextInput @bind-Value="model.BackchannelAuthority" Label="@L["BackchannelAuthority"]" LabelPosition="LabelPosition.Above" Name="backchannel" />
+            <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["Create"]</button>
+        </form>
+    }
+</section>
+
+@code {
+    private readonly CreateModel model = new();
+    private string? savedMessage;
+    private string? errorMessage;
+    private bool busy;
+    private IReadOnlyList<IdpDto> providers = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated || !Session.IsSchoolAdmin)
+        {
+            return;
+        }
+
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        var result = await Api.GetAsync<List<IdpDto>>("/api/v1/settings/idp");
+        if (result.Succeeded && result.Value is not null)
+        {
+            providers = result.Value;
+        }
+        else if (!result.Succeeded)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+        }
+    }
+
+    private async Task CreateAsync()
+    {
+        busy = true;
+        errorMessage = null;
+        savedMessage = null;
+        try
+        {
+            var result = await Api.PostAsync<IdpDto>("/api/v1/settings/idp", new
+            {
+                providerType = "Oidc",
+                name = model.Name,
+                authority = model.Authority,
+                clientId = model.ClientId,
+                clientSecret = string.IsNullOrWhiteSpace(model.ClientSecret) ? null : model.ClientSecret,
+                backchannelAuthority = string.IsNullOrWhiteSpace(model.BackchannelAuthority) ? null : model.BackchannelAuthority,
+                isEnabled = true
+            });
+
+            if (!result.Succeeded)
+            {
+                errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            model.Name = string.Empty;
+            model.Authority = string.Empty;
+            model.ClientId = string.Empty;
+            model.ClientSecret = string.Empty;
+            model.BackchannelAuthority = string.Empty;
+            savedMessage = L["IdpSaved"];
+            await ReloadAsync();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private sealed class CreateModel
+    {
+        public string Name { get; set; } = string.Empty;
+        public string Authority { get; set; } = string.Empty;
+        public string ClientId { get; set; } = string.Empty;
+        public string ClientSecret { get; set; } = string.Empty;
+        public string BackchannelAuthority { get; set; } = string.Empty;
+    }
+
+    private sealed record IdpDto(
+        Guid Id,
+        string ProviderType,
+        string Name,
+        string? Authority,
+        string? ClientId,
+        string? MetadataUrl,
+        bool IsEnabled,
+        DateTimeOffset CreatedAt);
+}

@@ -3,6 +3,7 @@ using SchoolsNet.Api.Http;
 using SchoolsNet.Api.Resources;
 using SchoolsNet.Application.Abstractions;
 using SchoolsNet.Application.Common;
+using SchoolsNet.Application.Records;
 using SchoolsNet.Domain.Identity;
 using SchoolsNet.Domain.Ports;
 
@@ -35,6 +36,11 @@ public static class IdpEndpoints
             return ApiResults.FromFailure(localizer, AppErrorCodes.Unauthorized, StatusCodes.Status401Unauthorized);
         }
 
+        if (!RoleFieldFilter.IsSchoolAdmin(user.Roles))
+        {
+            return ApiResults.FromFailure(localizer, AppErrorCodes.Forbidden, StatusCodes.Status403Forbidden);
+        }
+
         var configs = await users.ListIdpConfigsAsync(cancellationToken);
         var dtos = configs.Select(ToDto).ToList();
         return Results.Json(dtos);
@@ -58,6 +64,11 @@ public static class IdpEndpoints
             return ApiResults.FromFailure(localizer, AppErrorCodes.Unauthorized, StatusCodes.Status401Unauthorized);
         }
 
+        if (!RoleFieldFilter.IsSchoolAdmin(user.Roles))
+        {
+            return ApiResults.FromFailure(localizer, AppErrorCodes.Forbidden, StatusCodes.Status403Forbidden);
+        }
+
         if (!Enum.TryParse<IdpProviderType>(body.ProviderType, ignoreCase: true, out var providerType))
         {
             return ApiResults.FromFailure(localizer, AppErrorCodes.ValidationFailed, StatusCodes.Status400BadRequest);
@@ -73,7 +84,9 @@ public static class IdpEndpoints
                 body.ClientId,
                 body.MetadataXml,
                 body.MetadataUrl,
-                body.IsEnabled ?? true);
+                body.IsEnabled ?? true,
+                body.ClientSecret,
+                body.BackchannelAuthority);
         }
         catch (ArgumentException)
         {
@@ -100,6 +113,8 @@ public static class IdpEndpoints
         string? Name,
         string? Authority,
         string? ClientId,
+        string? ClientSecret,
+        string? BackchannelAuthority,
         string? MetadataXml,
         string? MetadataUrl,
         bool? IsEnabled);

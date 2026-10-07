@@ -56,7 +56,8 @@ public static class ApiResults
 
     public static int MapStatus(string? errorCode) => errorCode switch
     {
-        AppErrorCodes.Unauthorized or AppErrorCodes.SessionInvalid or AppErrorCodes.InvalidCredentials =>
+        AppErrorCodes.Unauthorized or AppErrorCodes.SessionInvalid or AppErrorCodes.InvalidCredentials
+            or AppErrorCodes.OidcInvalidState or AppErrorCodes.OidcFailed =>
             StatusCodes.Status401Unauthorized,
         AppErrorCodes.Forbidden => StatusCodes.Status403Forbidden,
         AppErrorCodes.NotFound or AppErrorCodes.TenantNotFound => StatusCodes.Status404NotFound,

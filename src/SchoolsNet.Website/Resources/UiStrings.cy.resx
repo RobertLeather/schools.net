@@ -74,4 +74,20 @@
   <data name="LinkedUser" xml:space="preserve"><value>Defnyddiwr cysylltiedig</value></data>
   <data name="Yes" xml:space="preserve"><value>Ie</value></data>
   <data name="No" xml:space="preserve"><value>Na</value></data>
+  <data name="ContinueWith" xml:space="preserve"><value>Parhau gyda {0}</value></data>
+  <data name="SignInWithPassword" xml:space="preserve"><value>Mewngofnodi gydag e-bost</value></data>
+  <data name="IdentityProviders" xml:space="preserve"><value>Darparwyr hunaniaeth</value></data>
+  <data name="AddIdentityProvider" xml:space="preserve"><value>Ychwanegu darparwr hunaniaeth</value></data>
+  <data name="Authority" xml:space="preserve"><value>Awdurdod</value></data>
+  <data name="ClientId" xml:space="preserve"><value>ID cleient</value></data>
+  <data name="ClientSecret" xml:space="preserve"><value>Cyfrinach cleient</value></data>
+  <data name="BackchannelAuthority" xml:space="preserve"><value>Awdurdod cefn-sianel</value></data>
+  <data name="ProviderType" xml:space="preserve"><value>Math o ddarparwr</value></data>
+  <data name="Enabled" xml:space="preserve"><value>Wedi'i alluogi</value></data>
+  <data name="NoIdentityProviders" xml:space="preserve"><value>Dim darparwyr hunaniaeth wedi'u ffurfweddu.</value></data>
+  <data name="OidcCompleteTitle" xml:space="preserve"><value>Wrthi'n cwblhau mewngofnodi</value></data>
+  <data name="OidcFailed" xml:space="preserve"><value>Methodd y mewngofnodi sengl.</value></data>
+  <data name="IdpSaved" xml:space="preserve"><value>Darparwr hunaniaeth wedi'i gadw.</value></data>
+  <data name="NavIdpSettings" xml:space="preserve"><value>Darparwyr hunaniaeth</value></data>
+  <data name="SandboxIdpHint" xml:space="preserve"><value>SSO demo: IdP sandbox ar borth 8082. Mewngofnodwch gydag e-bost gweinyddwr yr ysgol a chyfrinair Passw0rd!</value></data>
 </root>

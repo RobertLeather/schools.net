@@ -1,0 +1,103 @@
+@page "/login/oidc/complete"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject LanguageService LanguageService
+@inject NavigationManager Navigation
+
+<PageTitle>@L["OidcCompleteTitle"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["OidcCompleteTitle"]</h1>
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-banner" role="alert">@errorMessage</div>
+        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">
+            @L["NavLogin"]
+        </FluentAnchorButton>
+    }
+    else
+    {
+        <p class="muted">@L["Loading"]</p>
+    }
+</section>
+
+@code {
+    private string? errorMessage;
+
+    [SupplyParameterFromQuery(Name = "sid")]
+    public string? SessionId { get; set; }
+
+    [SupplyParameterFromQuery(Name = "tenant")]
+    public string? TenantFromQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "returnPath")]
+    public string? ReturnPath { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(TenantFromQuery))
+        {
+            Session.TenantSlug = TenantFromQuery.Trim().ToLowerInvariant();
+        }
+
+        if (string.IsNullOrWhiteSpace(SessionId))
+        {
+            errorMessage = L["OidcFailed"];
+            return;
+        }
+
+        Session.SessionId = SessionId.Trim();
+        var me = await Api.GetAsync<MeDto>("/api/v1/auth/me");
+        if (!me.Succeeded || me.Value is null)
+        {
+            Session.Clear();
+            errorMessage = me.ErrorMessage ?? L["OidcFailed"].Value;
+            return;
+        }
+
+        Session.Email = me.Value.Email;
+        Session.DisplayName = me.Value.DisplayName;
+        Session.Roles = me.Value.Roles;
+        Session.NotifyChanged();
+
+        var target = SafeReturnPath(ReturnPath);
+        if (!LanguageService.HasPersistedCookie
+            && !string.IsNullOrWhiteSpace(me.Value.PreferredLanguage)
+            && !string.Equals(me.Value.PreferredLanguage, LanguageService.Current, StringComparison.OrdinalIgnoreCase))
+        {
+            Navigation.NavigateTo(LanguageService.SwitchPath(me.Value.PreferredLanguage, target), forceLoad: true);
+            return;
+        }
+
+        Navigation.NavigateTo(target, replace: true);
+    }
+
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+
+    private static string SafeReturnPath(string? returnPath)
+    {
+        if (string.IsNullOrWhiteSpace(returnPath))
+        {
+            return "/app";
+        }
+
+        var trimmed = returnPath.Trim();
+        if (!trimmed.StartsWith('/') || trimmed.StartsWith("//") || trimmed.Contains('\\'))
+        {
+            return "/app";
+        }
+
+        return trimmed;
+    }
+
+    private sealed record MeDto(
+        Guid UserId,
+        string Email,
+        string DisplayName,
+        IReadOnlyList<string> Roles,
+        string PreferredLanguage);
+}

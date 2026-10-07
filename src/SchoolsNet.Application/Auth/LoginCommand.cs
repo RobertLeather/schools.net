@@ -105,18 +105,8 @@ public sealed class LoginHandler
                 entityId: user.Id),
             cancellationToken);
 
-        return Result.Success(ToDto(session));
+        return Result.Success(SessionDto.From(session));
     }
-
-    internal static SessionDto ToDto(SessionRecord session) =>
-        new(
-            session.SessionId,
-            session.UserId,
-            session.Email,
-            session.DisplayName,
-            session.Roles,
-            session.PreferredLanguage,
-            session.ExpiresAt);
 
     private async Task<IReadOnlyList<string>> ResolveRoleNamesAsync(
         Guid userId,

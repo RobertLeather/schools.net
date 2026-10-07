@@ -25,7 +25,7 @@ public sealed class SchoolDbContextFactory : ISchoolDbContextFactory
         };
 
         var options = new DbContextOptionsBuilder<SchoolDbContext>()
-            .UseNpgsql(builder.ConnectionString)
+            .UseNpgsql(builder.ConnectionString, npgsql => npgsql.MigrationsAssembly(typeof(SchoolDbContext).Assembly.GetName().Name))
             .Options;
 
         return new SchoolDbContext(options);

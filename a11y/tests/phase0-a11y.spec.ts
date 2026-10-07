@@ -10,6 +10,7 @@ import AxeBuilder from '@axe-core/playwright';
 const publicAaaRoutes = [
   { path: '/', name: 'home' },
   { path: '/login?tenant=oak', name: 'login' },
+  { path: '/login/oidc/complete', name: 'oidc-complete' },
   { path: '/not-found', name: 'not-found' },
 ];
 

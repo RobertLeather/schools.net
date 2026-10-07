@@ -74,4 +74,20 @@
   <data name="LinkedUser" xml:space="preserve"><value>Свързан потребител</value></data>
   <data name="Yes" xml:space="preserve"><value>Да</value></data>
   <data name="No" xml:space="preserve"><value>Не</value></data>
+  <data name="ContinueWith" xml:space="preserve"><value>Продължи с {0}</value></data>
+  <data name="SignInWithPassword" xml:space="preserve"><value>Вход с имейл</value></data>
+  <data name="IdentityProviders" xml:space="preserve"><value>Доставчици на идентичност</value></data>
+  <data name="AddIdentityProvider" xml:space="preserve"><value>Добави доставчик на идентичност</value></data>
+  <data name="Authority" xml:space="preserve"><value>Издател</value></data>
+  <data name="ClientId" xml:space="preserve"><value>ID на клиент</value></data>
+  <data name="ClientSecret" xml:space="preserve"><value>Тайна на клиента</value></data>
+  <data name="BackchannelAuthority" xml:space="preserve"><value>Издател за обратен канал</value></data>
+  <data name="ProviderType" xml:space="preserve"><value>Тип доставчик</value></data>
+  <data name="Enabled" xml:space="preserve"><value>Активиран</value></data>
+  <data name="NoIdentityProviders" xml:space="preserve"><value>Няма конфигурирани доставчици на идентичност.</value></data>
+  <data name="OidcCompleteTitle" xml:space="preserve"><value>Завършване на входа</value></data>
+  <data name="OidcFailed" xml:space="preserve"><value>Единната входна система беше неуспешна.</value></data>
+  <data name="IdpSaved" xml:space="preserve"><value>Доставчикът на идентичност е запазен.</value></data>
+  <data name="NavIdpSettings" xml:space="preserve"><value>Доставчици на идентичност</value></data>
+  <data name="SandboxIdpHint" xml:space="preserve"><value>Демо SSO: sandbox IdP на порт 8082. Влезте с имейла на училищния администратор и парола Passw0rd!</value></data>
 </root>

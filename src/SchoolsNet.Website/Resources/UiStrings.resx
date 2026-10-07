@@ -74,4 +74,20 @@
   <data name="LinkedUser" xml:space="preserve"><value>Linked user</value></data>
   <data name="Yes" xml:space="preserve"><value>Yes</value></data>
   <data name="No" xml:space="preserve"><value>No</value></data>
+  <data name="ContinueWith" xml:space="preserve"><value>Continue with {0}</value></data>
+  <data name="SignInWithPassword" xml:space="preserve"><value>Sign in with email</value></data>
+  <data name="IdentityProviders" xml:space="preserve"><value>Identity providers</value></data>
+  <data name="AddIdentityProvider" xml:space="preserve"><value>Add identity provider</value></data>
+  <data name="Authority" xml:space="preserve"><value>Authority</value></data>
+  <data name="ClientId" xml:space="preserve"><value>Client ID</value></data>
+  <data name="ClientSecret" xml:space="preserve"><value>Client secret</value></data>
+  <data name="BackchannelAuthority" xml:space="preserve"><value>Back-channel authority</value></data>
+  <data name="ProviderType" xml:space="preserve"><value>Provider type</value></data>
+  <data name="Enabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="NoIdentityProviders" xml:space="preserve"><value>No identity providers configured.</value></data>
+  <data name="OidcCompleteTitle" xml:space="preserve"><value>Completing sign-in</value></data>
+  <data name="OidcFailed" xml:space="preserve"><value>Single sign-on failed.</value></data>
+  <data name="IdpSaved" xml:space="preserve"><value>Identity provider saved.</value></data>
+  <data name="NavIdpSettings" xml:space="preserve"><value>Identity providers</value></data>
+  <data name="SandboxIdpHint" xml:space="preserve"><value>Demo SSO: sandbox IdP at port 8082. Sign in with the school admin email and password Passw0rd!</value></data>
 </root>

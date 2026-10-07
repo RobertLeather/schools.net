@@ -74,4 +74,20 @@
   <data name="LinkedUser" xml:space="preserve"><value>Usuario vinculado</value></data>
   <data name="Yes" xml:space="preserve"><value>Sí</value></data>
   <data name="No" xml:space="preserve"><value>No</value></data>
+  <data name="ContinueWith" xml:space="preserve"><value>Continuar con {0}</value></data>
+  <data name="SignInWithPassword" xml:space="preserve"><value>Iniciar sesión con correo</value></data>
+  <data name="IdentityProviders" xml:space="preserve"><value>Proveedores de identidad</value></data>
+  <data name="AddIdentityProvider" xml:space="preserve"><value>Añadir proveedor de identidad</value></data>
+  <data name="Authority" xml:space="preserve"><value>Autoridad</value></data>
+  <data name="ClientId" xml:space="preserve"><value>ID de cliente</value></data>
+  <data name="ClientSecret" xml:space="preserve"><value>Secreto de cliente</value></data>
+  <data name="BackchannelAuthority" xml:space="preserve"><value>Autoridad del canal de retorno</value></data>
+  <data name="ProviderType" xml:space="preserve"><value>Tipo de proveedor</value></data>
+  <data name="Enabled" xml:space="preserve"><value>Habilitado</value></data>
+  <data name="NoIdentityProviders" xml:space="preserve"><value>No hay proveedores de identidad configurados.</value></data>
+  <data name="OidcCompleteTitle" xml:space="preserve"><value>Completando el inicio de sesión</value></data>
+  <data name="OidcFailed" xml:space="preserve"><value>Error en el inicio de sesión único.</value></data>
+  <data name="IdpSaved" xml:space="preserve"><value>Proveedor de identidad guardado.</value></data>
+  <data name="NavIdpSettings" xml:space="preserve"><value>Proveedores de identidad</value></data>
+  <data name="SandboxIdpHint" xml:space="preserve"><value>SSO de demostración: IdP sandbox en el puerto 8082. Inicie sesión con el correo del administrador y la contraseña Passw0rd!</value></data>
 </root>

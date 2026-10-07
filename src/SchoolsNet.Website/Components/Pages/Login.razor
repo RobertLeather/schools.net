@@ -4,6 +4,7 @@
 @inject SessionState Session
 @inject LanguageService LanguageService
 @inject NavigationManager Navigation
+@inject IConfiguration Configuration
 
 <PageTitle>@L["LoginTitle"] — @L["AppTitle"]</PageTitle>
 
@@ -14,6 +15,21 @@
     @if (!string.IsNullOrEmpty(errorMessage))
     {
         <div class="error-banner" role="alert">@errorMessage</div>
+    }
+
+    @if (providers.Count > 0)
+    {
+        <div class="login-card page-stack" role="group" aria-label="@L["IdentityProviders"]">
+            <h2>@L["IdentityProviders"]</h2>
+            @foreach (var provider in providers)
+            {
+                <a class="action-btn action-btn--primary" href="@OidcHref(provider.Id)">
+                    @string.Format(L["ContinueWith"].Value, provider.Name)
+                </a>
+            }
+            <p class="muted">@L["SandboxIdpHint"]</p>
+        </div>
+        <h2>@L["SignInWithPassword"]</h2>
     }
 
     <EditForm Model="model" OnValidSubmit="SignInAsync" class="login-card form-grid">
@@ -52,11 +68,15 @@
     private readonly LoginModel model = new();
     private string? errorMessage;
     private bool busy;
+    private IReadOnlyList<OidcProviderDto> providers = [];
 
     [SupplyParameterFromQuery(Name = "tenant")]
     public string? TenantFromQuery { get; set; }
 
-    protected override void OnInitialized()
+    [SupplyParameterFromQuery(Name = "error")]
+    public string? ErrorFromQuery { get; set; }
+
+    protected override async Task OnInitializedAsync()
     {
         if (!string.IsNullOrWhiteSpace(TenantFromQuery))
         {
@@ -64,6 +84,26 @@
         }
 
         model.TenantSlug = Session.TenantSlug ?? "oak";
+
+        if (string.Equals(ErrorFromQuery, "oidc", StringComparison.OrdinalIgnoreCase))
+        {
+            errorMessage = L["OidcFailed"];
+        }
+
+        Session.TenantSlug = model.TenantSlug;
+        var result = await Api.GetAsync<List<OidcProviderDto>>("/api/v1/auth/oidc/providers");
+        if (result.Succeeded && result.Value is not null)
+        {
+            providers = result.Value;
+        }
+    }
+
+    private string OidcHref(Guid idpId)
+    {
+        var apiBase = OidcStartUrl.ResolveBrowserApiBase(
+            Configuration["Api:PublicBaseUrl"],
+            Configuration["Api:BaseUrl"]);
+        return OidcStartUrl.Build(apiBase, idpId, model.TenantSlug);
     }
 
     private async Task SignInAsync()
@@ -120,4 +160,6 @@
         public string Password { get; set; } = string.Empty;
         public string TenantSlug { get; set; } = "oak";
     }
+
+    private sealed record OidcProviderDto(Guid Id, string Name, string ProviderType);
 }

@@ -69,6 +69,17 @@ public sealed class UserAccount : AggregateRoot, ISoftDeletable
         return account;
     }
 
+    /// <summary>SSO / OIDC account with no local password (SEC-03 live path).</summary>
+    public static UserAccount CreateFromExternalIdp(
+        string email,
+        string displayName,
+        string preferredLanguage = "en")
+    {
+        var account = CreateCore(email, displayName, passwordHash: null, preferredLanguage);
+        account.Raise(new UserAccountCreated(account.Id, account.Email));
+        return account;
+    }
+
     public void RecordFailedLogin(int maxAttempts, int lockoutMinutes)
     {
         EnsureNotDeleted();

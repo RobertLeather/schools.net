@@ -8,8 +8,7 @@ using SchoolsNet.Infrastructure.Options;
 namespace SchoolsNet.Infrastructure.Persistence;
 
 /// <summary>
-/// Creates per-school PostgreSQL databases and applies schema.
-/// Phase 0 uses EnsureCreatedAsync for speed; production should switch to EF migrations.
+/// Creates per-school PostgreSQL databases and applies EF Core school-schema migrations.
 /// </summary>
 public sealed class SchoolDbProvisioner : ISchoolDbProvisioner
 {
@@ -61,19 +60,8 @@ public sealed class SchoolDbProvisioner : ISchoolDbProvisioner
         ValidateDatabaseName(databaseName);
 
         await using var db = _schoolDbContextFactory.Create(databaseName);
-        // Phase 0: EnsureCreated for fast local/CI bootstrap. Replace with Database.MigrateAsync in production.
-        var created = await db.Database.EnsureCreatedAsync(cancellationToken);
-        await db.Database.ExecuteSqlRawAsync(
-            """
-            ALTER TABLE pupils ADD COLUMN IF NOT EXISTS "SendFlags" character varying(500);
-            ALTER TABLE pupils ADD COLUMN IF NOT EXISTS "SafeguardingNotes" character varying(4000);
-            """,
-            cancellationToken);
-        _logger.LogInformation(
-            created
-                ? "Ensured schema created for school database {DatabaseName}."
-                : "Schema already present for school database {DatabaseName}.",
-            databaseName);
+        await SchemaMigrator.ApplyAsync(db, legacyTableName: "users", _logger, cancellationToken);
+        _logger.LogInformation("Applied school schema migrations for {DatabaseName}.", databaseName);
     }
 
     private static void ValidateDatabaseName(string databaseName)

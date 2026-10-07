@@ -77,6 +77,9 @@ public sealed class SchoolUserRepository : ISchoolUserRepository
         await Db.SaveChangesAsync(cancellationToken);
     }
 
+    public Task<IdpConfig?> GetIdpConfigByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
+        Db.IdpConfigs.FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+
     public async Task<IReadOnlyList<IdpConfig>> ListIdpConfigsAsync(CancellationToken cancellationToken = default) =>
         await Db.IdpConfigs.OrderBy(c => c.Name).ToListAsync(cancellationToken);
 }

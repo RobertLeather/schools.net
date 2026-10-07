@@ -6,6 +6,7 @@ using SchoolsNet.Application.Abstractions;
 using SchoolsNet.Domain.Ports;
 using SchoolsNet.Infrastructure.Context;
 using SchoolsNet.Infrastructure.Health;
+using SchoolsNet.Infrastructure.Oidc;
 using SchoolsNet.Infrastructure.Options;
 using SchoolsNet.Infrastructure.Persistence;
 using SchoolsNet.Infrastructure.Persistence.Repositories;
@@ -48,7 +49,9 @@ public static class ServiceCollectionExtensions
             ?? string.Empty;
 
         services.AddDbContext<PlatformDbContext>(options =>
-            options.UseNpgsql(platformCs));
+            options.UseNpgsql(
+                platformCs,
+                npgsql => npgsql.MigrationsAssembly(typeof(PlatformDbContext).Assembly.GetName().Name)));
 
         services.AddSingleton<ISchoolDbContextFactory, SchoolDbContextFactory>();
         services.AddScoped<ISchoolDbContextAccessor, SchoolDbContextAccessor>();
@@ -72,8 +75,12 @@ public static class ServiceCollectionExtensions
         {
             services.AddSingleton<IConnectionMultiplexer>(_ => ConnectionMultiplexer.Connect(redisCs));
             services.AddSingleton<ISessionStore, RedisSessionStore>();
+            services.AddSingleton<IOidcLoginStateStore, RedisOidcLoginStateStore>();
         }
 
+        services.AddHttpClient<IOidcProtocolClient, OidcProtocolClient>();
+
+        services.AddHostedService<SchemaMigrationHostedService>();
         services.AddHostedService<DemoDataSeeder>();
 
         services.AddHealthChecks()

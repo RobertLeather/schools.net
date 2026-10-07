@@ -14,6 +14,10 @@ public class ApiMessageLocalizationTests
     [InlineData("cy", "auth.invalid_credentials")]
     [InlineData("es", "auth.invalid_credentials")]
     [InlineData("bg", "auth.invalid_credentials")]
+    [InlineData("en", "auth.oidc_failed")]
+    [InlineData("cy", "auth.oidc_failed")]
+    [InlineData("es", "auth.oidc_failed")]
+    [InlineData("bg", "auth.oidc_failed")]
     public void Localizer_returns_culture_specific_message_for_stable_code(string culture, string code)
     {
         var options = Options.Create(new LocalizationOptions());

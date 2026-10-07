@@ -5,7 +5,8 @@ Phase 0 website routes and WCAG 2.2 target levels.
 | Route | Page | Target | Notes |
 | --- | --- | --- | --- |
 | `/` | Home / landing | **AAA** | Skip link, fixed status bar, left sidebar landmark, language switcher |
-| `/login` | Login | **AAA** | Labels, error text, focus order; same shell |
+| `/login` | Login | **AAA** | Labels, error text, focus order; SSO links; same shell |
+| `/login/oidc/complete` | OIDC complete | **AAA** | Transient SSO callback; error text if session missing |
 | `/app` | App shell home | **AAA** | Status bar and left nav landmarks, heading hierarchy |
 | `/app/pupils` | Pupil list | **AAA** | Table headers, filter labels |
 | `/app/pupils/{id}` | Pupil detail | **AAA** | Form labels, role-filtered fields, contact link workflow |
@@ -17,7 +18,7 @@ Phase 0 website routes and WCAG 2.2 target levels.
 | `/not-found` | Not found | **AAA** | Simple message + link back |
 | `/Error` | Error | **AA** | Generic error surface |
 
-**Coverage:** 10 of 12 Phase 0 pages target AAA → **83%** (A11Y-01).
+**Coverage:** 11 of 13 Phase 0 pages target AAA → **85%** (A11Y-01).
 
 ## Shared shell (A11Y-04)
 

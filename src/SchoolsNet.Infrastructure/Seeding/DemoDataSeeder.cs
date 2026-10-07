@@ -50,9 +50,7 @@ public sealed class DemoDataSeeder : IHostedService
         var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
         var schoolFactory = scope.ServiceProvider.GetRequiredService<ISchoolDbContextFactory>();
 
-        // Phase 0: EnsureCreated for platform catalog. Production should use EF migrations.
-        await platformDb.Database.EnsureCreatedAsync(cancellationToken);
-        _logger.LogInformation("Platform database schema ensured.");
+        _logger.LogInformation("Seeding demo tenants into platform catalog {Database}.", platformDb.Database.GetDbConnection().Database);
 
         await EnsureDemoTenantAsync(
             tenants,
@@ -157,6 +155,60 @@ public sealed class DemoDataSeeder : IHostedService
             await db.SaveChangesAsync(cancellationToken);
             _logger.LogInformation("Seeded sample people for {Slug}.", tenant.Slug.Value);
         }
+
+        await SeedSandboxIdpAsync(db, cancellationToken);
+    }
+
+    private async Task SeedSandboxIdpAsync(SchoolDbContext db, CancellationToken cancellationToken)
+    {
+        var sandbox = _options.SandboxOidc;
+        if (string.IsNullOrWhiteSpace(sandbox.Authority))
+        {
+            return;
+        }
+
+        var authority = sandbox.Authority.Trim().TrimEnd('/');
+        var existing = await db.IdpConfigs
+            .Where(c => c.ProviderType == IdpProviderType.Oidc)
+            .ToListAsync(cancellationToken);
+        var match = existing.FirstOrDefault(c =>
+            string.Equals(c.Authority, authority, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(c.ClientId, sandbox.ClientId, StringComparison.Ordinal));
+
+        if (match is null)
+        {
+            if (existing.Count > 0)
+            {
+                return;
+            }
+
+            db.IdpConfigs.Add(
+                IdpConfig.Create(
+                    IdpProviderType.Oidc,
+                    sandbox.Name,
+                    sandbox.Authority,
+                    sandbox.ClientId,
+                    isEnabled: true,
+                    backchannelAuthority: sandbox.BackchannelAuthority));
+            await db.SaveChangesAsync(cancellationToken);
+            _logger.LogInformation("Seeded sandbox OIDC IdP {Authority}.", sandbox.Authority);
+            return;
+        }
+
+        var desiredBackchannel = string.IsNullOrWhiteSpace(sandbox.BackchannelAuthority)
+            ? null
+            : sandbox.BackchannelAuthority.Trim().TrimEnd('/');
+        if (string.Equals(match.BackchannelAuthority, desiredBackchannel, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        match.SetBackchannelAuthority(desiredBackchannel);
+        await db.SaveChangesAsync(cancellationToken);
+        _logger.LogInformation(
+            "Updated sandbox OIDC back-channel for {Authority} to {Backchannel}.",
+            sandbox.Authority,
+            desiredBackchannel);
     }
 
     private static void SeedPeople(SchoolDbContext db, string slug, Guid adminUserId)

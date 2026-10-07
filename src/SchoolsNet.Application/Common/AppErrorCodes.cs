@@ -16,5 +16,8 @@ public static class AppErrorCodes
     public const string InviteInvalid = "auth.invite_invalid";
     public const string InviteExpired = "auth.invite_expired";
     public const string RateLimited = "auth.rate_limited";
+    public const string OidcNotConfigured = "auth.oidc_not_configured";
+    public const string OidcInvalidState = "auth.oidc_invalid_state";
+    public const string OidcFailed = "auth.oidc_failed";
     public const string Conflict = "conflict";
 }

@@ -56,6 +56,12 @@ public sealed class TenantResolutionMiddleware
             }
         }
 
+        var queryTenant = context.Request.Query["tenant"].FirstOrDefault();
+        if (!string.IsNullOrWhiteSpace(queryTenant))
+        {
+            return queryTenant.Trim();
+        }
+
         var pathSlug = TryPathSlug(context.Request);
         if (!string.IsNullOrWhiteSpace(pathSlug))
         {

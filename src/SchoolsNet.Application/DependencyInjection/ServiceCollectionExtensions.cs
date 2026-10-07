@@ -17,6 +17,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<GetMeHandler>();
         services.AddScoped<CreateInviteHandler>();
         services.AddScoped<AcceptInviteHandler>();
+        services.AddScoped<StartOidcLoginHandler>();
+        services.AddScoped<CompleteOidcLoginHandler>();
+        services.AddScoped<ListOidcProvidersHandler>();
 
         services.AddScoped<CreatePupilHandler>();
         services.AddScoped<UpdatePupilHandler>();

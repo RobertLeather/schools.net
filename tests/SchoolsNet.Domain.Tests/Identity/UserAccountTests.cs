@@ -119,4 +119,16 @@ public sealed class UserAccountTests
         Assert.Null(user.PasswordHash);
         Assert.Equal("cy", user.PreferredLanguage);
     }
+
+    [Fact]
+    public void CreateFromExternalIdp_creates_passwordless_account()
+    {
+        var user = UserAccount.CreateFromExternalIdp("sso@oak.schools.local", "SSO User", "es");
+
+        Assert.Equal("sso@oak.schools.local", user.Email);
+        Assert.Equal("SSO User", user.DisplayName);
+        Assert.Null(user.PasswordHash);
+        Assert.Equal("es", user.PreferredLanguage);
+        Assert.Contains(user.DomainEvents, e => e is UserAccountCreated);
+    }
 }

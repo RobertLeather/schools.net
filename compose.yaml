@@ -1,6 +1,6 @@
 # Podman Compose — Phase 0 platform foundation
 # Usage: podman compose up --build
-# Services: website, api, db (PostgreSQL), redis
+# Services: website, api, db (PostgreSQL), redis, idp (sandbox OIDC)
 
 name: schoolsnet
 
@@ -52,7 +52,11 @@ services:
       ConnectionStrings__Platform: Host=db;Port=5432;Database=platform;Username=schoolsnet;Password=schoolsnet_dev_password
       ConnectionStrings__Redis: redis:6379
       SchoolsNet__SeedDemoTenants: "true"
-      SchoolsNet__PublicBaseHost: localhost
+      SchoolsNet__PublicApiBaseUrl: http://localhost:8080
+      SchoolsNet__WebsiteBaseUrl: http://localhost:8081
+      SchoolsNet__SandboxOidc__Authority: http://localhost:8082
+      SchoolsNet__SandboxOidc__BackchannelAuthority: http://idp:8082
+      SchoolsNet__SandboxOidc__ClientId: schoolsnet-dev
     ports:
       - "8080:8080"
     depends_on:
@@ -60,6 +64,22 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      idp:
+        condition: service_started
+    networks:
+      - schoolsnet
+
+  idp:
+    build:
+      context: .
+      dockerfile: deploy/idp/Containerfile
+    container_name: schoolsnet-idp
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8082
+      SandboxIdp__Issuer: http://localhost:8082
+    ports:
+      - "8082:8082"
     networks:
       - schoolsnet
 
@@ -72,6 +92,7 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8081
       Api__BaseUrl: http://api:8080
+      Api__PublicBaseUrl: http://localhost:8080
       ConnectionStrings__Redis: redis:6379
     ports:
       - "8081:8081"

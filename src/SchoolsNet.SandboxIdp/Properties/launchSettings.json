@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "SchoolsNet.SandboxIdp": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "applicationUrl": "http://localhost:8082",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

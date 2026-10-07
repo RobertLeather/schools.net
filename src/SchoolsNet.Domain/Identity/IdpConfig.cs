@@ -11,6 +11,8 @@ public sealed class IdpConfig : Entity
     public string Name { get; private set; } = null!;
     public string? Authority { get; private set; }
     public string? ClientId { get; private set; }
+    public string? ClientSecret { get; private set; }
+    public string? BackchannelAuthority { get; private set; }
     public string? MetadataXml { get; private set; }
     public string? MetadataUrl { get; private set; }
     public bool IsEnabled { get; private set; }
@@ -26,6 +28,8 @@ public sealed class IdpConfig : Entity
         string name,
         string? authority,
         string? clientId,
+        string? clientSecret,
+        string? backchannelAuthority,
         string? metadataXml,
         string? metadataUrl,
         bool isEnabled) : base(id)
@@ -34,6 +38,8 @@ public sealed class IdpConfig : Entity
         Name = name;
         Authority = authority;
         ClientId = clientId;
+        ClientSecret = clientSecret;
+        BackchannelAuthority = backchannelAuthority;
         MetadataXml = metadataXml;
         MetadataUrl = metadataUrl;
         IsEnabled = isEnabled;
@@ -47,7 +53,9 @@ public sealed class IdpConfig : Entity
         string? clientId = null,
         string? metadataXml = null,
         string? metadataUrl = null,
-        bool isEnabled = true)
+        bool isEnabled = true,
+        string? clientSecret = null,
+        string? backchannelAuthority = null)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -57,6 +65,11 @@ public sealed class IdpConfig : Entity
         if (providerType == IdpProviderType.Oidc && string.IsNullOrWhiteSpace(authority))
         {
             throw new ArgumentException("OIDC authority is required.", nameof(authority));
+        }
+
+        if (providerType == IdpProviderType.Oidc && string.IsNullOrWhiteSpace(clientId))
+        {
+            throw new ArgumentException("OIDC client id is required.", nameof(clientId));
         }
 
         if (providerType == IdpProviderType.Saml
@@ -70,8 +83,10 @@ public sealed class IdpConfig : Entity
             Guid.CreateVersion7(),
             providerType,
             name.Trim(),
-            string.IsNullOrWhiteSpace(authority) ? null : authority.Trim(),
+            string.IsNullOrWhiteSpace(authority) ? null : authority.Trim().TrimEnd('/'),
             string.IsNullOrWhiteSpace(clientId) ? null : clientId.Trim(),
+            string.IsNullOrWhiteSpace(clientSecret) ? null : clientSecret.Trim(),
+            string.IsNullOrWhiteSpace(backchannelAuthority) ? null : backchannelAuthority.Trim().TrimEnd('/'),
             string.IsNullOrWhiteSpace(metadataXml) ? null : metadataXml,
             string.IsNullOrWhiteSpace(metadataUrl) ? null : metadataUrl.Trim(),
             isEnabled);
@@ -80,6 +95,13 @@ public sealed class IdpConfig : Entity
     public void Enable() => IsEnabled = true;
 
     public void Disable() => IsEnabled = false;
+
+    public void SetBackchannelAuthority(string? backchannelAuthority)
+    {
+        BackchannelAuthority = string.IsNullOrWhiteSpace(backchannelAuthority)
+            ? null
+            : backchannelAuthority.Trim().TrimEnd('/');
+    }
 
     public void UpdateMetadata(string? metadataXml, string? metadataUrl)
     {

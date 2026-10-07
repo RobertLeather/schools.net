@@ -18,4 +18,7 @@
   <data name="auth.invite_expired" xml:space="preserve"><value>Esta invitación ha caducado.</value></data>
   <data name="conflict" xml:space="preserve"><value>La solicitud entra en conflicto con el estado actual.</value></data>
   <data name="auth.rate_limited" xml:space="preserve"><value>Demasiadas solicitudes. Inténtelo más tarde.</value></data>
+  <data name="auth.oidc_not_configured" xml:space="preserve"><value>No hay un proveedor OpenID Connect habilitado para este centro.</value></data>
+  <data name="auth.oidc_invalid_state" xml:space="preserve"><value>La solicitud de inicio de sesión caducó o no es válida. Empiece de nuevo.</value></data>
+  <data name="auth.oidc_failed" xml:space="preserve"><value>Error en el inicio de sesión único.</value></data>
 </root>

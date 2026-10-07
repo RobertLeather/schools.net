@@ -32,5 +32,7 @@ public interface ISchoolUserRepository
 
     Task AddIdpConfigAsync(IdpConfig config, CancellationToken cancellationToken = default);
 
+    Task<IdpConfig?> GetIdpConfigByIdAsync(Guid id, CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<IdpConfig>> ListIdpConfigsAsync(CancellationToken cancellationToken = default);
 }

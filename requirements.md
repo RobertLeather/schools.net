@@ -101,7 +101,7 @@ Do not introduce a second application language for the website or API. Stick to 
 
 | Phase | Name | Goal | Status |
 | --- | --- | --- | --- |
-| **0** | Platform foundation | DDD + shared Domain library, tenancy, per-school PostgreSQL databases, Redis session store, SSO/security baseline, core people records, roles, audit, multi-language (EN/CY/ES/BG), WCAG 2.2 a11y tests, health, Compose-on-Podman | **In progress** — remaining in §9: live OIDC and EF migrations |
+| **0** | Platform foundation | DDD + shared Domain library, tenancy, per-school PostgreSQL databases, Redis session store, SSO/security baseline, core people records, roles, audit, multi-language (EN/CY/ES/BG), WCAG 2.2 a11y tests, health, Compose-on-Podman | **Done** |
 | **1** | Core MIS — attendance & behaviour | Daily registers, trends/intervention signals, behaviour incidents; SEND/safeguarding fields with behaviour | Not started |
 | **2** | Core MIS — meals & statutory | Meal register/eligibility; School Census & SWF Census collect/validate/submit; statutory assessments; CTF/S2S | Not started |
 | **3** | Core MIS — reporting | Operational and decision-making reports over MIS data | Not started |
@@ -167,7 +167,7 @@ Status: **Done** (acceptance met) · **Partial** (in repo, gaps remain) · **Ope
 | SEC-01 | Multi-tenant isolation via per-school DB | Must | 0 | Done | Each school has its own PostgreSQL database; automated tests prove requests for school A cannot read/write school B’s database; aligns with DfE secure data segmentation |
 | SEC-01a | School DB provisioning | Must | 0 | Done | Creating a tenant creates and migrates a dedicated school database and registers `database_name` in the platform catalog |
 | SEC-02 | Role-based access control | Must | 0 | Done | Right information shown to right role; deny by default |
-| SEC-03 | Single sign-on (OIDC/SAML) | Must | 0 config / 1 live | Done (config) | Tenant stores IdP metadata; at least one sandbox OIDC login path |
+| SEC-03 | Single sign-on (OIDC/SAML) | Must | 0 config / 1 live | Done | Tenant stores IdP metadata; at least one sandbox OIDC login path |
 | SEC-04 | Local invite/password fallback | Must | 0 | Done | Modern hash (Argon2id or bcrypt cost ≥ 12); lockout; rate limits |
 | SEC-04a | Redis session management | Must | 0 | Done | Auth/session state stored in Redis so multiple website and API instances share sessions; logout revokes the Redis-backed session |
 | SEC-05 | Audit trail | Must | 0 | Done | Admin and sensitive data changes logged with actor, tenant, timestamp |
@@ -433,7 +433,7 @@ GET  /api/v1/platform/tenants
 
 ### Phase 0 — Platform foundation
 
-Phase 0 remaining foundation work is on branch `phase0-remaining-foundation`. Checked items are in the repo.
+Phase 0 remaining foundation work (live OIDC and EF migrations) is on branch `phase0-oidc-migrations`. Checked items are in the repo.
 
 **Done**
 
@@ -462,11 +462,12 @@ Phase 0 remaining foundation work is on branch `phase0-remaining-foundation`. Ch
 - [x] Locale-aware date/number formatting (I18N-06)
 - [x] School-admin UI to set tenant default language (I18N-07)
 - [x] A11y gate on AAA-target Phase 0 routes (authenticated pages included) and documented pipeline failure (A11Y-03)
+- [x] Live OIDC login path against a sandbox IdP (SEC-03)
+- [x] EF migrations for platform catalog and per-school schema upgrades (replaces `EnsureCreated`)
 
 **Remaining**
 
-- [ ] Live OIDC login path against a sandbox IdP (SEC-03 phase 1)
-- [ ] Replace `EnsureCreated` with EF migrations for production school-schema upgrades
+- none for Phase 0 Must items
 
 ### Phase 1 — Attendance & behaviour
 

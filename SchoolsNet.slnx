@@ -5,6 +5,7 @@
     <Project Path="src/SchoolsNet.Domain/SchoolsNet.Domain.csproj" />
     <Project Path="src/SchoolsNet.Infrastructure/SchoolsNet.Infrastructure.csproj" />
     <Project Path="src/SchoolsNet.Website/SchoolsNet.Website.csproj" />
+    <Project Path="src/SchoolsNet.SandboxIdp/SchoolsNet.SandboxIdp.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/SchoolsNet.Api.Tests/SchoolsNet.Api.Tests.csproj" />

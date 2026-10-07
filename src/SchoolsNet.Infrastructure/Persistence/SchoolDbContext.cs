@@ -113,6 +113,8 @@ public sealed class SchoolDbContext : DbContext
             b.Property(x => x.Name).HasMaxLength(200).IsRequired();
             b.Property(x => x.Authority).HasMaxLength(500);
             b.Property(x => x.ClientId).HasMaxLength(200);
+            b.Property(x => x.ClientSecret).HasMaxLength(500);
+            b.Property(x => x.BackchannelAuthority).HasMaxLength(500);
             b.Property(x => x.MetadataXml);
             b.Property(x => x.MetadataUrl).HasMaxLength(500);
             b.Property(x => x.IsEnabled).IsRequired();
