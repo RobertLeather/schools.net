@@ -75,16 +75,18 @@ dotnet run --project src/SchoolsNet.Api --no-launch-profile --urls http://localh
 ```
 
 ```bash
-dotnet run --project src/SchoolsNet.Website --no-launch-profile --urls http://localhost:8081
+ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/SchoolsNet.Website --no-launch-profile --urls http://localhost:8081
 ```
 
 `--no-launch-profile --urls` keeps the API on port 8080 and the website on port 8081 so `Api:BaseUrl`, the OIDC redirect URI, and `SchoolsNet:WebsiteBaseUrl` match compose. Without those flags, the API `launchSettings.json` binds `http://localhost:5235`. The website profile already uses port 8081.
+
+Set `ASPNETCORE_ENVIRONMENT=Development` on the website so Fluent UI static web assets (CSS, `blazor.web.js`, scoped styles) load from the project. `--no-launch-profile` defaults the host to Production, which looks for those files under `wwwroot/` and leaves the login form and Fluent controls unstyled. Compose website containers already set `ASPNETCORE_ENVIRONMENT=Development`.
 
 The API uses `localhost:5432` (platform DB) and `localhost:6379` (Redis) from `src/SchoolsNet.Api/appsettings.json`. The website calls the API at `http://localhost:8080`. Stop data services with `podman compose -f compose-dev.yaml down`.
 
 ## Website shell
 
-Layout lives in `src/SchoolsNet.Website/Components/Layout/MainLayout.razor`. A fixed top status bar (`header.app-header`) shows the schools.net heading on the left and language plus sign-in/out on the right. Navigation is a left sidebar (`aside#app-sidebar`) with a `nav` landmark (Home, Pupils, Contacts, Staff, Settings) and a skip link.
+Layout lives in `src/SchoolsNet.Website/Components/Layout/MainLayout.razor`. A fixed top status bar (`header.app-header`) shows the schools.net heading on the left and language plus sign-in/out on the right. Navigation is a left sidebar (`aside#app-sidebar`) with a `nav` landmark (Home, Pupils, Contacts, Staff, Attendance, Behaviour, Settings) and a skip link.
 
 - **Desktop:** the sidebar shows icon plus label. **Collapse navigation** reduces it to a 4.5rem icon rail; **Expand navigation** restores labels. The preference is stored in `localStorage` under `schoolsnet.navCollapsed`.
 - **Narrow viewports (max-width 720px):** a hamburger in the status bar opens a labelled drawer. The collapse control is hidden so the overlay always shows labels. Sign-in/out is an icon in the status bar.
@@ -143,6 +145,6 @@ podman exec -i schoolsnet-db psql -U schoolsnet school_oak < oak.bak
 
 ## Phase scope
 
-Implement only the phase named in the request. Spec: `requirements.md`. Current branch completes **Phase 0 — Platform foundation** (live OIDC and EF migrations).
+Implement only the phase named in the request. Spec: `requirements.md`. Current branch completes **Phase 1 — Attendance & behaviour** (registers, trends, incidents, SEND/safeguarding ACLs) on the Phase 0 foundation.
 
 School-schema upgrades: the API applies EF Core migrations to the platform catalog, then to every school database listed in the catalog (`SchemaMigrationHostedService`). New tenants are migrated in `ISchoolDbProvisioner`. Do not use `EnsureCreated` for production upgrades.

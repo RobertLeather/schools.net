@@ -90,4 +90,65 @@
   <data name="IdpSaved" xml:space="preserve"><value>Darparwr hunaniaeth wedi'i gadw.</value></data>
   <data name="NavIdpSettings" xml:space="preserve"><value>Darparwyr hunaniaeth</value></data>
   <data name="SandboxIdpHint" xml:space="preserve"><value>SSO demo: IdP sandbox ar borth 8082. Mewngofnodwch gydag e-bost gweinyddwr yr ysgol a chyfrinair Passw0rd!</value></data>
+  <data name="NavAttendance" xml:space="preserve"><value>Presenoldeb</value></data>
+  <data name="NavBehaviour" xml:space="preserve"><value>Ymddygiad</value></data>
+  <data name="AttendanceTitle" xml:space="preserve"><value>Presenoldeb</value></data>
+  <data name="Registers" xml:space="preserve"><value>Cofrestrau</value></data>
+  <data name="TakeRegister" xml:space="preserve"><value>Cymryd cofrestr</value></data>
+  <data name="Session" xml:space="preserve"><value>Sesiwn</value></data>
+  <data name="SessionAm" xml:space="preserve"><value>AM</value></data>
+  <data name="SessionPm" xml:space="preserve"><value>PM</value></data>
+  <data name="AttendanceCode" xml:space="preserve"><value>Cod</value></data>
+  <data name="Notes" xml:space="preserve"><value>Nodiadau</value></data>
+  <data name="OpenRegister" xml:space="preserve"><value>Agor cofrestr</value></data>
+  <data name="ReopenRegister" xml:space="preserve"><value>Ailagor y gofrestr</value></data>
+  <data name="SaveRegister" xml:space="preserve"><value>Cadw cofrestr</value></data>
+  <data name="RegisterTaken" xml:space="preserve"><value>Cadwyd y gofrestr.</value></data>
+  <data name="RegisterReopened" xml:space="preserve"><value>Ailagorwyd y gofrestr.</value></data>
+  <data name="Trends" xml:space="preserve"><value>Tueddiadau</value></data>
+  <data name="Interventions" xml:space="preserve"><value>Ymyriadau</value></data>
+  <data name="PersistentAbsence" xml:space="preserve"><value>Absenoldeb parhaus</value></data>
+  <data name="DecliningTrend" xml:space="preserve"><value>Tuedd yn dirywio</value></data>
+  <data name="AttendanceRate" xml:space="preserve"><value>Cyfradd presenoldeb</value></data>
+  <data name="SessionsPresent" xml:space="preserve"><value>Sesiynau yn bresennol</value></data>
+  <data name="SessionsPossible" xml:space="preserve"><value>Sesiynau posibl</value></data>
+  <data name="Incidents" xml:space="preserve"><value>Digwyddiadau</value></data>
+  <data name="LogIncident" xml:space="preserve"><value>Cofnodi digwyddiad</value></data>
+  <data name="Category" xml:space="preserve"><value>Categori</value></data>
+  <data name="Location" xml:space="preserve"><value>Lleoliad</value></data>
+  <data name="OccurredAt" xml:space="preserve"><value>Pryd</value></data>
+  <data name="Sanction" xml:space="preserve"><value>Cosb</value></data>
+  <data name="Action" xml:space="preserve"><value>Camau</value></data>
+  <data name="CloseIncident" xml:space="preserve"><value>Cau'r digwyddiad</value></data>
+  <data name="Timeline" xml:space="preserve"><value>Llinell amser ymddygiad</value></data>
+  <data name="Involvement" xml:space="preserve"><value>Ymlyniad</value></data>
+  <data name="SendPlans" xml:space="preserve"><value>Cynlluniau AAA</value></data>
+  <data name="PlanType" xml:space="preserve"><value>Math o gynllun</value></data>
+  <data name="ReviewDate" xml:space="preserve"><value>Dyddiad adolygu</value></data>
+  <data name="SafeguardingConcerns" xml:space="preserve"><value>Pryderon diogelu</value></data>
+  <data name="SafeguardingContext" xml:space="preserve"><value>Cyd-destun diogelu</value></data>
+  <data name="AttendanceSummary" xml:space="preserve"><value>Presenoldeb</value></data>
+  <data name="Group" xml:space="preserve"><value>Grŵp</value></data>
+  <data name="Groups" xml:space="preserve"><value>Grwpiau</value></data>
+  <data name="GroupName" xml:space="preserve"><value>Enw</value></data>
+  <data name="GroupCode" xml:space="preserve"><value>Cod</value></data>
+  <data name="Members" xml:space="preserve"><value>Aelodau</value></data>
+  <data name="FilterFrom" xml:space="preserve"><value>O</value></data>
+  <data name="FilterTo" xml:space="preserve"><value>Hyd at</value></data>
+  <data name="ApplyFilters" xml:space="preserve"><value>Cymhwyso hidlyddion</value></data>
+  <data name="StatusOpen" xml:space="preserve"><value>Ailagor y digwyddiad</value></data>
+  <data name="StatusClosed" xml:space="preserve"><value>Ar gau</value></data>
+  <data name="FollowUp" xml:space="preserve"><value>Dilyniant</value></data>
+  <data name="AddOutcome" xml:space="preserve"><value>Ychwanegu canlyniad</value></data>
+  <data name="Saved" xml:space="preserve"><value>Wedi'i gadw.</value></data>
+  <data name="RecentRegisters" xml:space="preserve"><value>Cofrestrau diweddar</value></data>
+  <data name="NoGroups" xml:space="preserve"><value>Ni chafwyd hyd i grwpiau addysgu.</value></data>
+  <data name="ViewTrends" xml:space="preserve"><value>Gweld tueddiadau ac ymyriadau</value></data>
+  <data name="ViewRegister" xml:space="preserve"><value>Agor</value></data>
+  <data name="RegisterDate" xml:space="preserve"><value>Dyddiad</value></data>
+  <data name="SameDayOnly" xml:space="preserve"><value>Gellir ailagor cofrestrau yr un diwrnod. Mae angen diwygio awdurdodedig ar farciau hanesyddol.</value></data>
+  <data name="Summary" xml:space="preserve"><value>Manylion</value></data>
+  <data name="ConcernNotes" xml:space="preserve"><value>Nodiadau</value></data>
+  <data name="OutcomeRecorded" xml:space="preserve"><value>Cofnodwyd y canlyniad.</value></data>
+  <data name="IncidentLogged" xml:space="preserve"><value>Cofnodwyd y digwyddiad.</value></data>
 </root>

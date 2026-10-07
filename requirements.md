@@ -102,7 +102,7 @@ Do not introduce a second application language for the website or API. Stick to 
 | Phase | Name | Goal | Status |
 | --- | --- | --- | --- |
 | **0** | Platform foundation | DDD + shared Domain library, tenancy, per-school PostgreSQL databases, Redis session store, SSO/security baseline, core people records, roles, audit, multi-language (EN/CY/ES/BG), WCAG 2.2 a11y tests, health, Compose-on-Podman | **Done** |
-| **1** | Core MIS — attendance & behaviour | Daily registers, trends/intervention signals, behaviour incidents; SEND/safeguarding fields with behaviour | Not started |
+| **1** | Core MIS — attendance & behaviour | Daily registers, trends/intervention signals, behaviour incidents; SEND/safeguarding fields with behaviour | **Done** |
 | **2** | Core MIS — meals & statutory | Meal register/eligibility; School Census & SWF Census collect/validate/submit; statutory assessments; CTF/S2S | Not started |
 | **3** | Core MIS — reporting | Operational and decision-making reports over MIS data | Not started |
 | **4** | Primary components | PASS Tracker (EYFS–KS2), MIS→Tracker assessment feed, role views (teacher, SBM, SLT, MAT) | Not started |
@@ -173,7 +173,7 @@ Status: **Done** (acceptance met) · **Partial** (in repo, gaps remain) · **Ope
 | SEC-05 | Audit trail | Must | 0 | Done | Admin and sensitive data changes logged with actor, tenant, timestamp |
 | SEC-06 | UK GDPR / DPA 2018 design | Must | 0 | Done | Data minimisation, purpose limitation, retention hooks documented |
 | SEC-07 | ISO 27001-aligned controls | Must | 0–2 | Done | Secrets from env; TLS non-local; access logging; documented backup/restore; vulnerability and change practices in README/runbooks |
-| SEC-08 | Sensitive record protection | Must | 1 | — | SEND/safeguarding fields restricted to authorised roles (e.g. SENCO, DSL) |
+| SEC-08 | Sensitive record protection | Must | 1 | Done | SEND/safeguarding fields restricted to authorised roles (e.g. SENCO, DSL) |
 
 ### 5.2 Pupil, parent, and staff records (Phase 0)
 
@@ -233,23 +233,23 @@ Design and Fluent UI usage must support keyboard access, visible focus, labelled
 
 ### 5.3 Attendance register (Phase 1)
 
-| ID | Requirement | Pri | Phase | Acceptance |
-| --- | --- | --- | --- | --- |
-| ATT-01 | Daily registers | Must | 1 | Take AM/PM (or session) registers by class/group; mark codes; save and reopen same day |
-| ATT-02 | Historical registers | Must | 1 | View and authorised amend with audit |
-| ATT-03 | Trend analysis | Must | 1 | Absence/attendance rates by pupil, group, year; date range filters |
-| ATT-04 | Intervention data | Should | 1 | Flags/lists for persistent absence and declining trends for pastoral use |
-| ATT-05 | Safeguarding/returns feed | Must | 1 | Attendance data available to safeguarding views and statutory return extracts without re-keying |
+| ID | Requirement | Pri | Phase | Status | Acceptance |
+| --- | --- | --- | --- | --- | --- |
+| ATT-01 | Daily registers | Must | 1 | Done | Take AM/PM (or session) registers by class/group; mark codes; save and reopen same day |
+| ATT-02 | Historical registers | Must | 1 | Done | View and authorised amend with audit |
+| ATT-03 | Trend analysis | Must | 1 | Done | Absence/attendance rates by pupil, group, year; date range filters |
+| ATT-04 | Intervention data | Should | 1 | Done | Flags/lists for persistent absence and declining trends for pastoral use |
+| ATT-05 | Safeguarding/returns feed | Must | 1 | Done | Attendance data available to safeguarding views and statutory return extracts without re-keying |
 
 ### 5.4 Behaviour, SEND, and safeguarding (Phase 1)
 
-| ID | Requirement | Pri | Phase | Acceptance |
-| --- | --- | --- | --- | --- |
-| BEH-01 | Incident logging | Must | 1 | Log behaviour incidents against pupil(s), time, location, category, staff |
-| BEH-02 | Tracking in one place | Must | 1 | Timeline/history per pupil; filters by date, type, outcome |
-| BEH-03 | SEND information with behaviour | Must | 1 | SEND flags/plans visible to authorised roles alongside behaviour context |
-| BEH-04 | Safeguarding information with behaviour | Must | 1 | Safeguarding concerns/notes held with appropriate ACL; linked from pupil and incident context |
-| BEH-05 | Outcomes and follow-up | Should | 1 | Record actions, sanctions, resolutions; open/closed status |
+| ID | Requirement | Pri | Phase | Status | Acceptance |
+| --- | --- | --- | --- | --- | --- |
+| BEH-01 | Incident logging | Must | 1 | Done | Log behaviour incidents against pupil(s), time, location, category, staff |
+| BEH-02 | Tracking in one place | Must | 1 | Done | Timeline/history per pupil; filters by date, type, outcome |
+| BEH-03 | SEND information with behaviour | Must | 1 | Done | SEND flags/plans visible to authorised roles alongside behaviour context |
+| BEH-04 | Safeguarding information with behaviour | Must | 1 | Done | Safeguarding concerns/notes held with appropriate ACL; linked from pupil and incident context |
+| BEH-05 | Outcomes and follow-up | Should | 1 | Done | Record actions, sanctions, resolutions; open/closed status |
 
 ### 5.5 School meals / meal register (Phase 2)
 
@@ -471,10 +471,10 @@ Phase 0 remaining foundation work (live OIDC and EF migrations) is on branch `ph
 
 ### Phase 1 — Attendance & behaviour
 
-- [ ] Daily registers takeable and historied with audit
-- [ ] Attendance trends and intervention lists available
-- [ ] Behaviour incidents logged and tracked per pupil
-- [ ] SEND and safeguarding info held with behaviour under restricted roles (SEC-08)
+- [x] Daily registers takeable and historied with audit
+- [x] Attendance trends and intervention lists available
+- [x] Behaviour incidents logged and tracked per pupil
+- [x] SEND and safeguarding info held with behaviour under restricted roles (SEC-08)
 
 ### Phase 2 — Meals & statutory
 

@@ -38,10 +38,17 @@ public sealed class ModuleRegistration : Entity
             isEnabled);
     }
 
+    public const string MisCore = "mis-core";
+    public const string PortalShell = "portal-shell";
+    public const string Attendance = "attendance";
+    public const string Behaviour = "behaviour";
+
     public static IReadOnlyList<ModuleRegistration> SeedBuiltIn() =>
     [
-        Create("mis-core", "MIS Core", isEnabled: true),
-        Create("portal-shell", "Portal Shell", isEnabled: true)
+        Create(MisCore, "MIS Core", isEnabled: true),
+        Create(PortalShell, "Portal Shell", isEnabled: true),
+        Create(Attendance, "Attendance", isEnabled: true),
+        Create(Behaviour, "Behaviour", isEnabled: true)
     ];
 
     public void Enable() => IsEnabled = true;

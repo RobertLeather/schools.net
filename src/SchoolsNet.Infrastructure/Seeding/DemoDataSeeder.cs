@@ -4,10 +4,14 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SchoolsNet.Application.Abstractions;
+using SchoolsNet.Domain.Attendance;
+using SchoolsNet.Domain.Behaviour;
 using SchoolsNet.Domain.Identity;
 using SchoolsNet.Domain.Modules;
+using SchoolsNet.Domain.Organisation;
 using SchoolsNet.Domain.People;
 using SchoolsNet.Domain.Ports;
+using SchoolsNet.Domain.Safeguarding;
 using SchoolsNet.Domain.Tenancy;
 using SchoolsNet.Infrastructure.Options;
 using SchoolsNet.Infrastructure.Persistence;
@@ -124,12 +128,7 @@ public sealed class DemoDataSeeder : IHostedService
             _logger.LogInformation("Seeded roles for {Slug}.", tenant.Slug.Value);
         }
 
-        if (!await db.Modules.AnyAsync(cancellationToken))
-        {
-            db.Modules.AddRange(ModuleRegistration.SeedBuiltIn());
-            await db.SaveChangesAsync(cancellationToken);
-            _logger.LogInformation("Seeded modules for {Slug}.", tenant.Slug.Value);
-        }
+        await EnsureModulesAsync(db, tenant.Slug.Value, cancellationToken);
 
         var adminEmail = $"admin@{tenant.Slug.Value}.schools.local";
         var admin = await db.Users.FirstOrDefaultAsync(u => u.Email == adminEmail, cancellationToken);
@@ -156,7 +155,223 @@ public sealed class DemoDataSeeder : IHostedService
             _logger.LogInformation("Seeded sample people for {Slug}.", tenant.Slug.Value);
         }
 
+        await SeedPhase1Async(db, tenant, admin.Id, cancellationToken);
         await SeedSandboxIdpAsync(db, cancellationToken);
+    }
+
+    private async Task EnsureModulesAsync(SchoolDbContext db, string slug, CancellationToken cancellationToken)
+    {
+        var existing = await db.Modules.Select(m => m.ModuleId).ToListAsync(cancellationToken);
+        var missing = ModuleRegistration.SeedBuiltIn()
+            .Where(m => !existing.Contains(m.ModuleId, StringComparer.OrdinalIgnoreCase))
+            .ToList();
+        if (missing.Count == 0)
+        {
+            return;
+        }
+
+        db.Modules.AddRange(missing);
+        await db.SaveChangesAsync(cancellationToken);
+        _logger.LogInformation("Seeded modules for {Slug}: {Modules}.", slug, string.Join(", ", missing.Select(m => m.ModuleId)));
+    }
+
+    private async Task SeedPhase1Async(
+        SchoolDbContext db,
+        Tenant tenant,
+        Guid adminUserId,
+        CancellationToken cancellationToken)
+    {
+        if (!await db.AttendanceCodes.AnyAsync(cancellationToken))
+        {
+            db.AttendanceCodes.AddRange(AttendanceCode.SeedStatutory());
+            await db.SaveChangesAsync(cancellationToken);
+            _logger.LogInformation("Seeded attendance codes for {Slug}.", tenant.Slug.Value);
+        }
+
+        var extraPupils = SeedExtraPupils(db, tenant.Slug.Value);
+        if (extraPupils.Count > 0)
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        if (await db.TeachingGroups.AnyAsync(cancellationToken))
+        {
+            return;
+        }
+
+        var pupils = await db.Pupils.ToListAsync(cancellationToken);
+        if (pupils.Count == 0)
+        {
+            return;
+        }
+
+        var (groupCode, yearGroup, groupName) = tenant.Slug.Value == "oak"
+            ? ("3A", "Y3", "Class 3A")
+            : ("10B", "Y10", "Class 10B");
+
+        var group = TeachingGroup.Create(groupName, groupCode, GroupTypes.Registration, yearGroup);
+        db.TeachingGroups.Add(group);
+        foreach (var pupil in pupils.Where(p => p.RegistrationGroup == groupCode || p.YearGroup == yearGroup))
+        {
+            db.GroupMemberships.Add(group.AddMember(pupil.Id));
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+
+        var members = await db.GroupMemberships
+            .Where(m => m.TeachingGroupId == group.Id)
+            .Select(m => m.PupilId)
+            .ToListAsync(cancellationToken);
+        var memberPupils = pupils.Where(p => members.Contains(p.Id)).ToList();
+        SeedHistoricalRegisters(db, group, memberPupils, adminUserId, tenant.Slug.Value);
+
+        var focus = memberPupils.FirstOrDefault();
+        if (focus is not null)
+        {
+            db.SendPlans.Add(SendPlan.Create(
+                focus.Id,
+                tenant.Slug.Value == "oak" ? SendPlanTypes.SenSupport : SendPlanTypes.Ehcp,
+                tenant.Slug.Value == "oak"
+                    ? "Literacy support plan for class interventions."
+                    : "EHCP outcomes reviewed with SENCO.",
+                reviewDate: DateOnly.FromDateTime(DateTime.UtcNow.Date).AddMonths(3)));
+
+            var incident = BehaviourIncident.Log(
+                DateTimeOffset.UtcNow.AddDays(-3),
+                tenant.Slug.Value == "oak" ? "Playground" : "Science lab",
+                "disruption",
+                tenant.Slug.Value == "oak"
+                    ? "Raised voice during lining up; reminder given."
+                    : "Talking over the teacher during practical.",
+                adminUserId,
+                [(focus.Id, InvolvementRoles.Subject)]);
+            incident.RecordOutcome("Restorative conversation", adminUserId, sanction: "Break detention");
+            db.BehaviourIncidents.Add(incident);
+            foreach (var involvement in incident.Involvements)
+            {
+                db.BehaviourInvolvements.Add(involvement);
+            }
+
+            foreach (var outcome in incident.Outcomes)
+            {
+                db.BehaviourOutcomes.Add(outcome);
+            }
+
+            var concern = SafeguardingConcern.Record(
+                focus.Id,
+                DateTimeOffset.UtcNow.AddDays(-10),
+                "attendance_welfare",
+                tenant.Slug.Value == "oak"
+                    ? "DSL-only: follow up unexplained absences with carer."
+                    : "DSL-only: monitor late arrivals after exclusion period.",
+                adminUserId,
+                incident.Id);
+            db.SafeguardingConcerns.Add(concern);
+            incident.LinkSafeguardingConcern(concern.Id);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        _logger.LogInformation("Seeded Phase 1 attendance and behaviour demo data for {Slug}.", tenant.Slug.Value);
+    }
+
+    private static List<Pupil> SeedExtraPupils(SchoolDbContext db, string slug)
+    {
+        var added = new List<Pupil>();
+        if (slug == "oak")
+        {
+            if (!db.Pupils.Any(p => p.Upn == "A123456789013"))
+            {
+                var nina = Pupil.Create(
+                    PersonName.Create("Nina", "Oaklow"),
+                    dateOfBirth: new DateOnly(2016, 7, 2),
+                    upn: "A123456789013",
+                    yearGroup: "Y3",
+                    registrationGroup: "3A");
+                db.Pupils.Add(nina);
+                added.Add(nina);
+            }
+
+            if (!db.Pupils.Any(p => p.Upn == "A123456789014"))
+            {
+                var tom = Pupil.Create(
+                    PersonName.Create("Tom", "Oaks"),
+                    dateOfBirth: new DateOnly(2016, 11, 19),
+                    upn: "A123456789014",
+                    yearGroup: "Y3",
+                    registrationGroup: "3A");
+                db.Pupils.Add(tom);
+                added.Add(tom);
+            }
+
+            return added;
+        }
+
+        if (!db.Pupils.Any(p => p.Upn == "B987654321099"))
+        {
+            var maya = Pupil.Create(
+                PersonName.Create("Maya", "Riverton"),
+                dateOfBirth: new DateOnly(2011, 2, 21),
+                upn: "B987654321099",
+                yearGroup: "Y10",
+                registrationGroup: "10B");
+            db.Pupils.Add(maya);
+            added.Add(maya);
+        }
+
+        return added;
+    }
+
+    private static void SeedHistoricalRegisters(
+        SchoolDbContext db,
+        TeachingGroup group,
+        IReadOnlyList<Pupil> pupils,
+        Guid adminUserId,
+        string slug)
+    {
+        if (pupils.Count == 0)
+        {
+            return;
+        }
+
+        var today = DateOnly.FromDateTime(DateTime.UtcNow.Date);
+        for (var daysAgo = 14; daysAgo >= 1; daysAgo--)
+        {
+            var date = today.AddDays(-daysAgo);
+            if (date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
+            {
+                continue;
+            }
+
+            var register = AttendanceRegister.Open(group.Id, date, AttendanceSessions.AM, adminUserId);
+            var inputs = pupils.Select((pupil, index) =>
+            {
+                var code = ChooseSeedCode(slug, pupil.Name.FamilyName, daysAgo, index);
+                return new AttendanceMarkInput(pupil.Id, code, Notes: null);
+            }).ToList();
+            register.SaveMarks(inputs, SeedCodeSet, adminUserId, date);
+            db.AttendanceRegisters.Add(register);
+            foreach (var mark in register.Marks)
+            {
+                db.AttendanceMarks.Add(mark);
+            }
+        }
+    }
+
+    private static readonly HashSet<string> SeedCodeSet = ["/", "I", "O", "N", "L"];
+
+    private static string ChooseSeedCode(string slug, string familyName, int daysAgo, int index)
+    {
+        if (slug == "oak" && familyName.Equals("Oaklow", StringComparison.OrdinalIgnoreCase))
+        {
+            return daysAgo % 2 == 0 ? "O" : "I";
+        }
+
+        if (daysAgo % 7 == index)
+        {
+            return "L";
+        }
+
+        return "/";
     }
 
     private async Task SeedSandboxIdpAsync(SchoolDbContext db, CancellationToken cancellationToken)

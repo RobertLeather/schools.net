@@ -163,6 +163,157 @@
                 <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["Link"]</button>
             </form>
         </section>
+
+        <section class="page-stack" aria-labelledby="pupil-attendance-heading">
+            <h2 id="pupil-attendance-heading">@L["AttendanceSummary"]</h2>
+            @if (attendance is null)
+            {
+                <p>@L["NoResults"]</p>
+            }
+            else
+            {
+                <p>
+                    <strong>@L["AttendanceRate"]:</strong>
+                    @attendance.Rate.ToString("P1")
+                    (@LocaleFormatter.FormatNumber(attendance.PresentSessions, Session.Language)
+                    /
+                    @LocaleFormatter.FormatNumber(attendance.PossibleSessions, Session.Language))
+                </p>
+                @if (attendance.RecentMarks.Count > 0)
+                {
+                    <table class="data-table">
+                        <caption class="visually-hidden">@L["AttendanceSummary"]</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">@L["RegisterDate"]</th>
+                                <th scope="col">@L["Session"]</th>
+                                <th scope="col">@L["AttendanceCode"]</th>
+                                <th scope="col">@L["Group"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var mark in attendance.RecentMarks.Take(10))
+                            {
+                                <tr>
+                                    <td>@LocaleFormatter.FormatDate(mark.SessionDate, Session.Language)</td>
+                                    <td>@mark.Session</td>
+                                    <td>@mark.Code</td>
+                                    <td>@mark.TeachingGroupName</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            }
+        </section>
+
+        <section class="page-stack" aria-labelledby="pupil-behaviour-heading">
+            <h2 id="pupil-behaviour-heading">@L["Timeline"]</h2>
+            @if (timeline is null || timeline.Incidents.Count == 0)
+            {
+                <p>@L["NoResults"]</p>
+            }
+            else
+            {
+                <table class="data-table">
+                    <caption class="visually-hidden">@L["Timeline"]</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">@L["OccurredAt"]</th>
+                            <th scope="col">@L["Category"]</th>
+                            <th scope="col">@L["Status"]</th>
+                            <th scope="col">@L["Location"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in timeline.Incidents)
+                        {
+                            <tr>
+                                <td><a href="@($"/app/behaviour/{item.Id}")">@LocaleFormatter.FormatDate(DateOnly.FromDateTime(item.OccurredAt.UtcDateTime), Session.Language)</a></td>
+                                <td>@item.Category</td>
+                                <td>@item.Status</td>
+                                <td>@item.Location</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
+
+        @if (Session.CanSeeProtectedFields)
+        {
+            <section class="page-stack" aria-labelledby="pupil-safeguarding-heading">
+                <h2 id="pupil-safeguarding-heading">@L["SafeguardingContext"]</h2>
+                @if (context is null)
+                {
+                    <p>@L["NoResults"]</p>
+                }
+                else
+                {
+                    <h3>@L["SendPlans"]</h3>
+                    @if (context.SendPlans.Count == 0)
+                    {
+                        <p>@L["NoResults"]</p>
+                    }
+                    else
+                    {
+                        <table class="data-table">
+                            <caption class="visually-hidden">@L["SendPlans"]</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">@L["PlanType"]</th>
+                                    <th scope="col">@L["Summary"]</th>
+                                    <th scope="col">@L["Status"]</th>
+                                    <th scope="col">@L["ReviewDate"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var plan in context.SendPlans)
+                                {
+                                    <tr>
+                                        <td>@plan.PlanType</td>
+                                        <td>@plan.Summary</td>
+                                        <td>@plan.Status</td>
+                                        <td>@(plan.ReviewDate is null ? "—" : LocaleFormatter.FormatDate(plan.ReviewDate, Session.Language))</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+
+                    <h3>@L["SafeguardingConcerns"]</h3>
+                    @if (context.Concerns.Count == 0)
+                    {
+                        <p>@L["NoResults"]</p>
+                    }
+                    else
+                    {
+                        <table class="data-table">
+                            <caption class="visually-hidden">@L["SafeguardingConcerns"]</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">@L["OccurredAt"]</th>
+                                    <th scope="col">@L["Category"]</th>
+                                    <th scope="col">@L["ConcernNotes"]</th>
+                                    <th scope="col">@L["Status"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var concern in context.Concerns)
+                                {
+                                    <tr>
+                                        <td>@LocaleFormatter.FormatDate(DateOnly.FromDateTime(concern.OccurredAt.UtcDateTime), Session.Language)</td>
+                                        <td>@concern.Category</td>
+                                        <td>@concern.Notes</td>
+                                        <td>@concern.Status</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                }
+            </section>
+        }
     }
 </section>
 
@@ -171,6 +322,9 @@
     public Guid Id { get; set; }
 
     private PupilDto? pupil;
+    private PupilAttendanceFeedDto? attendance;
+    private PupilBehaviourTimelineDto? timeline;
+    private SafeguardingContextDto? context;
     private readonly List<PupilContactViewDto> linkedContacts = [];
     private readonly List<ContactDto> allContacts = [];
     private readonly LinkForm createForm = new();
@@ -199,6 +353,7 @@
 
         pupil = result.Value;
         await ReloadContactsAsync();
+        await ReloadPhase1Async();
         loading = false;
     }
 
@@ -216,6 +371,30 @@
         if (contacts.Succeeded && contacts.Value is not null)
         {
             allContacts.AddRange(contacts.Value);
+        }
+    }
+
+    private async Task ReloadPhase1Async()
+    {
+        var attendanceResult = await Api.GetAsync<PupilAttendanceFeedDto>($"/api/v1/pupils/{Id}/attendance");
+        if (attendanceResult.Succeeded)
+        {
+            attendance = attendanceResult.Value;
+        }
+
+        var behaviourResult = await Api.GetAsync<PupilBehaviourTimelineDto>($"/api/v1/pupils/{Id}/behaviour");
+        if (behaviourResult.Succeeded)
+        {
+            timeline = behaviourResult.Value;
+        }
+
+        if (Session.CanSeeProtectedFields)
+        {
+            var contextResult = await Api.GetAsync<SafeguardingContextDto>($"/api/v1/pupils/{Id}/safeguarding-context");
+            if (contextResult.Succeeded)
+            {
+                context = contextResult.Value;
+            }
         }
     }
 

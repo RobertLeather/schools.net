@@ -1,0 +1,182 @@
+@page "/app/behaviour"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject NavigationManager Navigation
+
+<PageTitle>@L["NavBehaviour"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["NavBehaviour"]</h1>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else
+    {
+        @if (!string.IsNullOrEmpty(savedMessage))
+        {
+            <div class="success-banner" role="status">@savedMessage</div>
+        }
+
+        <form class="login-card form-grid" @onsubmit="LogIncidentAsync" @onsubmit:preventDefault="true">
+            <h2>@L["LogIncident"]</h2>
+            <label>
+                <span>@L["PupilList"]</span>
+                <select @bind="selectedPupilId" required aria-label="@L["PupilList"]">
+                    <option value="">—</option>
+                    @foreach (var pupil in pupils)
+                    {
+                        <option value="@pupil.Id">@pupil.FamilyName, @pupil.GivenName</option>
+                    }
+                </select>
+            </label>
+            <FluentTextInput @bind-Value="category" Label="@L["Category"]" Name="category" Required="true" />
+            <FluentTextInput @bind-Value="location" Label="@L["Location"]" Name="location" Required="true" />
+            <label>
+                <span>@L["OccurredAt"]</span>
+                <input type="datetime-local" @bind="occurredLocal" required />
+            </label>
+            <label>
+                <span>@L["Summary"]</span>
+                <textarea @bind="description" required rows="4"></textarea>
+            </label>
+            <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["LogIncident"]</button>
+        </form>
+
+        <h2>@L["Incidents"]</h2>
+        @if (incidents.Count == 0)
+        {
+            <p>@L["NoResults"]</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["Incidents"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["OccurredAt"]</th>
+                        <th scope="col">@L["Category"]</th>
+                        <th scope="col">@L["Location"]</th>
+                        <th scope="col">@L["Status"]</th>
+                        <th scope="col">@L["PupilList"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var incident in incidents)
+                    {
+                        <tr>
+                            <td><a href="@($"/app/behaviour/{incident.Id}")">@LocaleFormatter.FormatDate(DateOnly.FromDateTime(incident.OccurredAt.UtcDateTime), Session.Language)</a></td>
+                            <td>@incident.Category</td>
+                            <td>@incident.Location</td>
+                            <td>@incident.Status</td>
+                            <td>@string.Join(", ", incident.PupilNames)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+</section>
+
+@code {
+    private readonly List<BehaviourIncidentSummaryDto> incidents = [];
+    private readonly List<PupilDto> pupils = [];
+    private string selectedPupilId = string.Empty;
+    private string category = string.Empty;
+    private string location = string.Empty;
+    private string description = string.Empty;
+    private DateTime occurredLocal = DateTime.Now;
+    private string? errorMessage;
+    private string? savedMessage;
+    private bool loading = true;
+    private bool saving;
+
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login?tenant=oak"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        await ReloadAsync();
+        loading = false;
+    }
+
+    private async Task ReloadAsync()
+    {
+        var incidentResult = await Api.GetAsync<List<BehaviourIncidentSummaryDto>>("/api/v1/behaviour/incidents");
+        var pupilResult = await Api.GetAsync<List<PupilDto>>("/api/v1/pupils");
+        incidents.Clear();
+        pupils.Clear();
+        if (!incidentResult.Succeeded)
+        {
+            errorMessage = incidentResult.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        if (incidentResult.Value is not null)
+        {
+            incidents.AddRange(incidentResult.Value);
+        }
+
+        if (pupilResult.Succeeded && pupilResult.Value is not null)
+        {
+            pupils.AddRange(pupilResult.Value);
+        }
+    }
+
+    private async Task LogIncidentAsync()
+    {
+        if (!Guid.TryParse(selectedPupilId, out var pupilId))
+        {
+            errorMessage = L["ApiError"].Value;
+            return;
+        }
+
+        saving = true;
+        errorMessage = null;
+        savedMessage = null;
+        try
+        {
+            var created = await Api.PostAsync<BehaviourIncidentDto>("/api/v1/behaviour/incidents", new
+            {
+                occurredAt = new DateTimeOffset(DateTime.SpecifyKind(occurredLocal, DateTimeKind.Local)).ToUniversalTime(),
+                location,
+                category,
+                description,
+                involvements = new[] { new { pupilId, role = "subject" } }
+            });
+            if (!created.Succeeded || created.Value is null)
+            {
+                errorMessage = created.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            Navigation.NavigateTo($"/app/behaviour/{created.Value.Id}");
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

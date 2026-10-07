@@ -67,6 +67,13 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IContactRepository, ContactRepository>();
         services.AddScoped<IStaffRepository, StaffRepository>();
         services.AddScoped<IAuditWriter, AuditWriter>();
+        services.AddScoped<ITeachingGroupRepository, TeachingGroupRepository>();
+        services.AddScoped<IAttendanceCodeRepository, AttendanceCodeRepository>();
+        services.AddScoped<IAttendanceRegisterRepository, AttendanceRegisterRepository>();
+        services.AddScoped<IBehaviourIncidentRepository, BehaviourIncidentRepository>();
+        services.AddScoped<ISendPlanRepository, SendPlanRepository>();
+        services.AddScoped<ISafeguardingConcernRepository, SafeguardingConcernRepository>();
+        services.AddScoped<IModuleRepository, ModuleRepository>();
         services.AddScoped<ISchoolDbProvisioner, SchoolDbProvisioner>();
 
         services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();

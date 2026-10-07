@@ -1,6 +1,6 @@
 # Accessibility page inventory (A11Y-01)
 
-Phase 0 website routes and WCAG 2.2 target levels.
+Phase 0–1 website routes and WCAG 2.2 target levels.
 
 | Route | Page | Target | Notes |
 | --- | --- | --- | --- |
@@ -13,16 +13,21 @@ Phase 0 website routes and WCAG 2.2 target levels.
 | `/app/contacts` | Contact list | **AAA** | Table headers, create-contact labels |
 | `/app/staff` | Staff list | **AAA** | Same patterns as pupils |
 | `/app/staff/{id}` | Staff detail | **AAA** | Employment fields, link-user form |
+| `/app/attendance` | Attendance registers | **AAA** | Group picker, date/session labels, register table |
+| `/app/attendance/registers/{id}` | Take / amend register | **AAA** | Mark selects labelled per pupil, save/reopen |
+| `/app/attendance/trends` | Attendance trends | **AAA** | Date filters, rate and intervention tables |
+| `/app/behaviour` | Behaviour incidents | **AAA** | Incident list and log form labels |
+| `/app/behaviour/{id}` | Incident detail | **AAA** | Timeline, outcomes, SEND context when authorised |
 | `/app/settings` | Settings / language | **AAA** | User language and school-admin default language |
 | `/app/settings/idp` | IdP config | **AA** | Admin-only denser form (AA floor) |
 | `/not-found` | Not found | **AAA** | Simple message + link back |
 | `/Error` | Error | **AA** | Generic error surface |
 
-**Coverage:** 11 of 13 Phase 0 pages target AAA → **85%** (A11Y-01).
+**Coverage:** 16 of 18 in-scope pages target AAA → **89%** (A11Y-01).
 
 ## Shared shell (A11Y-04)
 
-Every listed route uses `MainLayout.razor`. Chrome is a fixed top status bar (`header.app-header`) with the schools.net heading, language select, and sign-in/out, plus a left sidebar (`aside#app-sidebar`) with skip link and `nav` (Home, Pupils, Contacts, Staff, Settings).
+Every listed route uses `MainLayout.razor`. Chrome is a fixed top status bar (`header.app-header`) with the schools.net heading, language select, and sign-in/out, plus a left sidebar (`aside#app-sidebar`) with skip link and `nav` (Home, Pupils, Contacts, Staff, Attendance, Behaviour, Settings).
 
 - **Desktop:** sidebar shows icon plus label. Collapse reduces the rail to icons (visually-hidden labels keep accessible names; collapse control uses `aria-expanded`). Expand restores labels. Preference: `localStorage` key `schoolsnet.navCollapsed`. Language and sign-in stay in the status bar.
 - **≤720px:** hamburger in the status bar opens a labelled drawer; collapse control is hidden. Sign-in/out is icon-only in the status bar (accessible name retained).

@@ -90,4 +90,65 @@
   <data name="IdpSaved" xml:space="preserve"><value>Proveedor de identidad guardado.</value></data>
   <data name="NavIdpSettings" xml:space="preserve"><value>Proveedores de identidad</value></data>
   <data name="SandboxIdpHint" xml:space="preserve"><value>SSO de demostración: IdP sandbox en el puerto 8082. Inicie sesión con el correo del administrador y la contraseña Passw0rd!</value></data>
+  <data name="NavAttendance" xml:space="preserve"><value>Asistencia</value></data>
+  <data name="NavBehaviour" xml:space="preserve"><value>Conducta</value></data>
+  <data name="AttendanceTitle" xml:space="preserve"><value>Asistencia</value></data>
+  <data name="Registers" xml:space="preserve"><value>Registros</value></data>
+  <data name="TakeRegister" xml:space="preserve"><value>Pasar lista</value></data>
+  <data name="Session" xml:space="preserve"><value>Sesión</value></data>
+  <data name="SessionAm" xml:space="preserve"><value>AM</value></data>
+  <data name="SessionPm" xml:space="preserve"><value>PM</value></data>
+  <data name="AttendanceCode" xml:space="preserve"><value>Código</value></data>
+  <data name="Notes" xml:space="preserve"><value>Notas</value></data>
+  <data name="OpenRegister" xml:space="preserve"><value>Abrir registro</value></data>
+  <data name="ReopenRegister" xml:space="preserve"><value>Reabrir registro</value></data>
+  <data name="SaveRegister" xml:space="preserve"><value>Guardar registro</value></data>
+  <data name="RegisterTaken" xml:space="preserve"><value>Registro guardado.</value></data>
+  <data name="RegisterReopened" xml:space="preserve"><value>Registro reabierto.</value></data>
+  <data name="Trends" xml:space="preserve"><value>Tendencias</value></data>
+  <data name="Interventions" xml:space="preserve"><value>Intervenciones</value></data>
+  <data name="PersistentAbsence" xml:space="preserve"><value>Ausencia persistente</value></data>
+  <data name="DecliningTrend" xml:space="preserve"><value>Tendencia a la baja</value></data>
+  <data name="AttendanceRate" xml:space="preserve"><value>Tasa de asistencia</value></data>
+  <data name="SessionsPresent" xml:space="preserve"><value>Sesiones presentes</value></data>
+  <data name="SessionsPossible" xml:space="preserve"><value>Sesiones posibles</value></data>
+  <data name="Incidents" xml:space="preserve"><value>Incidentes</value></data>
+  <data name="LogIncident" xml:space="preserve"><value>Registrar incidente</value></data>
+  <data name="Category" xml:space="preserve"><value>Categoría</value></data>
+  <data name="Location" xml:space="preserve"><value>Lugar</value></data>
+  <data name="OccurredAt" xml:space="preserve"><value>Cuándo</value></data>
+  <data name="Sanction" xml:space="preserve"><value>Sanción</value></data>
+  <data name="Action" xml:space="preserve"><value>Acción</value></data>
+  <data name="CloseIncident" xml:space="preserve"><value>Cerrar incidente</value></data>
+  <data name="Timeline" xml:space="preserve"><value>Historial de conducta</value></data>
+  <data name="Involvement" xml:space="preserve"><value>Participación</value></data>
+  <data name="SendPlans" xml:space="preserve"><value>Planes SEND</value></data>
+  <data name="PlanType" xml:space="preserve"><value>Tipo de plan</value></data>
+  <data name="ReviewDate" xml:space="preserve"><value>Fecha de revisión</value></data>
+  <data name="SafeguardingConcerns" xml:space="preserve"><value>Preocupaciones de salvaguarda</value></data>
+  <data name="SafeguardingContext" xml:space="preserve"><value>Contexto de salvaguarda</value></data>
+  <data name="AttendanceSummary" xml:space="preserve"><value>Asistencia</value></data>
+  <data name="Group" xml:space="preserve"><value>Grupo</value></data>
+  <data name="Groups" xml:space="preserve"><value>Grupos</value></data>
+  <data name="GroupName" xml:space="preserve"><value>Nombre</value></data>
+  <data name="GroupCode" xml:space="preserve"><value>Código</value></data>
+  <data name="Members" xml:space="preserve"><value>Miembros</value></data>
+  <data name="FilterFrom" xml:space="preserve"><value>Desde</value></data>
+  <data name="FilterTo" xml:space="preserve"><value>Hasta</value></data>
+  <data name="ApplyFilters" xml:space="preserve"><value>Aplicar filtros</value></data>
+  <data name="StatusOpen" xml:space="preserve"><value>Reabrir incidente</value></data>
+  <data name="StatusClosed" xml:space="preserve"><value>Cerrado</value></data>
+  <data name="FollowUp" xml:space="preserve"><value>Seguimiento</value></data>
+  <data name="AddOutcome" xml:space="preserve"><value>Añadir resultado</value></data>
+  <data name="Saved" xml:space="preserve"><value>Guardado.</value></data>
+  <data name="RecentRegisters" xml:space="preserve"><value>Registros recientes</value></data>
+  <data name="NoGroups" xml:space="preserve"><value>No hay grupos de clase.</value></data>
+  <data name="ViewTrends" xml:space="preserve"><value>Ver tendencias e intervenciones</value></data>
+  <data name="ViewRegister" xml:space="preserve"><value>Abrir</value></data>
+  <data name="RegisterDate" xml:space="preserve"><value>Fecha</value></data>
+  <data name="SameDayOnly" xml:space="preserve"><value>Los registros del mismo día se pueden reabrir. Las marcas históricas requieren una enmienda autorizada.</value></data>
+  <data name="Summary" xml:space="preserve"><value>Detalles</value></data>
+  <data name="ConcernNotes" xml:space="preserve"><value>Notas</value></data>
+  <data name="OutcomeRecorded" xml:space="preserve"><value>Resultado registrado.</value></data>
+  <data name="IncidentLogged" xml:space="preserve"><value>Incidente registrado.</value></data>
 </root>

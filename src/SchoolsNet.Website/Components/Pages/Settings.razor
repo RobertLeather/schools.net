@@ -26,11 +26,12 @@
         <div class="demo-links" role="group" aria-label="@L["Language"]">
             @foreach (var lang in LanguageService.Supported)
             {
-                <FluentButton Appearance="@(lang == LanguageService.Current ? ButtonAppearance.Primary : ButtonAppearance.Outline)"
-                              Title="@($"{L["Language"]}: {lang}")"
-                              OnClick="@(() => SaveLanguageAsync(lang))">
+                <button type="button"
+                        class="action-btn @(lang == LanguageService.Current ? "action-btn--primary" : null)"
+                        title="@($"{L["Language"]}: {lang}")"
+                        @onclick="() => SaveLanguageAsync(lang)">
                     @lang
-                </FluentButton>
+                </button>
             }
         </div>
 
@@ -47,11 +48,12 @@
             <div class="demo-links" role="group" aria-label="@L["TenantDefaultLanguage"]">
                 @foreach (var lang in LanguageService.Supported)
                 {
-                    <FluentButton Appearance="@(lang == tenantDefaultLanguage ? ButtonAppearance.Primary : ButtonAppearance.Outline)"
-                                  Title="@($"{L["TenantDefaultLanguage"]}: {lang}")"
-                                  OnClick="@(() => SaveTenantLanguageAsync(lang))">
+                    <button type="button"
+                            class="action-btn @(lang == tenantDefaultLanguage ? "action-btn--primary" : null)"
+                            title="@($"{L["TenantDefaultLanguage"]}: {lang}")"
+                            @onclick="() => SaveTenantLanguageAsync(lang)">
                         @lang
-                    </FluentButton>
+                    </button>
                 }
             </div>
         </div>

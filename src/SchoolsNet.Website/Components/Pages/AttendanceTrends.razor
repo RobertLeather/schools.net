@@ -1,0 +1,149 @@
+@page "/app/attendance/trends"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["Trends"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["Trends"]</h1>
+    <p>
+        <FluentLink Href="/app/attendance">@L["BackToList"]</FluentLink>
+    </p>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+    }
+    else
+    {
+        <form class="filter-row" @onsubmit="LoadAsync" @onsubmit:preventDefault="true">
+            <label>
+                <span>@L["FilterFrom"]</span>
+                <input type="date" @bind="from" required />
+            </label>
+            <label>
+                <span>@L["FilterTo"]</span>
+                <input type="date" @bind="to" required />
+            </label>
+            <button type="submit" class="action-btn action-btn--primary" disabled="@loading">@L["ApplyFilters"]</button>
+        </form>
+
+        @if (loading)
+        {
+            <p aria-live="polite">@L["Loading"]</p>
+        }
+        else if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="error-banner" role="alert">
+                <p>@L["ApiError"]</p>
+                <p>@errorMessage</p>
+            </div>
+        }
+        else if (trends is not null)
+        {
+            <h2>@L["Interventions"]</h2>
+            @if (interventions.Count == 0)
+            {
+                <p>@L["NoResults"]</p>
+            }
+            else
+            {
+                <table class="data-table">
+                    <caption class="visually-hidden">@L["Interventions"]</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">@L["FamilyName"]</th>
+                            <th scope="col">@L["GivenName"]</th>
+                            <th scope="col">@L["YearGroup"]</th>
+                            <th scope="col">@L["Category"]</th>
+                            <th scope="col">@L["AttendanceRate"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var flag in interventions)
+                        {
+                            <tr>
+                                <td>@flag.FamilyName</td>
+                                <td>@flag.GivenName</td>
+                                <td>@(flag.YearGroup ?? "—")</td>
+                                <td>@(flag.Flag == "persistent_absence" ? L["PersistentAbsence"] : L["DecliningTrend"])</td>
+                                <td>@FormatRate(flag.Rate)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+
+            <h2>@L["AttendanceRate"]</h2>
+            <table class="data-table">
+                <caption class="visually-hidden">@L["AttendanceRate"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["FamilyName"]</th>
+                        <th scope="col">@L["GivenName"]</th>
+                        <th scope="col">@L["YearGroup"]</th>
+                        <th scope="col">@L["SessionsPresent"]</th>
+                        <th scope="col">@L["SessionsPossible"]</th>
+                        <th scope="col">@L["AttendanceRate"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var pupil in trends.Pupils)
+                    {
+                        <tr>
+                            <td><a href="@($"/app/pupils/{pupil.PupilId}")">@pupil.FamilyName</a></td>
+                            <td>@pupil.GivenName</td>
+                            <td>@(pupil.YearGroup ?? "—")</td>
+                            <td>@LocaleFormatter.FormatNumber(pupil.PresentSessions, Session.Language)</td>
+                            <td>@LocaleFormatter.FormatNumber(pupil.PossibleSessions, Session.Language)</td>
+                            <td>@FormatRate(pupil.Rate)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+</section>
+
+@code {
+    private DateOnly from = DateOnly.FromDateTime(DateTime.UtcNow.Date).AddDays(-90);
+    private DateOnly to = DateOnly.FromDateTime(DateTime.UtcNow.Date);
+    private AttendanceTrendsDto? trends;
+    private readonly List<AttendanceInterventionDto> interventions = [];
+    private string? errorMessage;
+    private bool loading = true;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        loading = true;
+        errorMessage = null;
+        var query = $"from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}";
+        var trendResult = await Api.GetAsync<AttendanceTrendsDto>($"/api/v1/attendance/trends?{query}");
+        var flagResult = await Api.GetAsync<List<AttendanceInterventionDto>>($"/api/v1/attendance/interventions?{query}");
+        loading = false;
+        if (!trendResult.Succeeded || trendResult.Value is null)
+        {
+            errorMessage = trendResult.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        trends = trendResult.Value;
+        interventions.Clear();
+        if (flagResult.Succeeded && flagResult.Value is not null)
+        {
+            interventions.AddRange(flagResult.Value);
+        }
+    }
+
+    private string FormatRate(decimal rate) =>
+        string.Format(System.Globalization.CultureInfo.GetCultureInfo(Session.Language), "{0:P1}", rate);
+}

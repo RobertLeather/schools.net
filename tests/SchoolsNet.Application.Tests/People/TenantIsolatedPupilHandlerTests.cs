@@ -88,6 +88,14 @@ public class TenantIsolatedPupilHandlerTests
         public Task<IReadOnlyList<Pupil>> ListAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<Pupil>>(_pupils.Values.ToList());
 
+        public Task<IReadOnlyList<Pupil>> ListByIdsAsync(
+            IEnumerable<Guid> ids,
+            CancellationToken cancellationToken = default)
+        {
+            var set = ids.ToHashSet();
+            return Task.FromResult<IReadOnlyList<Pupil>>(_pupils.Values.Where(p => set.Contains(p.Id)).ToList());
+        }
+
         public Task AddAsync(Pupil pupil, CancellationToken cancellationToken = default)
         {
             _pupils[pupil.Id] = pupil;

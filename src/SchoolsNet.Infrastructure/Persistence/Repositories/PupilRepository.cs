@@ -24,6 +24,19 @@ public sealed class PupilRepository : IPupilRepository
     public async Task<IReadOnlyList<Pupil>> ListAsync(CancellationToken cancellationToken = default) =>
         await Db.Pupils.OrderBy(p => p.Name.FamilyName).ThenBy(p => p.Name.GivenName).ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<Pupil>> ListByIdsAsync(
+        IEnumerable<Guid> ids,
+        CancellationToken cancellationToken = default)
+    {
+        var idList = ids.Distinct().ToList();
+        if (idList.Count == 0)
+        {
+            return [];
+        }
+
+        return await Db.Pupils.Where(p => idList.Contains(p.Id)).ToListAsync(cancellationToken);
+    }
+
     public async Task AddAsync(Pupil pupil, CancellationToken cancellationToken = default)
     {
         Db.Pupils.Add(pupil);

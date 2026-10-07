@@ -90,4 +90,65 @@
   <data name="IdpSaved" xml:space="preserve"><value>Доставчикът на идентичност е запазен.</value></data>
   <data name="NavIdpSettings" xml:space="preserve"><value>Доставчици на идентичност</value></data>
   <data name="SandboxIdpHint" xml:space="preserve"><value>Демо SSO: sandbox IdP на порт 8082. Влезте с имейла на училищния администратор и парола Passw0rd!</value></data>
+  <data name="NavAttendance" xml:space="preserve"><value>Присъствие</value></data>
+  <data name="NavBehaviour" xml:space="preserve"><value>Поведение</value></data>
+  <data name="AttendanceTitle" xml:space="preserve"><value>Присъствие</value></data>
+  <data name="Registers" xml:space="preserve"><value>Регистри</value></data>
+  <data name="TakeRegister" xml:space="preserve"><value>Вземане на регистър</value></data>
+  <data name="Session" xml:space="preserve"><value>Сесия</value></data>
+  <data name="SessionAm" xml:space="preserve"><value>AM</value></data>
+  <data name="SessionPm" xml:space="preserve"><value>PM</value></data>
+  <data name="AttendanceCode" xml:space="preserve"><value>Код</value></data>
+  <data name="Notes" xml:space="preserve"><value>Бележки</value></data>
+  <data name="OpenRegister" xml:space="preserve"><value>Отваряне на регистър</value></data>
+  <data name="ReopenRegister" xml:space="preserve"><value>Повторно отваряне</value></data>
+  <data name="SaveRegister" xml:space="preserve"><value>Запазване на регистър</value></data>
+  <data name="RegisterTaken" xml:space="preserve"><value>Регистърът е запазен.</value></data>
+  <data name="RegisterReopened" xml:space="preserve"><value>Регистърът е отворен отново.</value></data>
+  <data name="Trends" xml:space="preserve"><value>Тенденции</value></data>
+  <data name="Interventions" xml:space="preserve"><value>Интервенции</value></data>
+  <data name="PersistentAbsence" xml:space="preserve"><value>Устойчиво отсъствие</value></data>
+  <data name="DecliningTrend" xml:space="preserve"><value>Влошаваща се тенденция</value></data>
+  <data name="AttendanceRate" xml:space="preserve"><value>Процент присъствие</value></data>
+  <data name="SessionsPresent" xml:space="preserve"><value>Присъстващи сесии</value></data>
+  <data name="SessionsPossible" xml:space="preserve"><value>Възможни сесии</value></data>
+  <data name="Incidents" xml:space="preserve"><value>Инциденти</value></data>
+  <data name="LogIncident" xml:space="preserve"><value>Запис на инцидент</value></data>
+  <data name="Category" xml:space="preserve"><value>Категория</value></data>
+  <data name="Location" xml:space="preserve"><value>Място</value></data>
+  <data name="OccurredAt" xml:space="preserve"><value>Кога</value></data>
+  <data name="Sanction" xml:space="preserve"><value>Санкция</value></data>
+  <data name="Action" xml:space="preserve"><value>Действие</value></data>
+  <data name="CloseIncident" xml:space="preserve"><value>Затваряне на инцидент</value></data>
+  <data name="Timeline" xml:space="preserve"><value>Хронология на поведението</value></data>
+  <data name="Involvement" xml:space="preserve"><value>Участие</value></data>
+  <data name="SendPlans" xml:space="preserve"><value>SEND планове</value></data>
+  <data name="PlanType" xml:space="preserve"><value>Тип план</value></data>
+  <data name="ReviewDate" xml:space="preserve"><value>Дата на преглед</value></data>
+  <data name="SafeguardingConcerns" xml:space="preserve"><value>Притеснения за закрила</value></data>
+  <data name="SafeguardingContext" xml:space="preserve"><value>Контекст на закрила</value></data>
+  <data name="AttendanceSummary" xml:space="preserve"><value>Присъствие</value></data>
+  <data name="Group" xml:space="preserve"><value>Група</value></data>
+  <data name="Groups" xml:space="preserve"><value>Групи</value></data>
+  <data name="GroupName" xml:space="preserve"><value>Име</value></data>
+  <data name="GroupCode" xml:space="preserve"><value>Код</value></data>
+  <data name="Members" xml:space="preserve"><value>Членове</value></data>
+  <data name="FilterFrom" xml:space="preserve"><value>От</value></data>
+  <data name="FilterTo" xml:space="preserve"><value>До</value></data>
+  <data name="ApplyFilters" xml:space="preserve"><value>Приложи филтри</value></data>
+  <data name="StatusOpen" xml:space="preserve"><value>Отвори инцидента отново</value></data>
+  <data name="StatusClosed" xml:space="preserve"><value>Затворен</value></data>
+  <data name="FollowUp" xml:space="preserve"><value>Последващи действия</value></data>
+  <data name="AddOutcome" xml:space="preserve"><value>Добави резултат</value></data>
+  <data name="Saved" xml:space="preserve"><value>Запазено.</value></data>
+  <data name="RecentRegisters" xml:space="preserve"><value>Скорошни регистри</value></data>
+  <data name="NoGroups" xml:space="preserve"><value>Няма учебни групи.</value></data>
+  <data name="ViewTrends" xml:space="preserve"><value>Виж тенденции и интервенции</value></data>
+  <data name="ViewRegister" xml:space="preserve"><value>Отвори</value></data>
+  <data name="RegisterDate" xml:space="preserve"><value>Дата</value></data>
+  <data name="SameDayOnly" xml:space="preserve"><value>Регистрите от същия ден могат да се отворят отново. Историческите оценки изискват оторизирана промяна.</value></data>
+  <data name="Summary" xml:space="preserve"><value>Подробности</value></data>
+  <data name="ConcernNotes" xml:space="preserve"><value>Бележки</value></data>
+  <data name="OutcomeRecorded" xml:space="preserve"><value>Резултатът е записан.</value></data>
+  <data name="IncidentLogged" xml:space="preserve"><value>Инцидентът е записан.</value></data>
 </root>

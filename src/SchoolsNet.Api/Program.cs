@@ -73,6 +73,10 @@ api.MapPupilEndpoints();
 api.MapStaffEndpoints();
 api.MapContactEndpoints();
 api.MapIdpEndpoints();
+api.MapGroupEndpoints();
+api.MapAttendanceEndpoints();
+api.MapBehaviourEndpoints();
+api.MapSafeguardingEndpoints();
 
 app.Run();
 

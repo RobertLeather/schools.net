@@ -1,0 +1,242 @@
+@page "/app/attendance/registers/{Id:guid}"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["TakeRegister"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["TakeRegister"]</h1>
+    <p>
+        <FluentLink Href="/app/attendance">@L["BackToList"]</FluentLink>
+    </p>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else if (register is not null)
+    {
+        @if (!string.IsNullOrEmpty(savedMessage))
+        {
+            <div class="success-banner" role="status">@savedMessage</div>
+        }
+
+        <article class="detail-card">
+            <p><strong>@L["Group"]:</strong> @register.TeachingGroupName</p>
+            <p><strong>@L["RegisterDate"]:</strong> @LocaleFormatter.FormatDate(register.SessionDate, Session.Language)</p>
+            <p><strong>@L["Session"]:</strong> @register.Session</p>
+            <p><strong>@L["Status"]:</strong> @register.Status</p>
+        </article>
+
+        <form class="form-grid form-grid--wide" @onsubmit="SaveAsync" @onsubmit:preventDefault="true">
+            <table class="data-table register-table">
+                <caption class="visually-hidden">@L["TakeRegister"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["FamilyName"]</th>
+                        <th scope="col">@L["GivenName"]</th>
+                        <th scope="col">@L["AttendanceCode"]</th>
+                        <th scope="col">@L["Notes"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in rows)
+                    {
+                        <tr>
+                            <td>@row.FamilyName</td>
+                            <td>@row.GivenName</td>
+                            <td>
+                                <label>
+                                    <span class="visually-hidden">@row.FamilyName @L["AttendanceCode"]</span>
+                                    <select @bind="row.Code">
+                                        @foreach (var attendanceCode in codes)
+                                        {
+                                            <option value="@attendanceCode.Code">@attendanceCode.Code — @attendanceCode.Description</option>
+                                        }
+                                    </select>
+                                </label>
+                            </td>
+                            <td>
+                                <label>
+                                    <span class="visually-hidden">@row.FamilyName @L["Notes"]</span>
+                                    <input type="text" @bind="row.Notes" />
+                                </label>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div class="demo-links">
+                <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["SaveRegister"]</button>
+                @if (register.Status == "taken" && register.SessionDate == DateOnly.FromDateTime(DateTime.UtcNow.Date))
+                {
+                    <button type="button" class="action-btn" disabled="@saving" @onclick="ReopenAsync">@L["ReopenRegister"]</button>
+                }
+            </div>
+        </form>
+        <p class="muted">@L["SameDayOnly"]</p>
+    }
+</section>
+
+@code {
+    [Parameter]
+    public Guid Id { get; set; }
+
+    private AttendanceRegisterDto? register;
+    private readonly List<AttendanceCodeDto> codes = [];
+    private readonly List<MarkRow> rows = [];
+    private string? errorMessage;
+    private string? savedMessage;
+    private bool loading = true;
+    private bool saving;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        var registerResult = await Api.GetAsync<AttendanceRegisterDto>($"/api/v1/attendance/registers/{Id}");
+        var codeResult = await Api.GetAsync<List<AttendanceCodeDto>>("/api/v1/attendance/codes");
+        if (!registerResult.Succeeded || registerResult.Value is null)
+        {
+            loading = false;
+            errorMessage = registerResult.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        register = registerResult.Value;
+        if (codeResult.Succeeded && codeResult.Value is not null)
+        {
+            codes.AddRange(codeResult.Value);
+        }
+
+        var groupResult = await Api.GetAsync<TeachingGroupDetailDto>($"/api/v1/groups/{register.TeachingGroupId}");
+        var marksByPupil = register.Marks.ToDictionary(m => m.PupilId);
+        if (groupResult.Succeeded && groupResult.Value is not null)
+        {
+            foreach (var member in groupResult.Value.Members)
+            {
+                marksByPupil.TryGetValue(member.PupilId, out var mark);
+                rows.Add(new MarkRow
+                {
+                    PupilId = member.PupilId,
+                    GivenName = member.GivenName,
+                    FamilyName = member.FamilyName,
+                    Code = mark?.Code ?? "/",
+                    Notes = mark?.Notes
+                });
+            }
+        }
+        else
+        {
+            foreach (var mark in register.Marks)
+            {
+                rows.Add(new MarkRow
+                {
+                    PupilId = mark.PupilId,
+                    GivenName = mark.GivenName,
+                    FamilyName = mark.FamilyName,
+                    Code = mark.Code,
+                    Notes = mark.Notes
+                });
+            }
+        }
+
+        loading = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        saving = true;
+        errorMessage = null;
+        savedMessage = null;
+        try
+        {
+            var isHistorical = register is not null
+                && register.SessionDate < DateOnly.FromDateTime(DateTime.UtcNow.Date);
+            if (isHistorical)
+            {
+                foreach (var row in rows)
+                {
+                    var amended = await Api.PutAsync<AttendanceRegisterDto>(
+                        $"/api/v1/attendance/registers/{Id}/marks/{row.PupilId}",
+                        new { code = row.Code, notes = row.Notes });
+                    if (!amended.Succeeded)
+                    {
+                        errorMessage = amended.ErrorMessage ?? L["ApiError"].Value;
+                        return;
+                    }
+
+                    register = amended.Value;
+                }
+
+                savedMessage = L["Saved"];
+                return;
+            }
+
+            var saved = await Api.PutAsync<AttendanceRegisterDto>($"/api/v1/attendance/registers/{Id}", new
+            {
+                marks = rows.Select(r => new { pupilId = r.PupilId, code = r.Code, notes = r.Notes })
+            });
+            if (!saved.Succeeded || saved.Value is null)
+            {
+                errorMessage = saved.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            register = saved.Value;
+            savedMessage = L["RegisterTaken"];
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task ReopenAsync()
+    {
+        saving = true;
+        errorMessage = null;
+        savedMessage = null;
+        try
+        {
+            var reopened = await Api.PostAsync<AttendanceRegisterDto>($"/api/v1/attendance/registers/{Id}/reopen", new { });
+            if (!reopened.Succeeded || reopened.Value is null)
+            {
+                errorMessage = reopened.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            register = reopened.Value;
+            savedMessage = L["RegisterReopened"];
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private sealed class MarkRow
+    {
+        public Guid PupilId { get; set; }
+        public string GivenName { get; set; } = string.Empty;
+        public string FamilyName { get; set; } = string.Empty;
+        public string Code { get; set; } = "/";
+        public string? Notes { get; set; }
+    }
+}

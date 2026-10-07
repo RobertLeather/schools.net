@@ -1,0 +1,200 @@
+@page "/app/attendance"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject NavigationManager Navigation
+
+<PageTitle>@L["AttendanceTitle"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["AttendanceTitle"]</h1>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else
+    {
+        <p>
+            <a class="action-btn" href="/app/attendance/trends">@L["ViewTrends"]</a>
+        </p>
+
+        <form class="login-card form-grid" @onsubmit="OpenRegisterAsync" @onsubmit:preventDefault="true">
+            <h2>@L["TakeRegister"]</h2>
+            <label>
+                <span>@L["Group"]</span>
+                <select @bind="selectedGroupId" aria-label="@L["Group"]" required>
+                    <option value="">—</option>
+                    @foreach (var group in groups)
+                    {
+                        <option value="@group.Id">@group.Name</option>
+                    }
+                </select>
+            </label>
+            <label>
+                <span>@L["RegisterDate"]</span>
+                <input type="date" @bind="sessionDate" required />
+            </label>
+            <label>
+                <span>@L["Session"]</span>
+                <select @bind="session" aria-label="@L["Session"]">
+                    <option value="AM">@L["SessionAm"]</option>
+                    <option value="PM">@L["SessionPm"]</option>
+                </select>
+            </label>
+            <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["OpenRegister"]</button>
+        </form>
+
+        <h2>@L["Groups"]</h2>
+        @if (groups.Count == 0)
+        {
+            <p>@L["NoGroups"]</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["Groups"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["GroupName"]</th>
+                        <th scope="col">@L["GroupCode"]</th>
+                        <th scope="col">@L["YearGroup"]</th>
+                        <th scope="col">@L["Members"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var group in groups)
+                    {
+                        <tr>
+                            <td>@group.Name</td>
+                            <td>@group.Code</td>
+                            <td>@(group.YearGroup ?? "—")</td>
+                            <td>@LocaleFormatter.FormatNumber(group.MemberCount, Session.Language)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <h2>@L["RecentRegisters"]</h2>
+        @if (registers.Count == 0)
+        {
+            <p>@L["NoResults"]</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["RecentRegisters"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["RegisterDate"]</th>
+                        <th scope="col">@L["Session"]</th>
+                        <th scope="col">@L["Group"]</th>
+                        <th scope="col">@L["Status"]</th>
+                        <th scope="col">@L["ViewRegister"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var register in registers)
+                    {
+                        <tr>
+                            <td>@LocaleFormatter.FormatDate(register.SessionDate, Session.Language)</td>
+                            <td>@register.Session</td>
+                            <td>@register.TeachingGroupName</td>
+                            <td>@register.Status</td>
+                            <td><a href="@($"/app/attendance/registers/{register.Id}")">@L["ViewRegister"]</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+</section>
+
+@code {
+    private readonly List<TeachingGroupDto> groups = [];
+    private readonly List<AttendanceRegisterSummaryDto> registers = [];
+    private string selectedGroupId = string.Empty;
+    private DateOnly sessionDate = DateOnly.FromDateTime(DateTime.UtcNow.Date);
+    private string session = "AM";
+    private string? errorMessage;
+    private bool loading = true;
+    private bool saving;
+
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login?tenant=oak"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        var groupResult = await Api.GetAsync<List<TeachingGroupDto>>("/api/v1/groups");
+        var registerResult = await Api.GetAsync<List<AttendanceRegisterSummaryDto>>("/api/v1/attendance/registers");
+        loading = false;
+        if (!groupResult.Succeeded)
+        {
+            errorMessage = groupResult.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        if (groupResult.Value is not null)
+        {
+            groups.AddRange(groupResult.Value);
+        }
+
+        if (registerResult.Succeeded && registerResult.Value is not null)
+        {
+            registers.AddRange(registerResult.Value);
+        }
+    }
+
+    private async Task OpenRegisterAsync()
+    {
+        if (!Guid.TryParse(selectedGroupId, out var groupId))
+        {
+            errorMessage = L["ApiError"].Value;
+            return;
+        }
+
+        saving = true;
+        errorMessage = null;
+        try
+        {
+            var opened = await Api.PostAsync<AttendanceRegisterDto>("/api/v1/attendance/registers", new
+            {
+                teachingGroupId = groupId,
+                sessionDate,
+                session
+            });
+            if (!opened.Succeeded || opened.Value is null)
+            {
+                errorMessage = opened.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            Navigation.NavigateTo($"/app/attendance/registers/{opened.Value.Id}");
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

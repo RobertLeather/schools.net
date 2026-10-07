@@ -21,6 +21,11 @@ const appAaaRoutes = [
   { path: '/app/contacts', name: 'contacts' },
   { path: '/app/staff', name: 'staff' },
   { path: '/app/staff/00000000-0000-0000-0000-000000000001', name: 'staff-detail' },
+  { path: '/app/attendance', name: 'attendance' },
+  { path: '/app/attendance/trends', name: 'attendance-trends' },
+  { path: '/app/attendance/registers/00000000-0000-0000-0000-000000000001', name: 'register-detail' },
+  { path: '/app/behaviour', name: 'behaviour' },
+  { path: '/app/behaviour/00000000-0000-0000-0000-000000000001', name: 'incident-detail' },
   { path: '/app/settings', name: 'settings' },
 ];
 
@@ -63,24 +68,79 @@ for (const route of appAaaRoutes) {
   });
 }
 
-test('@aaa signed-in AAA routes have no serious/critical axe violations', async ({ page }) => {
+async function signInDemoAdmin(page: Page) {
   const email = process.env.A11Y_EMAIL ?? 'admin@oak.schools.local';
   const password = process.env.A11Y_PASSWORD ?? 'ChangeMe!123';
 
   await page.goto('/login?tenant=oak', { waitUntil: 'networkidle' });
-  await page.getByLabel(/email/i).fill(email);
-  await page.getByLabel(/password/i).fill(password);
-  await page.getByRole('button', { name: /sign in|mewngofnodi|iniciar sesión|вход/i }).click();
+  await page.locator('fluent-text-input[name="email"] input').fill(email);
+  await page.locator('fluent-text-input[name="password"] input').fill(password);
+  await page.locator('form.login-card button[type="submit"]').click();
+  await page.waitForURL('**/app**', { timeout: 15_000 });
+}
 
+async function clickAppNav(page: Page, name: RegExp) {
+  await page.locator('nav.app-nav').getByRole('link', { name }).first().click();
+  await page.waitForTimeout(500);
+}
+
+test('@aaa signed-in AAA routes have no serious/critical axe violations', async ({ page }) => {
   try {
-    await page.waitForURL('**/app**', { timeout: 15_000 });
+    await signInDemoAdmin(page);
   } catch {
     test.skip(true, 'Demo login did not reach /app; start API, website, and compose-dev data services.');
     return;
   }
 
-  for (const route of appAaaRoutes) {
-    await page.goto(route.path, { waitUntil: 'networkidle' });
-    await expectNoBlockingViolations(page, `${route.name}-signed-in`);
+  // Stay on the Blazor circuit (SessionState is in-memory). Full page.goto drops the session.
+  await expectNoBlockingViolations(page, 'app-home-signed-in');
+
+  await clickAppNav(page, /pupils|disgyblion|alumnos|ученици/i);
+  await expectNoBlockingViolations(page, 'pupils-signed-in');
+  const pupilLink = page.locator('table tbody a').first();
+  if (await pupilLink.count()) {
+    await pupilLink.click();
+    await page.waitForTimeout(500);
+    await expectNoBlockingViolations(page, 'pupil-detail-signed-in');
   }
+
+  await clickAppNav(page, /contacts|cysylltiadau|contactos|контакти/i);
+  await expectNoBlockingViolations(page, 'contacts-signed-in');
+
+  await clickAppNav(page, /staff|staff|personal|персонал/i);
+  await expectNoBlockingViolations(page, 'staff-signed-in');
+  const staffLink = page.locator('table tbody a').first();
+  if (await staffLink.count()) {
+    await staffLink.click();
+    await page.waitForTimeout(500);
+    await expectNoBlockingViolations(page, 'staff-detail-signed-in');
+  }
+
+  await clickAppNav(page, /attendance|presenoldeb|asistencia|посещаемост/i);
+  await expectNoBlockingViolations(page, 'attendance-signed-in');
+  const openRegister = page.getByRole('link', { name: /^open$/i }).first();
+  if (await openRegister.count()) {
+    await openRegister.click();
+    await page.waitForTimeout(500);
+    await expectNoBlockingViolations(page, 'register-detail-signed-in');
+    await clickAppNav(page, /attendance|presenoldeb|asistencia|посещаемост/i);
+  }
+  const trends = page.getByRole('link', { name: /view trends|tueddiadau|tendencias|тенденции/i }).first();
+  if (await trends.count()) {
+    await trends.click();
+    await page.waitForTimeout(500);
+    await expectNoBlockingViolations(page, 'attendance-trends-signed-in');
+  }
+
+  await clickAppNav(page, /behaviour|ymddygiad|conducta|поведение/i);
+  await expectNoBlockingViolations(page, 'behaviour-signed-in');
+  const incidentLink = page.locator('table tbody a').first();
+  if (await incidentLink.count()) {
+    await incidentLink.click();
+    await page.waitForTimeout(500);
+    await expectNoBlockingViolations(page, 'incident-detail-signed-in');
+  }
+
+  await clickAppNav(page, /settings|gosodiadau|configuración|настройки/i);
+  await expectNoBlockingViolations(page, 'settings-signed-in');
 });

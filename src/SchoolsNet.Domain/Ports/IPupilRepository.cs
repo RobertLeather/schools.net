@@ -10,6 +10,10 @@ public interface IPupilRepository
 
     Task<IReadOnlyList<Pupil>> ListAsync(CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<Pupil>> ListByIdsAsync(
+        IEnumerable<Guid> ids,
+        CancellationToken cancellationToken = default);
+
     Task AddAsync(Pupil pupil, CancellationToken cancellationToken = default);
 
     Task UpdateAsync(Pupil pupil, CancellationToken cancellationToken = default);

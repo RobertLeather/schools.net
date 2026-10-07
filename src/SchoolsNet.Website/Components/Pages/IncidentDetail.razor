@@ -1,0 +1,245 @@
+@page "/app/behaviour/{Id:guid}"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["NavBehaviour"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["NavBehaviour"]</h1>
+    <p>
+        <FluentLink Href="/app/behaviour">@L["BackToList"]</FluentLink>
+    </p>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else if (incident is not null)
+    {
+        @if (!string.IsNullOrEmpty(savedMessage))
+        {
+            <div class="success-banner" role="status">@savedMessage</div>
+        }
+
+        <article class="detail-card">
+            <dl class="page-stack">
+                <div>
+                    <dt>@L["OccurredAt"]</dt>
+                    <dd>@incident.OccurredAt.UtcDateTime.ToString("g")</dd>
+                </div>
+                <div>
+                    <dt>@L["Category"]</dt>
+                    <dd>@incident.Category</dd>
+                </div>
+                <div>
+                    <dt>@L["Location"]</dt>
+                    <dd>@incident.Location</dd>
+                </div>
+                <div>
+                    <dt>@L["Status"]</dt>
+                    <dd>@incident.Status</dd>
+                </div>
+                <div>
+                    <dt>@L["Summary"]</dt>
+                    <dd>@incident.Description</dd>
+                </div>
+                @if (Session.CanSeeProtectedFields && incident.SendFlags is not null)
+                {
+                    <div>
+                        <dt>@L["SendFlags"]</dt>
+                        <dd>@incident.SendFlags</dd>
+                    </div>
+                }
+                @if (Session.CanSeeProtectedFields && incident.SendPlanSummaries.Count > 0)
+                {
+                    <div>
+                        <dt>@L["SendPlans"]</dt>
+                        <dd>@string.Join("; ", incident.SendPlanSummaries)</dd>
+                    </div>
+                }
+            </dl>
+        </article>
+
+        <h2>@L["Involvement"]</h2>
+        <table class="data-table">
+            <caption class="visually-hidden">@L["Involvement"]</caption>
+            <thead>
+                <tr>
+                    <th scope="col">@L["FamilyName"]</th>
+                    <th scope="col">@L["GivenName"]</th>
+                    <th scope="col">@L["Involvement"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var person in incident.Involvements)
+                {
+                    <tr>
+                        <td><a href="@($"/app/pupils/{person.PupilId}")">@person.FamilyName</a></td>
+                        <td>@person.GivenName</td>
+                        <td>@person.Role</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <h2>@L["FollowUp"]</h2>
+        @if (incident.Outcomes.Count == 0)
+        {
+            <p>@L["NoResults"]</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["FollowUp"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["Action"]</th>
+                        <th scope="col">@L["Sanction"]</th>
+                        <th scope="col">@L["Notes"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var outcome in incident.Outcomes)
+                    {
+                        <tr>
+                            <td>@outcome.Action</td>
+                            <td>@(outcome.Sanction ?? "—")</td>
+                            <td>@(outcome.Notes ?? "—")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <form class="login-card form-grid" @onsubmit="AddOutcomeAsync" @onsubmit:preventDefault="true">
+            <h3>@L["AddOutcome"]</h3>
+            <FluentTextInput @bind-Value="action" Label="@L["Action"]" Name="action" Required="true" />
+            <FluentTextInput @bind-Value="sanction" Label="@L["Sanction"]" Name="sanction" />
+            <FluentTextInput @bind-Value="notes" Label="@L["Notes"]" Name="notes" />
+            <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["AddOutcome"]</button>
+        </form>
+
+        <form class="login-card form-grid" @onsubmit="ToggleStatusAsync" @onsubmit:preventDefault="true">
+            <button type="submit" class="action-btn" disabled="@saving">
+                @(incident.Status == "closed" ? L["StatusOpen"] : L["CloseIncident"])
+            </button>
+        </form>
+    }
+</section>
+
+@code {
+    [Parameter]
+    public Guid Id { get; set; }
+
+    private BehaviourIncidentDto? incident;
+    private string action = string.Empty;
+    private string sanction = string.Empty;
+    private string notes = string.Empty;
+    private string? errorMessage;
+    private string? savedMessage;
+    private bool loading = true;
+    private bool saving;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        await ReloadAsync();
+        loading = false;
+    }
+
+    private async Task ReloadAsync()
+    {
+        var result = await Api.GetAsync<BehaviourIncidentDto>($"/api/v1/behaviour/incidents/{Id}");
+        if (!result.Succeeded || result.Value is null)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        incident = result.Value;
+    }
+
+    private async Task AddOutcomeAsync()
+    {
+        saving = true;
+        errorMessage = null;
+        savedMessage = null;
+        try
+        {
+            var result = await Api.PostAsync<BehaviourIncidentDto>($"/api/v1/behaviour/incidents/{Id}/outcomes", new
+            {
+                action,
+                sanction,
+                notes
+            });
+            if (!result.Succeeded || result.Value is null)
+            {
+                errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            incident = result.Value;
+            action = string.Empty;
+            sanction = string.Empty;
+            notes = string.Empty;
+            savedMessage = L["OutcomeRecorded"];
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task ToggleStatusAsync()
+    {
+        if (incident is null)
+        {
+            return;
+        }
+
+        saving = true;
+        errorMessage = null;
+        savedMessage = null;
+        try
+        {
+            var next = incident.Status == "closed" ? "open" : "closed";
+            var result = await Api.PutAsync<BehaviourIncidentDto>($"/api/v1/behaviour/incidents/{Id}", new
+            {
+                occurredAt = incident.OccurredAt,
+                location = incident.Location,
+                category = incident.Category,
+                description = incident.Description,
+                status = next
+            });
+            if (!result.Succeeded || result.Value is null)
+            {
+                errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            incident = result.Value;
+            savedMessage = L["Saved"];
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

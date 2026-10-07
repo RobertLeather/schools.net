@@ -12,6 +12,7 @@ public sealed class SessionState
     public IReadOnlyList<string> Roles { get; set; } = [];
     public bool IsAuthenticated => !string.IsNullOrEmpty(SessionId);
     public bool IsSchoolAdmin => RoleFieldFilter.IsSchoolAdmin(Roles);
+    public bool CanSeeProtectedFields => RoleFieldFilter.CanSeeProtectedFields(Roles);
 
     public void Clear()
     {
