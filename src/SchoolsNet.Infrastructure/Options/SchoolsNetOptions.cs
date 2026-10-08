@@ -19,6 +19,18 @@ public sealed class SchoolsNetOptions
     public string WebsiteBaseUrl { get; set; } = "http://localhost:8081";
 
     public SandboxOidcOptions SandboxOidc { get; set; } = new();
+
+    /// <summary>XFR-03: School to School endpoint and credentials (from secrets / env).</summary>
+    public S2SOptions S2S { get; set; } = new();
+}
+
+public sealed class S2SOptions
+{
+    public string? Endpoint { get; set; }
+
+    public string? Username { get; set; }
+
+    public string? Password { get; set; }
 }
 
 public sealed class SandboxOidcOptions

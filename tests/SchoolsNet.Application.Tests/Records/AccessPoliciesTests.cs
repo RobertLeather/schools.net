@@ -14,6 +14,11 @@ public sealed class AccessPoliciesTests
         Assert.True(AccessPolicies.CanLogBehaviour(roles));
         Assert.False(AccessPolicies.CanAmendHistoricalAttendance(roles));
         Assert.False(AccessPolicies.CanSeeProtectedFields(roles));
+        Assert.True(AccessPolicies.CanTakeMealRegister(roles));
+        Assert.False(AccessPolicies.CanManageMealEligibility(roles));
+        Assert.False(AccessPolicies.CanWorkCensus(roles));
+        Assert.False(AccessPolicies.CanTransferPupils(roles));
+        Assert.True(AccessPolicies.CanRecordAssessment(roles));
     }
 
     [Fact]
@@ -22,6 +27,9 @@ public sealed class AccessPoliciesTests
         Assert.True(AccessPolicies.CanSeeProtectedFields([RoleNames.Dsl]));
         Assert.True(AccessPolicies.CanSeeProtectedFields([RoleNames.SenCo]));
         Assert.True(AccessPolicies.CanAmendHistoricalAttendance([RoleNames.Slt]));
+        Assert.True(AccessPolicies.CanWorkCensus([RoleNames.SchoolBusinessManager]));
+        Assert.True(AccessPolicies.CanTransferPupils([RoleNames.Headteacher]));
+        Assert.True(AccessPolicies.CanSubmitStatutory([RoleNames.Slt]));
     }
 
     [Fact]

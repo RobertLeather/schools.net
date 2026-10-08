@@ -1,0 +1,281 @@
+@page "/app/assessments"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["AssessmentsTitle"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["AssessmentsTitle"]</h1>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else
+    {
+        @if (!string.IsNullOrEmpty(savedMessage))
+        {
+            <div class="success-banner" role="status">@savedMessage</div>
+        }
+
+        <form class="login-card form-grid" @onsubmit="RecordAsync" @onsubmit:preventDefault="true">
+            <h2>@L["RecordAssessment"]</h2>
+            <label>
+                <span>@L["SelectPupils"]</span>
+                <select @bind="pupilId" aria-label="@L["SelectPupils"]" required>
+                    <option value="">—</option>
+                    @foreach (var pupil in pupils)
+                    {
+                        <option value="@pupil.Id">@pupil.FamilyName, @pupil.GivenName</option>
+                    }
+                </select>
+            </label>
+            <label>
+                <span>@L["AssessmentType"]</span>
+                <select @bind="assessmentType" aria-label="@L["AssessmentType"]">
+                    <option value="phonics">phonics</option>
+                    <option value="eyfs">eyfs</option>
+                    <option value="ks1">ks1</option>
+                    <option value="ks2">ks2</option>
+                </select>
+            </label>
+            <label>
+                <span>@L["Subject"]</span>
+                <input type="text" @bind="subject" required />
+            </label>
+            <label>
+                <span>@L["AcademicYear"]</span>
+                <input type="text" @bind="academicYear" required />
+            </label>
+            <label>
+                <span>@L["AssessmentResult"]</span>
+                <input type="text" @bind="resultValue" required />
+            </label>
+            <label>
+                <span>@L["ResultDate"]</span>
+                <input type="date" @bind="resultDate" required />
+            </label>
+            <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["RecordAssessment"]</button>
+        </form>
+
+        <h2>@L["AssessmentsTitle"]</h2>
+        @if (results.Count == 0)
+        {
+            <p>@L["NoResults"]</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["AssessmentsTitle"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["FamilyName"]</th>
+                        <th scope="col">@L["GivenName"]</th>
+                        <th scope="col">@L["AssessmentType"]</th>
+                        <th scope="col">@L["Subject"]</th>
+                        <th scope="col">@L["AssessmentResult"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in results)
+                    {
+                        <tr>
+                            <td>@item.FamilyName</td>
+                            <td>@item.GivenName</td>
+                            <td>@item.AssessmentType</td>
+                            <td>@item.Subject</td>
+                            <td>@item.Result</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <form class="login-card form-grid" @onsubmit="SubmitPackageAsync" @onsubmit:preventDefault="true">
+            <h2>@L["CreateSubmission"]</h2>
+            <p class="muted">@L["Submissions"]</p>
+            <button type="submit" class="action-btn" disabled="@saving || results.Count == 0">@L["SubmitReturn"]</button>
+        </form>
+
+        @if (submissions.Count > 0)
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["Submissions"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["AssessmentType"]</th>
+                        <th scope="col">@L["AcademicYear"]</th>
+                        <th scope="col">@L["Status"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in submissions)
+                    {
+                        <tr>
+                            <td>@item.AssessmentType</td>
+                            <td>@item.AcademicYear</td>
+                            <td>@item.Status</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        @if (!string.IsNullOrEmpty(artefact))
+        {
+            <h2>@L["Artefact"]</h2>
+            <pre class="muted">@artefact</pre>
+        }
+    }
+</section>
+
+@code {
+    private readonly List<PupilDto> pupils = [];
+    private readonly List<StatutoryAssessmentDto> results = [];
+    private readonly List<AssessmentSubmissionSummaryDto> submissions = [];
+    private string pupilId = string.Empty;
+    private string assessmentType = "phonics";
+    private string subject = "phonics";
+    private string academicYear = "2026/2027";
+    private string resultValue = "Wa";
+    private DateOnly resultDate = DateOnly.FromDateTime(DateTime.UtcNow.Date);
+    private string? artefact;
+    private string? errorMessage;
+    private string? savedMessage;
+    private bool loading = true;
+    private bool saving;
+
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login?tenant=oak"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        var pupilResult = await Api.GetAsync<List<PupilDto>>("/api/v1/pupils");
+        var resultList = await Api.GetAsync<List<StatutoryAssessmentDto>>("/api/v1/assessments");
+        var submissionList = await Api.GetAsync<List<AssessmentSubmissionSummaryDto>>("/api/v1/assessments/submissions");
+        loading = false;
+        if (!resultList.Succeeded)
+        {
+            errorMessage = resultList.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        if (pupilResult.Succeeded && pupilResult.Value is not null)
+        {
+            pupils.AddRange(pupilResult.Value);
+        }
+
+        if (resultList.Value is not null)
+        {
+            results.AddRange(resultList.Value);
+        }
+
+        if (submissionList.Succeeded && submissionList.Value is not null)
+        {
+            submissions.AddRange(submissionList.Value);
+        }
+    }
+
+    private async Task RecordAsync()
+    {
+        if (!Guid.TryParse(pupilId, out var id))
+        {
+            return;
+        }
+
+        saving = true;
+        errorMessage = null;
+        savedMessage = null;
+        try
+        {
+            var recorded = await Api.PostAsync<StatutoryAssessmentDto>("/api/v1/assessments", new
+            {
+                pupilId = id,
+                assessmentType,
+                subject,
+                academicYear,
+                result = resultValue,
+                resultDate
+            });
+            if (!recorded.Succeeded || recorded.Value is null)
+            {
+                errorMessage = recorded.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            results.RemoveAll(r => r.Id == recorded.Value.Id);
+            results.Insert(0, recorded.Value);
+            savedMessage = L["Saved"].Value;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task SubmitPackageAsync()
+    {
+        saving = true;
+        errorMessage = null;
+        savedMessage = null;
+        try
+        {
+            var created = await Api.PostAsync<AssessmentSubmissionDto>("/api/v1/assessments/submissions", new
+            {
+                assessmentType,
+                academicYear,
+                resultIds = results.Where(r => r.AssessmentType == assessmentType && r.AcademicYear == academicYear)
+                    .Select(r => r.Id)
+                    .ToList()
+            });
+            if (!created.Succeeded || created.Value is null)
+            {
+                errorMessage = created.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            var submitted = await Api.PostAsync<AssessmentSubmissionDto>(
+                $"/api/v1/assessments/submissions/{created.Value.Id}/submit",
+                new { });
+            if (!submitted.Succeeded || submitted.Value is null)
+            {
+                errorMessage = submitted.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            artefact = submitted.Value.SubmissionArtefact;
+            submissions.Insert(0, new AssessmentSubmissionSummaryDto(
+                submitted.Value.Id,
+                submitted.Value.AssessmentType,
+                submitted.Value.AcademicYear,
+                submitted.Value.Status,
+                submitted.Value.ResultIds.Count));
+            savedMessage = L["Saved"].Value;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

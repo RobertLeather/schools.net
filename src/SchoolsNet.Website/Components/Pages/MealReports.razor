@@ -1,0 +1,139 @@
+@page "/app/meals/reports"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["MealReports"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["MealReports"]</h1>
+    <p>
+        <FluentLink Href="/app/meals">@L["BackToList"]</FluentLink>
+    </p>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else if (report is not null)
+    {
+        <form class="filter-row" @onsubmit="LoadAsync" @onsubmit:preventDefault="true">
+            <label>
+                <span>@L["FilterFrom"]</span>
+                <input type="date" @bind="from" />
+            </label>
+            <label>
+                <span>@L["FilterTo"]</span>
+                <input type="date" @bind="to" />
+            </label>
+            <button type="submit" class="action-btn">@L["ApplyFilters"]</button>
+        </form>
+
+        <h2>@L["Choice"]</h2>
+        <table class="data-table">
+            <caption class="visually-hidden">@L["Choice"]</caption>
+            <thead>
+                <tr>
+                    <th scope="col">@L["Choice"]</th>
+                    <th scope="col">@L["Members"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in report.ByChoice)
+                {
+                    <tr>
+                        <td>@row.Choice</td>
+                        <td>@LocaleFormatter.FormatNumber(row.Count, Session.Language)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <h2>@L["Eligibility"]</h2>
+        <table class="data-table">
+            <caption class="visually-hidden">@L["Eligibility"]</caption>
+            <thead>
+                <tr>
+                    <th scope="col">@L["Eligibility"]</th>
+                    <th scope="col">@L["Members"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in report.ByEligibility)
+                {
+                    <tr>
+                        <td>@row.Eligibility</td>
+                        <td>@LocaleFormatter.FormatNumber(row.Count, Session.Language)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <h2>@L["MealReports"]</h2>
+        <table class="data-table">
+            <caption class="visually-hidden">@L["MealReports"]</caption>
+            <thead>
+                <tr>
+                    <th scope="col">@L["ServiceDate"]</th>
+                    <th scope="col">@L["Choice"]</th>
+                    <th scope="col">@L["Eligibility"]</th>
+                    <th scope="col">@L["Members"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in report.Rows)
+                {
+                    <tr>
+                        <td>@LocaleFormatter.FormatDate(row.ServiceDate, Session.Language)</td>
+                        <td>@row.Choice</td>
+                        <td>@row.Eligibility</td>
+                        <td>@LocaleFormatter.FormatNumber(row.Count, Session.Language)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+@code {
+    private MealReportDto? report;
+    private DateOnly from = DateOnly.FromDateTime(DateTime.UtcNow.Date.AddDays(-14));
+    private DateOnly to = DateOnly.FromDateTime(DateTime.UtcNow.Date);
+    private string? errorMessage;
+    private bool loading = true;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        loading = true;
+        errorMessage = null;
+        var path = $"/api/v1/meals/reports?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}";
+        var result = await Api.GetAsync<MealReportDto>(path);
+        loading = false;
+        if (!result.Succeeded)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        report = result.Value;
+    }
+}

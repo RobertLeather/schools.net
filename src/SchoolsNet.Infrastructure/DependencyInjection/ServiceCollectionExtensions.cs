@@ -13,6 +13,7 @@ using SchoolsNet.Infrastructure.Persistence.Repositories;
 using SchoolsNet.Infrastructure.Redis;
 using SchoolsNet.Infrastructure.Security;
 using SchoolsNet.Infrastructure.Seeding;
+using SchoolsNet.Infrastructure.Transfers;
 using StackExchange.Redis;
 
 namespace SchoolsNet.Infrastructure.DependencyInjection;
@@ -73,8 +74,18 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IBehaviourIncidentRepository, BehaviourIncidentRepository>();
         services.AddScoped<ISendPlanRepository, SendPlanRepository>();
         services.AddScoped<ISafeguardingConcernRepository, SafeguardingConcernRepository>();
+        services.AddScoped<IPupilMealEligibilityRepository, PupilMealEligibilityRepository>();
+        services.AddScoped<IMealRegisterRepository, MealRegisterRepository>();
+        services.AddScoped<ICensusReturnRepository, CensusReturnRepository>();
+        services.AddScoped<IStatutoryAssessmentRepository, StatutoryAssessmentRepository>();
+        services.AddScoped<IAssessmentSubmissionRepository, AssessmentSubmissionRepository>();
+        services.AddScoped<ICtfExportRepository, CtfExportRepository>();
+        services.AddScoped<ICtfImportRepository, CtfImportRepository>();
+        services.AddScoped<IS2STransferRepository, S2STransferRepository>();
         services.AddScoped<IModuleRepository, ModuleRepository>();
         services.AddScoped<ISchoolDbProvisioner, SchoolDbProvisioner>();
+
+        services.AddHttpClient<IS2SClient, HttpS2SClient>();
 
         services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
 

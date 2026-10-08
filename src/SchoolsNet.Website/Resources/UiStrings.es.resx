@@ -151,4 +151,62 @@
   <data name="ConcernNotes" xml:space="preserve"><value>Notas</value></data>
   <data name="OutcomeRecorded" xml:space="preserve"><value>Resultado registrado.</value></data>
   <data name="IncidentLogged" xml:space="preserve"><value>Incidente registrado.</value></data>
+  <data name="NavMeals" xml:space="preserve"><value>Comidas</value></data>
+  <data name="NavReturns" xml:space="preserve"><value>Declaraciones</value></data>
+  <data name="NavAssessments" xml:space="preserve"><value>Evaluaciones</value></data>
+  <data name="NavTransfers" xml:space="preserve"><value>Transferencias</value></data>
+  <data name="MealsTitle" xml:space="preserve"><value>Comidas</value></data>
+  <data name="MealRegister" xml:space="preserve"><value>Registro de comidas</value></data>
+  <data name="MealEligibility" xml:space="preserve"><value>Elegibilidad de comidas</value></data>
+  <data name="DefaultChoice" xml:space="preserve"><value>Opción predeterminada</value></data>
+  <data name="EvidenceNotes" xml:space="preserve"><value>Notas de evidencia</value></data>
+  <data name="EffectiveFrom" xml:space="preserve"><value>Vigente desde</value></data>
+  <data name="EffectiveTo" xml:space="preserve"><value>Vigente hasta</value></data>
+  <data name="OpenMealRegister" xml:space="preserve"><value>Abrir registro de comidas</value></data>
+  <data name="SaveMealRegister" xml:space="preserve"><value>Guardar registro de comidas</value></data>
+  <data name="MealReports" xml:space="preserve"><value>Informes de comidas</value></data>
+  <data name="ViewMealReports" xml:space="preserve"><value>Ver recuentos de comidas</value></data>
+  <data name="Choice" xml:space="preserve"><value>Opción</value></data>
+  <data name="Eligibility" xml:space="preserve"><value>Elegibilidad</value></data>
+  <data name="Exception" xml:space="preserve"><value>Excepción</value></data>
+  <data name="ServiceDate" xml:space="preserve"><value>Fecha de servicio</value></data>
+  <data name="CensusTitle" xml:space="preserve"><value>Declaraciones estatutarias</value></data>
+  <data name="CreateCensus" xml:space="preserve"><value>Crear declaración</value></data>
+  <data name="Collect" xml:space="preserve"><value>Recoger del MIS</value></data>
+  <data name="Validate" xml:space="preserve"><value>Validar</value></data>
+  <data name="SubmitReturn" xml:space="preserve"><value>Enviar</value></data>
+  <data name="AcademicYear" xml:space="preserve"><value>Año académico</value></data>
+  <data name="CensusDate" xml:space="preserve"><value>Fecha del censo</value></data>
+  <data name="ReturnType" xml:space="preserve"><value>Tipo de declaración</value></data>
+  <data name="SchoolCensus" xml:space="preserve"><value>Censo escolar</value></data>
+  <data name="SchoolWorkforce" xml:space="preserve"><value>Censo de personal</value></data>
+  <data name="Override" xml:space="preserve"><value>Corregir</value></data>
+  <data name="OverrideReason" xml:space="preserve"><value>Motivo de la corrección</value></data>
+  <data name="Artefact" xml:space="preserve"><value>Artefacto de envío</value></data>
+  <data name="Issues" xml:space="preserve"><value>Incidencias de validación</value></data>
+  <data name="FieldName" xml:space="preserve"><value>Campo</value></data>
+  <data name="AssessmentsTitle" xml:space="preserve"><value>Evaluaciones estatutarias</value></data>
+  <data name="RecordAssessment" xml:space="preserve"><value>Registrar evaluación</value></data>
+  <data name="AssessmentType" xml:space="preserve"><value>Tipo de evaluación</value></data>
+  <data name="Subject" xml:space="preserve"><value>Asignatura</value></data>
+  <data name="AssessmentResult" xml:space="preserve"><value>Resultado</value></data>
+  <data name="ResultDate" xml:space="preserve"><value>Fecha del resultado</value></data>
+  <data name="CreateSubmission" xml:space="preserve"><value>Crear envío</value></data>
+  <data name="Submissions" xml:space="preserve"><value>Envíos</value></data>
+  <data name="TransfersTitle" xml:space="preserve"><value>CTF y S2S</value></data>
+  <data name="ExportCtf" xml:space="preserve"><value>Exportar CTF</value></data>
+  <data name="ImportCtf" xml:space="preserve"><value>Importar CTF</value></data>
+  <data name="SendS2S" xml:space="preserve"><value>Enviar por S2S</value></data>
+  <data name="CtfXml" xml:space="preserve"><value>XML CTF</value></data>
+  <data name="Conflicts" xml:space="preserve"><value>Conflictos</value></data>
+  <data name="Skip" xml:space="preserve"><value>Omitir</value></data>
+  <data name="Overwrite" xml:space="preserve"><value>Sobrescribir</value></data>
+  <data name="SelectPupils" xml:space="preserve"><value>Seleccionar alumnos</value></data>
+  <data name="FileName" xml:space="preserve"><value>Nombre de archivo</value></data>
+  <data name="GeneratedAt" xml:space="preserve"><value>Generado</value></data>
+  <data name="OpenReturn" xml:space="preserve"><value>Abrir</value></data>
+  <data name="Severity" xml:space="preserve"><value>Gravedad</value></data>
+  <data name="Member" xml:space="preserve"><value>Miembro</value></data>
+  <data name="S2STransfers" xml:space="preserve"><value>Transferencias S2S</value></data>
+  <data name="S2SNotConfigured" xml:space="preserve"><value>Las credenciales S2S se leen de secretos. Defina SchoolsNet__S2S__Endpoint para habilitar el envío.</value></data>
 </root>

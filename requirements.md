@@ -478,10 +478,10 @@ Phase 0 remaining foundation work (live OIDC and EF migrations) is on branch `ph
 
 ### Phase 2 — Meals & statutory
 
-- [ ] Meal choices and eligibility recorded; basic meal reports
-- [ ] School Census and SWF: collect, validate, submit without re-keying
-- [ ] Statutory assessments recorded once with submit path
-- [ ] CTF export/import; S2S path documented/implemented as agreed
+- [x] Meal choices and eligibility recorded; basic meal reports
+- [x] School Census and SWF: collect, validate, submit without re-keying
+- [x] Statutory assessments recorded once with submit path
+- [x] CTF export/import; S2S path documented/implemented as agreed
 
 ### Phase 3 — Reporting
 

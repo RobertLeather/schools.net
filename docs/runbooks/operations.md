@@ -6,7 +6,7 @@ ISO 27001-aligned practices for this repo. Secrets, TLS, backups, access logging
 
 - Do not commit production secrets or a populated `.env`.
 - Local Compose uses development credentials in `compose.yaml` / `compose-dev.yaml` only.
-- Production: inject `ConnectionStrings__Platform`, `ConnectionStrings__Redis`, `SchoolsNet__PublicApiBaseUrl`, `SchoolsNet__WebsiteBaseUrl`, and any IdP client secrets from the orchestrator or a secret store.
+- Production: inject `ConnectionStrings__Platform`, `ConnectionStrings__Redis`, `SchoolsNet__PublicApiBaseUrl`, `SchoolsNet__WebsiteBaseUrl`, S2S credentials (`SchoolsNet__S2S__Endpoint`, `SchoolsNet__S2S__Username`, `SchoolsNet__S2S__Password`; see `docs/runbooks/s2s.md`), and any IdP client secrets from the orchestrator or a secret store.
 - Password hashes use bcrypt cost ≥ 12. Invite tokens are stored hashed.
 
 ## TLS

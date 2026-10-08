@@ -22,6 +22,15 @@ public sealed class SessionState
         Roles = [];
     }
 
+    public void ApplyLogin(string sessionId, string tenantSlug, string email, string displayName, IReadOnlyList<string> roles)
+    {
+        SessionId = sessionId;
+        TenantSlug = tenantSlug;
+        Email = email;
+        DisplayName = displayName;
+        Roles = roles;
+    }
+
     public event Action? Changed;
 
     public void NotifyChanged() => Changed?.Invoke();

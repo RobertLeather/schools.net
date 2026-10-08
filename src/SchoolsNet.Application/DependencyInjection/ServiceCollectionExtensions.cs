@@ -1,11 +1,15 @@
 using Microsoft.Extensions.DependencyInjection;
+using SchoolsNet.Application.Assessments;
 using SchoolsNet.Application.Attendance;
 using SchoolsNet.Application.Auth;
 using SchoolsNet.Application.Behaviour;
+using SchoolsNet.Application.Meals;
 using SchoolsNet.Application.Organisation;
 using SchoolsNet.Application.People;
 using SchoolsNet.Application.Safeguarding;
+using SchoolsNet.Application.Statutory;
 using SchoolsNet.Application.Tenancy;
+using SchoolsNet.Application.Transfers;
 
 namespace SchoolsNet.Application.DependencyInjection;
 
@@ -69,6 +73,40 @@ public static class ServiceCollectionExtensions
         services.AddScoped<RecordSafeguardingConcernHandler>();
         services.AddScoped<ListSafeguardingConcernsHandler>();
         services.AddScoped<GetSafeguardingContextHandler>();
+
+        services.AddScoped<ListMealChoicesHandler>();
+        services.AddScoped<ListMealEligibilityHandler>();
+        services.AddScoped<UpsertMealEligibilityHandler>();
+        services.AddScoped<ListMealRegistersHandler>();
+        services.AddScoped<OpenMealRegisterHandler>();
+        services.AddScoped<GetMealRegisterHandler>();
+        services.AddScoped<SaveMealRegisterHandler>();
+        services.AddScoped<GetMealReportHandler>();
+
+        services.AddScoped<ListCensusReturnsHandler>();
+        services.AddScoped<CreateCensusReturnHandler>();
+        services.AddScoped<GetCensusReturnHandler>();
+        services.AddScoped<CollectCensusHandler>();
+        services.AddScoped<ValidateCensusHandler>();
+        services.AddScoped<OverrideCensusFieldHandler>();
+        services.AddScoped<SubmitCensusHandler>();
+
+        services.AddScoped<ListStatutoryAssessmentsHandler>();
+        services.AddScoped<RecordStatutoryAssessmentHandler>();
+        services.AddScoped<ListAssessmentSubmissionsHandler>();
+        services.AddScoped<CreateAssessmentSubmissionHandler>();
+        services.AddScoped<GetAssessmentSubmissionHandler>();
+        services.AddScoped<SubmitAssessmentHandler>();
+
+        services.AddScoped<ExportCtfHandler>();
+        services.AddScoped<ListCtfExportsHandler>();
+        services.AddScoped<GetCtfExportHandler>();
+        services.AddScoped<ImportCtfHandler>();
+        services.AddScoped<ListCtfImportsHandler>();
+        services.AddScoped<GetCtfImportHandler>();
+        services.AddScoped<ResolveCtfConflictHandler>();
+        services.AddScoped<SendS2SHandler>();
+        services.AddScoped<ListS2STransfersHandler>();
 
         return services;
     }

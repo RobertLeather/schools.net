@@ -1,0 +1,247 @@
+@page "/app/returns/{Id:guid}"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["CensusTitle"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["CensusTitle"]</h1>
+    <p>
+        <FluentLink Href="/app/returns">@L["BackToList"]</FluentLink>
+    </p>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else if (census is not null)
+    {
+        @if (!string.IsNullOrEmpty(savedMessage))
+        {
+            <div class="success-banner" role="status">@savedMessage</div>
+        }
+
+        <article class="detail-card">
+            <p><strong>@L["ReturnType"]:</strong> @census.ReturnType</p>
+            <p><strong>@L["AcademicYear"]:</strong> @census.AcademicYear</p>
+            <p><strong>@L["CensusDate"]:</strong> @LocaleFormatter.FormatDate(census.CensusDate, Session.Language)</p>
+            <p><strong>@L["Status"]:</strong> @census.Status</p>
+        </article>
+
+        <div class="demo-links">
+            <button type="button" class="action-btn action-btn--primary" disabled="@saving" @onclick="CollectAsync">@L["Collect"]</button>
+            <button type="button" class="action-btn" disabled="@saving" @onclick="ValidateAsync">@L["Validate"]</button>
+            <button type="button" class="action-btn" disabled="@saving" @onclick="SubmitAsync">@L["SubmitReturn"]</button>
+        </div>
+
+        <h2>@L["Member"]</h2>
+        @if (census.Members.Count == 0)
+        {
+            <p>@L["NoResults"]</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["Member"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["FamilyName"]</th>
+                        <th scope="col">@L["GivenName"]</th>
+                        <th scope="col">@L["Upn"]</th>
+                        <th scope="col">@L["YearGroup"]</th>
+                        <th scope="col">@L["Eligibility"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var member in census.Members)
+                    {
+                        <tr>
+                            <td>@member.FamilyName</td>
+                            <td>@member.GivenName</td>
+                            <td>@(Value(member, "upn") ?? Value(member, "staff_code") ?? "—")</td>
+                            <td>@(Value(member, "year_group") ?? "—")</td>
+                            <td>@(Value(member, "fsm_eligibility") ?? Value(member, "employment_status") ?? "—")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        @if (census.Issues.Count > 0)
+        {
+            <h2>@L["Issues"]</h2>
+            <table class="data-table">
+                <caption class="visually-hidden">@L["Issues"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["Severity"]</th>
+                        <th scope="col">@L["FieldName"]</th>
+                        <th scope="col">@L["Summary"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var issue in census.Issues)
+                    {
+                        <tr>
+                            <td>@issue.Severity</td>
+                            <td>@(issue.FieldName ?? "—")</td>
+                            <td>@issue.Message</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        @if (census.Members.Count > 0 && census.Status != "submitted")
+        {
+            <form class="login-card form-grid" @onsubmit="OverrideAsync" @onsubmit:preventDefault="true">
+                <h2>@L["Override"]</h2>
+                <label>
+                    <span>@L["Member"]</span>
+                    <select @bind="overrideMemberId" aria-label="@L["Member"]">
+                        @foreach (var member in census.Members)
+                        {
+                            <option value="@member.Id">@member.FamilyName, @member.GivenName</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    <span>@L["FieldName"]</span>
+                    <input type="text" @bind="overrideField" required />
+                </label>
+                <label>
+                    <span>@L["AssessmentResult"]</span>
+                    <input type="text" @bind="overrideValue" />
+                </label>
+                <label>
+                    <span>@L["OverrideReason"]</span>
+                    <textarea @bind="overrideReason" required></textarea>
+                </label>
+                <button type="submit" class="action-btn" disabled="@saving">@L["Override"]</button>
+            </form>
+        }
+
+        @if (!string.IsNullOrEmpty(census.SubmissionArtefact))
+        {
+            <h2>@L["Artefact"]</h2>
+            <pre class="muted">@census.SubmissionArtefact</pre>
+        }
+    }
+</section>
+
+@code {
+    [Parameter]
+    public Guid Id { get; set; }
+
+    private CensusReturnDto? census;
+    private string? errorMessage;
+    private string? savedMessage;
+    private bool loading = true;
+    private bool saving;
+    private string overrideMemberId = string.Empty;
+    private string overrideField = "year_group";
+    private string overrideValue = string.Empty;
+    private string overrideReason = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        await RefreshAsync();
+    }
+
+    private async Task RefreshAsync()
+    {
+        var result = await Api.GetAsync<CensusReturnDto>($"/api/v1/returns/census/{Id}");
+        loading = false;
+        if (!result.Succeeded || result.Value is null)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        census = result.Value;
+        if (census.Members.Count > 0 && string.IsNullOrEmpty(overrideMemberId))
+        {
+            overrideMemberId = census.Members[0].Id.ToString();
+        }
+    }
+
+    private async Task CollectAsync() => await PostAsync("collect");
+
+    private async Task ValidateAsync() => await PostAsync("validate");
+
+    private async Task SubmitAsync() => await PostAsync("submit");
+
+    private async Task PostAsync(string action)
+    {
+        saving = true;
+        errorMessage = null;
+        savedMessage = null;
+        try
+        {
+            var result = await Api.PostAsync<CensusReturnDto>($"/api/v1/returns/census/{Id}/{action}", new { });
+            if (!result.Succeeded || result.Value is null)
+            {
+                errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            census = result.Value;
+            savedMessage = L["Saved"].Value;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task OverrideAsync()
+    {
+        if (!Guid.TryParse(overrideMemberId, out var memberId))
+        {
+            return;
+        }
+
+        saving = true;
+        errorMessage = null;
+        savedMessage = null;
+        try
+        {
+            var result = await Api.PutAsync<CensusReturnDto>(
+                $"/api/v1/returns/census/{Id}/members/{memberId}/override",
+                new { fieldName = overrideField, value = overrideValue, reason = overrideReason });
+            if (!result.Succeeded || result.Value is null)
+            {
+                errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            census = result.Value;
+            savedMessage = L["Saved"].Value;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private static string? Value(CensusMemberDto member, string field) =>
+        member.Fields.TryGetValue(field, out var value) ? value : null;
+}

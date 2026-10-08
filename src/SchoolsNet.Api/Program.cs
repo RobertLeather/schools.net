@@ -77,6 +77,10 @@ api.MapGroupEndpoints();
 api.MapAttendanceEndpoints();
 api.MapBehaviourEndpoints();
 api.MapSafeguardingEndpoints();
+api.MapMealEndpoints();
+api.MapCensusEndpoints();
+api.MapAssessmentEndpoints();
+api.MapTransferEndpoints();
 
 app.Run();
 

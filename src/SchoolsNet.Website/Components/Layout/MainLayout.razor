@@ -128,6 +128,30 @@
                 </span>
                 <span class="app-sidebar-label">@L["NavBehaviour"]</span>
             </NavLink>
+            <NavLink class="app-nav__link" href="/app/meals" title="@L["NavMeals"]">
+                <span class="app-nav__icon" aria-hidden="true">
+                    <FluentIcon Icon="@(Icons.Regular.Size20.Food)" Color="Color.Custom" CustomColor="currentColor" />
+                </span>
+                <span class="app-sidebar-label">@L["NavMeals"]</span>
+            </NavLink>
+            <NavLink class="app-nav__link" href="/app/returns" title="@L["NavReturns"]">
+                <span class="app-nav__icon" aria-hidden="true">
+                    <FluentIcon Icon="@(Icons.Regular.Size20.Document)" Color="Color.Custom" CustomColor="currentColor" />
+                </span>
+                <span class="app-sidebar-label">@L["NavReturns"]</span>
+            </NavLink>
+            <NavLink class="app-nav__link" href="/app/assessments" title="@L["NavAssessments"]">
+                <span class="app-nav__icon" aria-hidden="true">
+                    <FluentIcon Icon="@(Icons.Regular.Size20.Clipboard)" Color="Color.Custom" CustomColor="currentColor" />
+                </span>
+                <span class="app-sidebar-label">@L["NavAssessments"]</span>
+            </NavLink>
+            <NavLink class="app-nav__link" href="/app/transfers" title="@L["NavTransfers"]">
+                <span class="app-nav__icon" aria-hidden="true">
+                    <FluentIcon Icon="@(Icons.Regular.Size20.ArrowSwap)" Color="Color.Custom" CustomColor="currentColor" />
+                </span>
+                <span class="app-sidebar-label">@L["NavTransfers"]</span>
+            </NavLink>
             <NavLink class="app-nav__link" href="/app/settings" title="@L["NavSettings"]">
                 <span class="app-nav__icon" aria-hidden="true">
                     <FluentIcon Icon="@(Icons.Regular.Size20.Settings)" Color="Color.Custom" CustomColor="currentColor" />
@@ -255,7 +279,7 @@
 
         Session.Clear();
         Session.NotifyChanged();
-        Navigation.NavigateTo("/");
+        Navigation.NavigateTo(WebsiteSessionCookies.ClearPath("/"), forceLoad: true);
     }
 
     public void Dispose()

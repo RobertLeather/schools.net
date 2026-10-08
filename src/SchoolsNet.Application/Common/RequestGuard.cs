@@ -46,6 +46,86 @@ internal static class RequestGuard
         return null;
     }
 
+    public static async Task<Result?> MealsAsync(
+        ICurrentTenant tenant,
+        ICurrentUser user,
+        IModuleRepository modules,
+        CancellationToken cancellationToken)
+    {
+        var ready = Ready(tenant, user);
+        if (ready is not null)
+        {
+            return ready;
+        }
+
+        if (!await modules.IsEnabledAsync(ModuleRegistration.Meals, cancellationToken))
+        {
+            return Result.Failure(AppErrorCodes.Forbidden, "Meals module is not enabled.");
+        }
+
+        return null;
+    }
+
+    public static async Task<Result?> CensusAsync(
+        ICurrentTenant tenant,
+        ICurrentUser user,
+        IModuleRepository modules,
+        CancellationToken cancellationToken)
+    {
+        var ready = Ready(tenant, user);
+        if (ready is not null)
+        {
+            return ready;
+        }
+
+        if (!await modules.IsEnabledAsync(ModuleRegistration.Census, cancellationToken))
+        {
+            return Result.Failure(AppErrorCodes.Forbidden, "Census module is not enabled.");
+        }
+
+        return null;
+    }
+
+    public static async Task<Result?> AssessmentsAsync(
+        ICurrentTenant tenant,
+        ICurrentUser user,
+        IModuleRepository modules,
+        CancellationToken cancellationToken)
+    {
+        var ready = Ready(tenant, user);
+        if (ready is not null)
+        {
+            return ready;
+        }
+
+        if (!await modules.IsEnabledAsync(ModuleRegistration.Assessments, cancellationToken))
+        {
+            return Result.Failure(AppErrorCodes.Forbidden, "Assessments module is not enabled.");
+        }
+
+        return null;
+    }
+
+    public static async Task<Result?> TransfersAsync(
+        ICurrentTenant tenant,
+        ICurrentUser user,
+        IModuleRepository modules,
+        CancellationToken cancellationToken)
+    {
+        var ready = Ready(tenant, user);
+        if (ready is not null)
+        {
+            return ready;
+        }
+
+        if (!await modules.IsEnabledAsync(ModuleRegistration.Transfers, cancellationToken))
+        {
+            return Result.Failure(AppErrorCodes.Forbidden, "Transfers module is not enabled.");
+        }
+
+        return null;
+    }
+
     public static Result? Ready(ICurrentTenant tenant, ICurrentUser user)
     {
         if (!tenant.IsResolved)

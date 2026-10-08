@@ -1,0 +1,146 @@
+@page "/app/returns"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject NavigationManager Navigation
+
+<PageTitle>@L["CensusTitle"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["CensusTitle"]</h1>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else
+    {
+        <form class="login-card form-grid" @onsubmit="CreateAsync" @onsubmit:preventDefault="true">
+            <h2>@L["CreateCensus"]</h2>
+            <label>
+                <span>@L["ReturnType"]</span>
+                <select @bind="returnType" aria-label="@L["ReturnType"]">
+                    <option value="school_census">@L["SchoolCensus"]</option>
+                    <option value="swf">@L["SchoolWorkforce"]</option>
+                </select>
+            </label>
+            <label>
+                <span>@L["AcademicYear"]</span>
+                <input type="text" @bind="academicYear" required />
+            </label>
+            <label>
+                <span>@L["CensusDate"]</span>
+                <input type="date" @bind="censusDate" required />
+            </label>
+            <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["CreateCensus"]</button>
+        </form>
+
+        <h2>@L["CensusTitle"]</h2>
+        @if (returns.Count == 0)
+        {
+            <p>@L["NoResults"]</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["CensusTitle"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["ReturnType"]</th>
+                        <th scope="col">@L["AcademicYear"]</th>
+                        <th scope="col">@L["CensusDate"]</th>
+                        <th scope="col">@L["Status"]</th>
+                        <th scope="col">@L["OpenReturn"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in returns)
+                    {
+                        <tr>
+                            <td>@item.ReturnType</td>
+                            <td>@item.AcademicYear</td>
+                            <td>@LocaleFormatter.FormatDate(item.CensusDate, Session.Language)</td>
+                            <td>@item.Status</td>
+                            <td><a href="@($"/app/returns/{item.Id}")">@L["OpenReturn"]</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+</section>
+
+@code {
+    private readonly List<CensusReturnSummaryDto> returns = [];
+    private string returnType = "school_census";
+    private string academicYear = "2026/2027";
+    private DateOnly censusDate = DateOnly.FromDateTime(DateTime.UtcNow.Date);
+    private string? errorMessage;
+    private bool loading = true;
+    private bool saving;
+
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login?tenant=oak"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        var result = await Api.GetAsync<List<CensusReturnSummaryDto>>("/api/v1/returns/census");
+        loading = false;
+        if (!result.Succeeded)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        if (result.Value is not null)
+        {
+            returns.AddRange(result.Value);
+        }
+    }
+
+    private async Task CreateAsync()
+    {
+        saving = true;
+        errorMessage = null;
+        try
+        {
+            var created = await Api.PostAsync<CensusReturnDto>("/api/v1/returns/census", new
+            {
+                returnType,
+                academicYear,
+                censusDate
+            });
+            if (!created.Succeeded || created.Value is null)
+            {
+                errorMessage = created.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            Navigation.NavigateTo($"/app/returns/{created.Value.Id}");
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

@@ -1,0 +1,268 @@
+@page "/app/meals"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject NavigationManager Navigation
+
+<PageTitle>@L["MealsTitle"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["MealsTitle"]</h1>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else
+    {
+        <p>
+            <a class="action-btn" href="/app/meals/reports">@L["ViewMealReports"]</a>
+        </p>
+
+        <form class="login-card form-grid" @onsubmit="OpenRegisterAsync" @onsubmit:preventDefault="true">
+            <h2>@L["OpenMealRegister"]</h2>
+            <label>
+                <span>@L["ServiceDate"]</span>
+                <input type="date" @bind="serviceDate" required />
+            </label>
+            <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["OpenMealRegister"]</button>
+        </form>
+
+        <h2>@L["MealRegister"]</h2>
+        @if (registers.Count == 0)
+        {
+            <p>@L["NoResults"]</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["MealRegister"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["ServiceDate"]</th>
+                        <th scope="col">@L["Status"]</th>
+                        <th scope="col">@L["Choice"]</th>
+                        <th scope="col">@L["OpenReturn"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var register in registers)
+                    {
+                        <tr>
+                            <td>@LocaleFormatter.FormatDate(register.ServiceDate, Session.Language)</td>
+                            <td>@register.Status</td>
+                            <td>@LocaleFormatter.FormatNumber(register.ChoiceCount, Session.Language)</td>
+                            <td><a href="@($"/app/meals/registers/{register.Id}")">@L["OpenReturn"]</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <form class="login-card form-grid" @onsubmit="SaveEligibilityAsync" @onsubmit:preventDefault="true">
+            <h2>@L["MealEligibility"]</h2>
+            @if (!string.IsNullOrEmpty(savedMessage))
+            {
+                <div class="success-banner" role="status">@savedMessage</div>
+            }
+            <label>
+                <span>@L["SelectPupils"]</span>
+                <select @bind="eligibilityPupilId" aria-label="@L["SelectPupils"]" required>
+                    <option value="">—</option>
+                    @foreach (var pupil in pupils)
+                    {
+                        <option value="@pupil.Id">@pupil.FamilyName, @pupil.GivenName</option>
+                    }
+                </select>
+            </label>
+            <label>
+                <span>@L["Eligibility"]</span>
+                <select @bind="eligibilityStatus" aria-label="@L["Eligibility"]">
+                    <option value="fsm">fsm</option>
+                    <option value="uifsm">uifsm</option>
+                    <option value="paid">paid</option>
+                    <option value="none">none</option>
+                </select>
+            </label>
+            <label>
+                <span>@L["DefaultChoice"]</span>
+                <select @bind="eligibilityChoice" aria-label="@L["DefaultChoice"]">
+                    <option value="hot">hot</option>
+                    <option value="packed">packed</option>
+                    <option value="none">none</option>
+                    <option value="special">special</option>
+                </select>
+            </label>
+            <label>
+                <span>@L["EffectiveFrom"]</span>
+                <input type="date" @bind="eligibilityFrom" required />
+            </label>
+            <label>
+                <span>@L["EvidenceNotes"]</span>
+                <textarea @bind="eligibilityNotes"></textarea>
+            </label>
+            <button type="submit" class="action-btn" disabled="@saving">@L["Save"]</button>
+        </form>
+
+        <h2>@L["MealEligibility"]</h2>
+        @if (eligibility.Count == 0)
+        {
+            <p>@L["NoResults"]</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["MealEligibility"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["FamilyName"]</th>
+                        <th scope="col">@L["GivenName"]</th>
+                        <th scope="col">@L["Eligibility"]</th>
+                        <th scope="col">@L["DefaultChoice"]</th>
+                        <th scope="col">@L["EffectiveFrom"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in eligibility)
+                    {
+                        <tr>
+                            <td>@row.FamilyName</td>
+                            <td>@row.GivenName</td>
+                            <td>@row.Status</td>
+                            <td>@row.DefaultChoice</td>
+                            <td>@LocaleFormatter.FormatDate(row.EffectiveFrom, Session.Language)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+</section>
+
+@code {
+    private readonly List<MealRegisterSummaryDto> registers = [];
+    private readonly List<MealEligibilityDto> eligibility = [];
+    private readonly List<PupilDto> pupils = [];
+    private DateOnly serviceDate = DateOnly.FromDateTime(DateTime.UtcNow.Date);
+    private string eligibilityPupilId = string.Empty;
+    private string eligibilityStatus = "paid";
+    private string eligibilityChoice = "hot";
+    private DateOnly eligibilityFrom = DateOnly.FromDateTime(DateTime.UtcNow.Date);
+    private string eligibilityNotes = string.Empty;
+    private string? errorMessage;
+    private string? savedMessage;
+    private bool loading = true;
+    private bool saving;
+
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login?tenant=oak"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        var registerResult = await Api.GetAsync<List<MealRegisterSummaryDto>>("/api/v1/meals/registers");
+        var eligibilityResult = await Api.GetAsync<List<MealEligibilityDto>>("/api/v1/meals/eligibility");
+        var pupilResult = await Api.GetAsync<List<PupilDto>>("/api/v1/pupils");
+        loading = false;
+        if (!registerResult.Succeeded)
+        {
+            errorMessage = registerResult.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        if (registerResult.Value is not null)
+        {
+            registers.AddRange(registerResult.Value);
+        }
+
+        if (eligibilityResult.Succeeded && eligibilityResult.Value is not null)
+        {
+            eligibility.AddRange(eligibilityResult.Value);
+        }
+
+        if (pupilResult.Succeeded && pupilResult.Value is not null)
+        {
+            pupils.AddRange(pupilResult.Value);
+            if (pupils.Count > 0)
+            {
+                eligibilityPupilId = pupils[0].Id.ToString();
+            }
+        }
+    }
+
+    private async Task OpenRegisterAsync()
+    {
+        saving = true;
+        errorMessage = null;
+        try
+        {
+            var opened = await Api.PostAsync<MealRegisterDto>("/api/v1/meals/registers", new { serviceDate });
+            if (!opened.Succeeded || opened.Value is null)
+            {
+                errorMessage = opened.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            Navigation.NavigateTo($"/app/meals/registers/{opened.Value.Id}");
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task SaveEligibilityAsync()
+    {
+        if (!Guid.TryParse(eligibilityPupilId, out var pupilId))
+        {
+            return;
+        }
+
+        saving = true;
+        errorMessage = null;
+        savedMessage = null;
+        try
+        {
+            var saved = await Api.PutAsync<MealEligibilityDto>($"/api/v1/meals/eligibility/{pupilId}", new
+            {
+                status = eligibilityStatus,
+                defaultChoice = eligibilityChoice,
+                effectiveFrom = eligibilityFrom,
+                effectiveTo = (DateOnly?)null,
+                evidenceNotes = string.IsNullOrWhiteSpace(eligibilityNotes) ? null : eligibilityNotes
+            });
+            if (!saved.Succeeded || saved.Value is null)
+            {
+                errorMessage = saved.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            eligibility.RemoveAll(e => e.PupilId == pupilId);
+            eligibility.Insert(0, saved.Value);
+            savedMessage = L["Saved"].Value;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

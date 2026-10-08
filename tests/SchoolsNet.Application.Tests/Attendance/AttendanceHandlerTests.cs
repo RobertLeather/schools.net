@@ -35,7 +35,7 @@ public sealed class AttendanceHandlerTests
             river.Pupils);
 
         var opened = await oakHandler.HandleAsync(
-            new OpenRegisterCommand(group.Id, new DateOnly(2026, 10, 7), "AM"));
+            new OpenRegisterCommand(group.Id, DateOnly.FromDateTime(DateTime.UtcNow.Date), "AM"));
 
         Assert.True(opened.Succeeded);
         var cross = await riverGet.HandleAsync(new GetRegisterQuery(opened.Value!.Id));
@@ -138,7 +138,7 @@ public sealed class AttendanceHandlerTests
             Audit());
 
         var result = await handler.HandleAsync(
-            new OpenRegisterCommand(group.Id, new DateOnly(2026, 10, 7), "AM"));
+            new OpenRegisterCommand(group.Id, DateOnly.FromDateTime(DateTime.UtcNow.Date), "AM"));
 
         Assert.False(result.Succeeded);
         Assert.Equal(AppErrorCodes.Forbidden, result.ErrorCode);

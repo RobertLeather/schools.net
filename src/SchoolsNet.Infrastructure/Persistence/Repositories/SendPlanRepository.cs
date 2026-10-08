@@ -15,6 +15,9 @@ public sealed class SendPlanRepository : ISendPlanRepository
     public Task<SendPlan?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
         Db.SendPlans.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
 
+    public async Task<IReadOnlyList<SendPlan>> ListAsync(CancellationToken cancellationToken = default) =>
+        await Db.SendPlans.OrderByDescending(p => p.CreatedAt).ToListAsync(cancellationToken);
+
     public async Task<IReadOnlyList<SendPlan>> ListForPupilAsync(
         Guid pupilId,
         CancellationToken cancellationToken = default) =>

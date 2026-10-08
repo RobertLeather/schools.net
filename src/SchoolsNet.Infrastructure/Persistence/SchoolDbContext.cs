@@ -1,13 +1,17 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using SchoolsNet.Domain.Assessments;
 using SchoolsNet.Domain.Attendance;
 using SchoolsNet.Domain.Audit;
 using SchoolsNet.Domain.Behaviour;
 using SchoolsNet.Domain.Identity;
+using SchoolsNet.Domain.Meals;
 using SchoolsNet.Domain.Modules;
 using SchoolsNet.Domain.Organisation;
 using SchoolsNet.Domain.People;
 using SchoolsNet.Domain.Safeguarding;
+using SchoolsNet.Domain.Statutory;
+using SchoolsNet.Domain.Transfers;
 
 namespace SchoolsNet.Infrastructure.Persistence;
 
@@ -58,6 +62,36 @@ public sealed class SchoolDbContext : DbContext
     public DbSet<SendPlan> SendPlans => Set<SendPlan>();
 
     public DbSet<SafeguardingConcern> SafeguardingConcerns => Set<SafeguardingConcern>();
+
+    public DbSet<PupilMealEligibility> MealEligibilities => Set<PupilMealEligibility>();
+
+    public DbSet<MealRegister> MealRegisters => Set<MealRegister>();
+
+    public DbSet<MealChoiceEntry> MealChoices => Set<MealChoiceEntry>();
+
+    public DbSet<CensusReturn> CensusReturns => Set<CensusReturn>();
+
+    public DbSet<CensusMember> CensusMembers => Set<CensusMember>();
+
+    public DbSet<CensusOverride> CensusOverrides => Set<CensusOverride>();
+
+    public DbSet<CensusValidationIssue> CensusValidationIssues => Set<CensusValidationIssue>();
+
+    public DbSet<StatutoryAssessmentResult> StatutoryAssessments => Set<StatutoryAssessmentResult>();
+
+    public DbSet<AssessmentSubmission> AssessmentSubmissions => Set<AssessmentSubmission>();
+
+    public DbSet<AssessmentSubmissionItem> AssessmentSubmissionItems => Set<AssessmentSubmissionItem>();
+
+    public DbSet<AssessmentValidationIssue> AssessmentValidationIssues => Set<AssessmentValidationIssue>();
+
+    public DbSet<CtfExport> CtfExports => Set<CtfExport>();
+
+    public DbSet<CtfImport> CtfImports => Set<CtfImport>();
+
+    public DbSet<CtfConflict> CtfConflicts => Set<CtfConflict>();
+
+    public DbSet<S2STransfer> S2STransfers => Set<S2STransfer>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -417,6 +451,280 @@ public sealed class SchoolDbContext : DbContext
             b.Property(x => x.UpdatedAt).IsRequired();
             b.HasIndex(x => x.PupilId);
             b.HasOne<Pupil>().WithMany().HasForeignKey(x => x.PupilId).OnDelete(DeleteBehavior.Cascade);
+            b.Ignore(x => x.DomainEvents);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<PupilMealEligibility>(b =>
+        {
+            b.ToTable("meal_eligibilities");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.PupilId).IsRequired();
+            b.HasIndex(x => x.PupilId).IsUnique();
+            b.Property(x => x.Status).HasMaxLength(16).IsRequired();
+            b.Property(x => x.DefaultChoice).HasMaxLength(16).IsRequired();
+            b.Property(x => x.EvidenceNotes).HasMaxLength(2000);
+            b.Property(x => x.EffectiveFrom).IsRequired();
+            b.Property(x => x.EffectiveTo);
+            b.Property(x => x.UpdatedByUserId).IsRequired();
+            b.Property(x => x.UpdatedAt).IsRequired();
+            b.HasOne<Pupil>().WithMany().HasForeignKey(x => x.PupilId).OnDelete(DeleteBehavior.Cascade);
+            b.Ignore(x => x.DomainEvents);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<MealRegister>(b =>
+        {
+            b.ToTable("meal_registers");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.ServiceDate).IsRequired();
+            b.HasIndex(x => x.ServiceDate).IsUnique();
+            b.Property(x => x.Status).HasMaxLength(16).IsRequired();
+            b.Property(x => x.TakenByUserId).IsRequired();
+            b.Property(x => x.TakenAt);
+            b.Property(x => x.CreatedAt).IsRequired();
+            b.Property(x => x.UpdatedAt).IsRequired();
+            b.Ignore(x => x.Choices);
+            b.Ignore(x => x.DomainEvents);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<MealChoiceEntry>(b =>
+        {
+            b.ToTable("meal_choices");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.RegisterId).IsRequired();
+            b.Property(x => x.PupilId).IsRequired();
+            b.Property(x => x.Choice).HasMaxLength(16).IsRequired();
+            b.Property(x => x.IsException).IsRequired();
+            b.Property(x => x.Notes).HasMaxLength(500);
+            b.Property(x => x.RecordedByUserId).IsRequired();
+            b.Property(x => x.RecordedAt).IsRequired();
+            b.HasIndex(x => new { x.RegisterId, x.PupilId }).IsUnique();
+            b.HasOne<MealRegister>().WithMany().HasForeignKey(x => x.RegisterId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne<Pupil>().WithMany().HasForeignKey(x => x.PupilId).OnDelete(DeleteBehavior.Restrict);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<CensusReturn>(b =>
+        {
+            b.ToTable("census_returns");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.ReturnType).HasMaxLength(32).IsRequired();
+            b.Property(x => x.AcademicYear).HasMaxLength(16).IsRequired();
+            b.Property(x => x.CensusDate).IsRequired();
+            b.Property(x => x.Status).HasMaxLength(32).IsRequired();
+            b.Property(x => x.CreatedByUserId).IsRequired();
+            b.Property(x => x.CreatedAt).IsRequired();
+            b.Property(x => x.CollectedAt);
+            b.Property(x => x.ValidatedAt);
+            b.Property(x => x.SubmittedAt);
+            b.Property(x => x.SubmittedByUserId);
+            b.Property(x => x.SubmissionArtefact);
+            b.Ignore(x => x.Members);
+            b.Ignore(x => x.Overrides);
+            b.Ignore(x => x.Issues);
+            b.Ignore(x => x.DomainEvents);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<CensusMember>(b =>
+        {
+            b.ToTable("census_members");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.CensusReturnId).IsRequired();
+            b.Property(x => x.SourceEntityType).HasMaxLength(16).IsRequired();
+            b.Property(x => x.SourceEntityId).IsRequired();
+            b.Property(x => x.GivenName).HasMaxLength(100).IsRequired();
+            b.Property(x => x.FamilyName).HasMaxLength(100).IsRequired();
+            b.Property(x => x.Upn).HasMaxLength(20);
+            b.Property(x => x.DateOfBirth).HasMaxLength(16);
+            b.Property(x => x.YearGroup).HasMaxLength(32);
+            b.Property(x => x.RegistrationGroup).HasMaxLength(32);
+            b.Property(x => x.Status).HasMaxLength(32);
+            b.Property(x => x.FsmEligibility).HasMaxLength(16);
+            b.Property(x => x.SessionsPossible).HasMaxLength(16);
+            b.Property(x => x.SessionsAttended).HasMaxLength(16);
+            b.Property(x => x.SendProvision).HasMaxLength(64);
+            b.Property(x => x.StaffCode).HasMaxLength(40);
+            b.Property(x => x.StartDate).HasMaxLength(16);
+            b.Property(x => x.EmploymentStatus).HasMaxLength(32);
+            b.Property(x => x.Email).HasMaxLength(320);
+            b.HasIndex(x => x.CensusReturnId);
+            b.HasOne<CensusReturn>().WithMany().HasForeignKey(x => x.CensusReturnId).OnDelete(DeleteBehavior.Cascade);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<CensusOverride>(b =>
+        {
+            b.ToTable("census_overrides");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.CensusReturnId).IsRequired();
+            b.Property(x => x.MemberId).IsRequired();
+            b.Property(x => x.FieldName).HasMaxLength(64).IsRequired();
+            b.Property(x => x.PreviousValue).HasMaxLength(500);
+            b.Property(x => x.OverrideValue).HasMaxLength(500);
+            b.Property(x => x.Reason).HasMaxLength(1000).IsRequired();
+            b.Property(x => x.RecordedByUserId).IsRequired();
+            b.Property(x => x.RecordedAt).IsRequired();
+            b.HasOne<CensusReturn>().WithMany().HasForeignKey(x => x.CensusReturnId).OnDelete(DeleteBehavior.Cascade);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<CensusValidationIssue>(b =>
+        {
+            b.ToTable("census_validation_issues");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.CensusReturnId).IsRequired();
+            b.Property(x => x.MemberId);
+            b.Property(x => x.Code).HasMaxLength(64).IsRequired();
+            b.Property(x => x.Severity).HasMaxLength(16).IsRequired();
+            b.Property(x => x.Message).HasMaxLength(1000).IsRequired();
+            b.Property(x => x.FieldName).HasMaxLength(64);
+            b.HasOne<CensusReturn>().WithMany().HasForeignKey(x => x.CensusReturnId).OnDelete(DeleteBehavior.Cascade);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<StatutoryAssessmentResult>(b =>
+        {
+            b.ToTable("statutory_assessments");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.PupilId).IsRequired();
+            b.Property(x => x.AssessmentType).HasMaxLength(16).IsRequired();
+            b.Property(x => x.Subject).HasMaxLength(64).IsRequired();
+            b.Property(x => x.AcademicYear).HasMaxLength(16).IsRequired();
+            b.Property(x => x.Result).HasMaxLength(32).IsRequired();
+            b.Property(x => x.ResultDate).IsRequired();
+            b.Property(x => x.RecordedByUserId).IsRequired();
+            b.Property(x => x.RecordedAt).IsRequired();
+            b.Property(x => x.UpdatedAt).IsRequired();
+            b.HasIndex(x => new { x.PupilId, x.AssessmentType, x.Subject, x.AcademicYear }).IsUnique();
+            b.HasOne<Pupil>().WithMany().HasForeignKey(x => x.PupilId).OnDelete(DeleteBehavior.Cascade);
+            b.Ignore(x => x.DomainEvents);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<AssessmentSubmission>(b =>
+        {
+            b.ToTable("assessment_submissions");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.AssessmentType).HasMaxLength(16).IsRequired();
+            b.Property(x => x.AcademicYear).HasMaxLength(16).IsRequired();
+            b.Property(x => x.Status).HasMaxLength(32).IsRequired();
+            b.Property(x => x.CreatedByUserId).IsRequired();
+            b.Property(x => x.CreatedAt).IsRequired();
+            b.Property(x => x.ValidatedAt);
+            b.Property(x => x.SubmittedAt);
+            b.Property(x => x.SubmittedByUserId);
+            b.Property(x => x.SubmissionArtefact);
+            b.Ignore(x => x.Items);
+            b.Ignore(x => x.Issues);
+            b.Ignore(x => x.DomainEvents);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<AssessmentSubmissionItem>(b =>
+        {
+            b.ToTable("assessment_submission_items");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.SubmissionId).IsRequired();
+            b.Property(x => x.ResultId).IsRequired();
+            b.HasIndex(x => new { x.SubmissionId, x.ResultId }).IsUnique();
+            b.HasOne<AssessmentSubmission>().WithMany().HasForeignKey(x => x.SubmissionId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne<StatutoryAssessmentResult>().WithMany().HasForeignKey(x => x.ResultId).OnDelete(DeleteBehavior.Restrict);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<AssessmentValidationIssue>(b =>
+        {
+            b.ToTable("assessment_validation_issues");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.SubmissionId).IsRequired();
+            b.Property(x => x.ResultId);
+            b.Property(x => x.Code).HasMaxLength(64).IsRequired();
+            b.Property(x => x.Severity).HasMaxLength(16).IsRequired();
+            b.Property(x => x.Message).HasMaxLength(1000).IsRequired();
+            b.HasOne<AssessmentSubmission>().WithMany().HasForeignKey(x => x.SubmissionId).OnDelete(DeleteBehavior.Cascade);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<CtfExport>(b =>
+        {
+            b.ToTable("ctf_exports");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.FileName).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Xml).IsRequired();
+            b.Property(x => x.PupilIdsCsv).IsRequired();
+            b.Property(x => x.PupilCount).IsRequired();
+            b.Property(x => x.GeneratedByUserId).IsRequired();
+            b.Property(x => x.GeneratedAt).IsRequired();
+            b.Ignore(x => x.PupilIds);
+            b.Ignore(x => x.DomainEvents);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<CtfImport>(b =>
+        {
+            b.ToTable("ctf_imports");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.FileName).HasMaxLength(200).IsRequired();
+            b.Property(x => x.SourceXml).IsRequired();
+            b.Property(x => x.Status).HasMaxLength(40).IsRequired();
+            b.Property(x => x.CreatedCount).IsRequired();
+            b.Property(x => x.UpdatedCount).IsRequired();
+            b.Property(x => x.SkippedCount).IsRequired();
+            b.Property(x => x.ImportedByUserId).IsRequired();
+            b.Property(x => x.ImportedAt).IsRequired();
+            b.Ignore(x => x.Conflicts);
+            b.Ignore(x => x.DomainEvents);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<CtfConflict>(b =>
+        {
+            b.ToTable("ctf_conflicts");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.ImportId).IsRequired();
+            b.Property(x => x.ExistingPupilId);
+            b.Property(x => x.IncomingUpn).HasMaxLength(20);
+            b.Property(x => x.IncomingGivenName).HasMaxLength(100).IsRequired();
+            b.Property(x => x.IncomingFamilyName).HasMaxLength(100).IsRequired();
+            b.Property(x => x.IncomingDateOfBirth).HasMaxLength(16);
+            b.Property(x => x.Reason).HasMaxLength(1000).IsRequired();
+            b.Property(x => x.Resolution).HasMaxLength(16).IsRequired();
+            b.Property(x => x.ResolvedByUserId);
+            b.Property(x => x.ResolvedAt);
+            b.HasOne<CtfImport>().WithMany().HasForeignKey(x => x.ImportId).OnDelete(DeleteBehavior.Cascade);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<S2STransfer>(b =>
+        {
+            b.ToTable("s2s_transfers");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.CtfExportId).IsRequired();
+            b.Property(x => x.Endpoint).HasMaxLength(500).IsRequired();
+            b.Property(x => x.Status).HasMaxLength(16).IsRequired();
+            b.Property(x => x.HttpStatusCode);
+            b.Property(x => x.Summary).HasMaxLength(2000).IsRequired();
+            b.Property(x => x.SentByUserId).IsRequired();
+            b.Property(x => x.SentAt).IsRequired();
+            b.HasOne<CtfExport>().WithMany().HasForeignKey(x => x.CtfExportId).OnDelete(DeleteBehavior.Restrict);
             b.Ignore(x => x.DomainEvents);
             b.UsePropertyAccessMode(PropertyAccessMode.Field);
         });

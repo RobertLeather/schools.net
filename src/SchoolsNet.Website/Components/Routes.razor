@@ -1,4 +1,8 @@
 @inject SessionState SessionState
+@inject SessionRestoreService SessionRestore
+@inject PersistentComponentState ApplicationState
+@inject NavigationManager Navigation
+@implements IDisposable
 
 <CascadingValue Value="SessionState">
     <Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
@@ -8,3 +12,43 @@
         </Found>
     </Router>
 </CascadingValue>
+
+@code {
+    private const string PersistKey = "schoolsnet.session";
+    private PersistingComponentStateSubscription subscription;
+
+    protected override async Task OnInitializedAsync()
+    {
+        subscription = ApplicationState.RegisterOnPersisting(PersistAsync);
+        if (ApplicationState.TryTakeFromJson<PersistedWebsiteSession>(PersistKey, out var taken)
+            && taken is not null)
+        {
+            SessionRestore.RestoreFrom(taken);
+        }
+        else
+        {
+            SessionRestore.RestoreFromCookies();
+        }
+
+        var hadSession = SessionState.IsAuthenticated;
+        await SessionRestore.HydrateAsync();
+        if (hadSession && !SessionState.IsAuthenticated)
+        {
+            var returnUrl = new Uri(Navigation.Uri).PathAndQuery;
+            Navigation.NavigateTo(WebsiteSessionCookies.ClearPath(returnUrl), forceLoad: true);
+        }
+    }
+
+    private Task PersistAsync()
+    {
+        var snapshot = SessionRestore.Capture();
+        if (snapshot is not null)
+        {
+            ApplicationState.PersistAsJson(PersistKey, snapshot);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public void Dispose() => subscription.Dispose();
+}

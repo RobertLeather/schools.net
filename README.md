@@ -86,11 +86,11 @@ The API uses `localhost:5432` (platform DB) and `localhost:6379` (Redis) from `s
 
 ## Website shell
 
-Layout lives in `src/SchoolsNet.Website/Components/Layout/MainLayout.razor`. A fixed top status bar (`header.app-header`) shows the schools.net heading on the left and language plus sign-in/out on the right. Navigation is a left sidebar (`aside#app-sidebar`) with a `nav` landmark (Home, Pupils, Contacts, Staff, Attendance, Behaviour, Settings) and a skip link.
+Layout lives in `src/SchoolsNet.Website/Components/Layout/MainLayout.razor`. A fixed top status bar (`header.app-header`) shows the schools.net heading on the left and language plus sign-in/out on the right. Navigation is a left sidebar (`aside#app-sidebar`) with a `nav` landmark (Home, Pupils, Contacts, Staff, Attendance, Behaviour, Meals, Returns, Assessments, Transfers, Settings) and a skip link.
 
 - **Desktop:** the sidebar shows icon plus label. **Collapse navigation** reduces it to a 4.5rem icon rail; **Expand navigation** restores labels. The preference is stored in `localStorage` under `schoolsnet.navCollapsed`.
 - **Narrow viewports (max-width 720px):** a hamburger in the status bar opens a labelled drawer. The collapse control is hidden so the overlay always shows labels. Sign-in/out is an icon in the status bar.
-- Language changes go through `GET /culture` (cookie) and a full reload so Interactive Server picks up the new culture.
+- Language changes go through `GET /culture` (cookie) and a full reload so Interactive Server picks up the new culture. Signed-in users keep the Redis session because the website origin holds HttpOnly `schoolsnet.sid` / `schoolsnet.tenant` cookies, restored on the new circuit.
 - Chrome strings, including Open/Close menu and Collapse/Expand navigation, are in `UiStrings*.resx` (`en`, `cy`, `es`, `bg`).
 
 ## Tests
@@ -111,7 +111,7 @@ cd a11y && npm install && npx playwright install chromium
 npm run test:a11y
 ```
 
-Serious/critical axe violations on AAA-target routes fail the gate (A11Y-03). The suite covers public routes, signed-out app shells, and signed-in AAA pages when demo login succeeds (`admin@oak.schools.local` / `ChangeMe!123` with API and data services running). Inventory: `docs/a11y/page-inventory.md`. This command is the documented pipeline failure gate until the a11y job is enabled in CI against a running website.
+Serious/critical axe violations on AAA-target routes fail the gate (A11Y-03). The suite covers public routes, signed-out app shells, and signed-in AAA pages when demo login succeeds (`admin@oak.schools.local` / `ChangeMe!123` with API and data services running). Inventory: `docs/a11y/page-inventory.md`. Website session cookies keep the signed-in circuit after the post-login `/session` persist redirect. This command is the documented pipeline failure gate until the a11y job is enabled in CI against a running website.
 
 Manual residual checks (A11Y-05): keyboard-only navigation (skip link, status bar language and sign-in, sidebar links, collapse/expand, mobile hamburger drawer), visible focus, 200% zoom, screen-reader smoke on login and pupil list. Exercise the shell expanded and collapsed on a wide viewport, and the labelled drawer at ≤720px.
 
@@ -127,7 +127,7 @@ Launch languages: **en**, **cy**, **es**, **bg**.
 ## Security notes
 
 - Secrets from environment / Compose; never commit `.env` with production secrets.
-- Sessions live in Redis (SEC-04a); logout deletes the Redis key.
+- Sessions live in Redis (SEC-04a); logout deletes the Redis key. The website origin stores HttpOnly `schoolsnet.sid` and `schoolsnet.tenant` cookies so a language change, refresh, or new Blazor circuit can restore the Redis session via `GET /api/v1/auth/me`. Login and OIDC complete persist those cookies through `GET /session`; logout clears them through `GET /session/clear`.
 - Each school has its own PostgreSQL database (SEC-01); platform catalog maps slug → `database_name`. Isolation tests live under `tests/SchoolsNet.Api.Tests/Security` and `tests/SchoolsNet.Application.Tests/People`.
 - Passwords hashed with bcrypt cost ≥ 12. Login is limited to 5 requests / minute / IP+tenant; invites to 10 / minute / IP+tenant (SEC-04).
 - API access logs method, path, status, tenant, and user id — not bodies or secrets (SEC-07).
@@ -145,6 +145,6 @@ podman exec -i schoolsnet-db psql -U schoolsnet school_oak < oak.bak
 
 ## Phase scope
 
-Implement only the phase named in the request. Spec: `requirements.md`. Current branch completes **Phase 1 — Attendance & behaviour** (registers, trends, incidents, SEND/safeguarding ACLs) on the Phase 0 foundation.
+Implement only the phase named in the request. Spec: `requirements.md`. Current branch completes **Phase 2 — Meals & statutory** (meal registers/eligibility/counts, School Census/SWF collect→validate→submit, statutory assessments, CTF import/export, S2S) on the Phase 0–1 foundation. S2S credentials: `docs/runbooks/s2s.md`.
 
 School-schema upgrades: the API applies EF Core migrations to the platform catalog, then to every school database listed in the catalog (`SchemaMigrationHostedService`). New tenants are migrated in `ISchoolDbProvisioner`. Do not use `EnsureCreated` for production upgrades.

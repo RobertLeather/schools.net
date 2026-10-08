@@ -259,6 +259,9 @@ public sealed class BehaviourAndSafeguardingHandlerTests
         public Task<SendPlan?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult(Items.FirstOrDefault(p => p.Id == id));
 
+        public Task<IReadOnlyList<SendPlan>> ListAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<SendPlan>>(Items);
+
         public Task<IReadOnlyList<SendPlan>> ListForPupilAsync(
             Guid pupilId,
             CancellationToken cancellationToken = default) =>

@@ -2,7 +2,7 @@ using SchoolsNet.Domain.Identity;
 
 namespace SchoolsNet.Application.Records;
 
-/// <summary>Role gates for Phase 1 attendance, behaviour, and SEC-08 protected records.</summary>
+/// <summary>Role gates for attendance, behaviour, meals, census, assessments, transfers, and SEC-08.</summary>
 public static class AccessPolicies
 {
     private static readonly HashSet<string> SchoolStaff = new(StringComparer.OrdinalIgnoreCase)
@@ -36,4 +36,20 @@ public static class AccessPolicies
 
     public static bool CanSeeProtectedFields(IEnumerable<string> roles) =>
         RoleFieldFilter.CanSeeProtectedFields(roles);
+
+    public static bool CanTakeMealRegister(IEnumerable<string> roles) => CanTakeRegister(roles);
+
+    public static bool CanManageMealEligibility(IEnumerable<string> roles) =>
+        roles.Any(r => HistoricalAmendRoles.Contains(r));
+
+    public static bool CanWorkCensus(IEnumerable<string> roles) =>
+        roles.Any(r => HistoricalAmendRoles.Contains(r));
+
+    public static bool CanRecordAssessment(IEnumerable<string> roles) => CanTakeRegister(roles);
+
+    public static bool CanSubmitStatutory(IEnumerable<string> roles) =>
+        roles.Any(r => HistoricalAmendRoles.Contains(r));
+
+    public static bool CanTransferPupils(IEnumerable<string> roles) =>
+        roles.Any(r => HistoricalAmendRoles.Contains(r));
 }

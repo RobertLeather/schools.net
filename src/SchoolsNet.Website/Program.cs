@@ -41,6 +41,7 @@ builder.Services.AddHttpClient<ApiClient>(client =>
 
 builder.Services.AddScoped<SessionState>();
 builder.Services.AddScoped<LanguageService>();
+builder.Services.AddScoped<SessionRestoreService>();
 builder.Services.AddFluentUIComponents();
 
 var app = builder.Build();
@@ -60,13 +61,44 @@ app.MapStaticAssets();
 app.MapGet("/culture", (string culture, string? redirectUri, HttpContext http) =>
 {
     LanguageService.WriteCultureCookie(http.Response, culture, http.Request.IsHttps);
-    var target = string.IsNullOrWhiteSpace(redirectUri) ? "/" : redirectUri;
-    if (!target.StartsWith('/') || target.StartsWith("//"))
+    http.Response.Headers.CacheControl = "no-store";
+    return Results.LocalRedirect(WebsiteSessionCookies.SafeLocalPath(redirectUri, "/"));
+});
+app.MapGet("/session", (
+    string? sid,
+    string? tenant,
+    string? culture,
+    string? redirectUri,
+    string? exp,
+    HttpContext http) =>
+{
+    http.Response.Headers.CacheControl = "no-store";
+    var target = WebsiteSessionCookies.SafeLocalPath(redirectUri, "/app");
+    if (!WebsiteSessionCookies.IsValidSessionId(sid)
+        || !WebsiteSessionCookies.TryNormaliseTenant(tenant, out var slug))
     {
-        target = "/";
+        return Results.LocalRedirect("/login");
+    }
+
+    WebsiteSessionCookies.Write(
+        http.Response,
+        sid!.Trim(),
+        slug,
+        WebsiteSessionCookies.ParseExpiry(exp),
+        http.Request.IsHttps);
+
+    if (!string.IsNullOrWhiteSpace(culture))
+    {
+        LanguageService.WriteCultureCookie(http.Response, culture, http.Request.IsHttps);
     }
 
     return Results.LocalRedirect(target);
+});
+app.MapGet("/session/clear", (string? redirectUri, HttpContext http) =>
+{
+    WebsiteSessionCookies.Clear(http.Response, http.Request.IsHttps);
+    http.Response.Headers.CacheControl = "no-store";
+    return Results.LocalRedirect(WebsiteSessionCookies.SafeLocalPath(redirectUri, "/"));
 });
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

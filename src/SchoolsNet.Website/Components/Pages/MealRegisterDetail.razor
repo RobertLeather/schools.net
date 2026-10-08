@@ -1,0 +1,162 @@
+@page "/app/meals/registers/{Id:guid}"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["MealRegister"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["MealRegister"]</h1>
+    <p>
+        <FluentLink Href="/app/meals">@L["BackToList"]</FluentLink>
+    </p>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else if (register is not null)
+    {
+        @if (!string.IsNullOrEmpty(savedMessage))
+        {
+            <div class="success-banner" role="status">@savedMessage</div>
+        }
+
+        <article class="detail-card">
+            <p><strong>@L["ServiceDate"]:</strong> @LocaleFormatter.FormatDate(register.ServiceDate, Session.Language)</p>
+            <p><strong>@L["Status"]:</strong> @register.Status</p>
+        </article>
+
+        <form class="form-grid form-grid--wide" @onsubmit="SaveAsync" @onsubmit:preventDefault="true">
+            <table class="data-table register-table">
+                <caption class="visually-hidden">@L["MealRegister"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["FamilyName"]</th>
+                        <th scope="col">@L["GivenName"]</th>
+                        <th scope="col">@L["Eligibility"]</th>
+                        <th scope="col">@L["Choice"]</th>
+                        <th scope="col">@L["Exception"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in rows)
+                    {
+                        <tr>
+                            <td>@row.FamilyName</td>
+                            <td>@row.GivenName</td>
+                            <td>@row.Eligibility</td>
+                            <td>
+                                <label>
+                                    <span class="visually-hidden">@row.FamilyName @L["Choice"]</span>
+                                    <select @bind="row.Choice">
+                                        @foreach (var option in choices)
+                                        {
+                                            <option value="@option.Code">@option.Code</option>
+                                        }
+                                    </select>
+                                </label>
+                            </td>
+                            <td>@(row.IsException ? L["Yes"] : L["No"])</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["SaveMealRegister"]</button>
+        </form>
+    }
+</section>
+
+@code {
+    [Parameter]
+    public Guid Id { get; set; }
+
+    private MealRegisterDto? register;
+    private readonly List<MealChoiceOptionDto> choices = [];
+    private readonly List<ChoiceRow> rows = [];
+    private string? errorMessage;
+    private string? savedMessage;
+    private bool loading = true;
+    private bool saving;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        var choiceResult = await Api.GetAsync<List<MealChoiceOptionDto>>("/api/v1/meals/choices");
+        var registerResult = await Api.GetAsync<MealRegisterDto>($"/api/v1/meals/registers/{Id}");
+        loading = false;
+        if (!registerResult.Succeeded || registerResult.Value is null)
+        {
+            errorMessage = registerResult.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        if (choiceResult.Succeeded && choiceResult.Value is not null)
+        {
+            choices.AddRange(choiceResult.Value);
+        }
+
+        register = registerResult.Value;
+        rows.AddRange(register.Choices.Select(c => new ChoiceRow
+        {
+            PupilId = c.PupilId,
+            GivenName = c.GivenName,
+            FamilyName = c.FamilyName,
+            Eligibility = c.Eligibility,
+            Choice = c.Choice,
+            IsException = c.IsException
+        }));
+    }
+
+    private async Task SaveAsync()
+    {
+        saving = true;
+        errorMessage = null;
+        savedMessage = null;
+        try
+        {
+            var saved = await Api.PutAsync<MealRegisterDto>($"/api/v1/meals/registers/{Id}", new
+            {
+                choices = rows.Select(r => new { pupilId = r.PupilId, choice = r.Choice, notes = (string?)null }).ToList()
+            });
+            if (!saved.Succeeded || saved.Value is null)
+            {
+                errorMessage = saved.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            register = saved.Value;
+            savedMessage = L["Saved"].Value;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private sealed class ChoiceRow
+    {
+        public Guid PupilId { get; set; }
+        public string GivenName { get; set; } = string.Empty;
+        public string FamilyName { get; set; } = string.Empty;
+        public string Eligibility { get; set; } = string.Empty;
+        public string Choice { get; set; } = "hot";
+        public bool IsException { get; set; }
+    }
+}

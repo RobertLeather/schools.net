@@ -26,6 +26,13 @@ const appAaaRoutes = [
   { path: '/app/attendance/registers/00000000-0000-0000-0000-000000000001', name: 'register-detail' },
   { path: '/app/behaviour', name: 'behaviour' },
   { path: '/app/behaviour/00000000-0000-0000-0000-000000000001', name: 'incident-detail' },
+  { path: '/app/meals', name: 'meals' },
+  { path: '/app/meals/reports', name: 'meal-reports' },
+  { path: '/app/meals/registers/00000000-0000-0000-0000-000000000001', name: 'meal-register-detail' },
+  { path: '/app/returns', name: 'returns' },
+  { path: '/app/returns/00000000-0000-0000-0000-000000000001', name: 'return-detail' },
+  { path: '/app/assessments', name: 'assessments' },
+  { path: '/app/transfers', name: 'transfers' },
   { path: '/app/settings', name: 'settings' },
 ];
 
@@ -76,7 +83,13 @@ async function signInDemoAdmin(page: Page) {
   await page.locator('fluent-text-input[name="email"] input').fill(email);
   await page.locator('fluent-text-input[name="password"] input').fill(password);
   await page.locator('form.login-card button[type="submit"]').click();
-  await page.waitForURL('**/app**', { timeout: 15_000 });
+  await page.waitForURL(
+    (url) => {
+      const path = new URL(url).pathname;
+      return path === '/app' || path.startsWith('/app/');
+    },
+    { timeout: 15_000 },
+  );
 }
 
 async function clickAppNav(page: Page, name: RegExp) {
@@ -92,7 +105,7 @@ test('@aaa signed-in AAA routes have no serious/critical axe violations', async 
     return;
   }
 
-  // Stay on the Blazor circuit (SessionState is in-memory). Full page.goto drops the session.
+  // Session cookies survive full navigation; keep using in-circuit nav clicks for speed.
   await expectNoBlockingViolations(page, 'app-home-signed-in');
 
   await clickAppNav(page, /pupils|disgyblion|alumnos|ученици/i);
@@ -140,6 +153,37 @@ test('@aaa signed-in AAA routes have no serious/critical axe violations', async 
     await page.waitForTimeout(500);
     await expectNoBlockingViolations(page, 'incident-detail-signed-in');
   }
+
+  await clickAppNav(page, /meals|prydau|comidas|храни/i);
+  await expectNoBlockingViolations(page, 'meals-signed-in');
+  const mealOpen = page.getByRole('link', { name: /^open$/i }).first();
+  if (await mealOpen.count()) {
+    await mealOpen.click();
+    await page.waitForTimeout(500);
+    await expectNoBlockingViolations(page, 'meal-register-detail-signed-in');
+    await clickAppNav(page, /meals|prydau|comidas|храни/i);
+  }
+  const mealReports = page.getByRole('link', { name: /view meal counts|cyfrifon prydau|recuentos de comidas|броя на храните/i }).first();
+  if (await mealReports.count()) {
+    await mealReports.click();
+    await page.waitForTimeout(500);
+    await expectNoBlockingViolations(page, 'meal-reports-signed-in');
+  }
+
+  await clickAppNav(page, /returns|ffurflenni|declaraciones|декларации/i);
+  await expectNoBlockingViolations(page, 'returns-signed-in');
+  const returnOpen = page.getByRole('link', { name: /^open$/i }).first();
+  if (await returnOpen.count()) {
+    await returnOpen.click();
+    await page.waitForTimeout(500);
+    await expectNoBlockingViolations(page, 'return-detail-signed-in');
+  }
+
+  await clickAppNav(page, /assessments|asesiadau|evaluaciones|оценявания/i);
+  await expectNoBlockingViolations(page, 'assessments-signed-in');
+
+  await clickAppNav(page, /transfers|trosglwyddiadau|transferencias|прехвърляния/i);
+  await expectNoBlockingViolations(page, 'transfers-signed-in');
 
   await clickAppNav(page, /settings|gosodiadau|configuración|настройки/i);
   await expectNoBlockingViolations(page, 'settings-signed-in');

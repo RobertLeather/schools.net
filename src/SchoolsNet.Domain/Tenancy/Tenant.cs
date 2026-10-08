@@ -126,6 +126,12 @@ public sealed class Tenant : AggregateRoot, ISoftDeletable
         Name = name.Trim();
     }
 
+    public void SetStatutoryIdentifiers(string? urn, string? laEstab)
+    {
+        Urn = string.IsNullOrWhiteSpace(urn) ? null : urn.Trim();
+        LaEstab = string.IsNullOrWhiteSpace(laEstab) ? null : laEstab.Trim();
+    }
+
     private static void ValidateDatabaseName(string databaseName)
     {
         if (databaseName.Length is < 3 or > 63)

@@ -151,4 +151,62 @@
   <data name="ConcernNotes" xml:space="preserve"><value>Nodiadau</value></data>
   <data name="OutcomeRecorded" xml:space="preserve"><value>Cofnodwyd y canlyniad.</value></data>
   <data name="IncidentLogged" xml:space="preserve"><value>Cofnodwyd y digwyddiad.</value></data>
+  <data name="NavMeals" xml:space="preserve"><value>Prydau</value></data>
+  <data name="NavReturns" xml:space="preserve"><value>Ffurflenni</value></data>
+  <data name="NavAssessments" xml:space="preserve"><value>Asesiadau</value></data>
+  <data name="NavTransfers" xml:space="preserve"><value>Trosglwyddiadau</value></data>
+  <data name="MealsTitle" xml:space="preserve"><value>Prydau</value></data>
+  <data name="MealRegister" xml:space="preserve"><value>Cofrestr prydau</value></data>
+  <data name="MealEligibility" xml:space="preserve"><value>Cymhwysedd prydau</value></data>
+  <data name="DefaultChoice" xml:space="preserve"><value>Dewis diofyn</value></data>
+  <data name="EvidenceNotes" xml:space="preserve"><value>Nodiadau tystiolaeth</value></data>
+  <data name="EffectiveFrom" xml:space="preserve"><value>Yn weithredol o</value></data>
+  <data name="EffectiveTo" xml:space="preserve"><value>Yn weithredol tan</value></data>
+  <data name="OpenMealRegister" xml:space="preserve"><value>Agor cofrestr prydau</value></data>
+  <data name="SaveMealRegister" xml:space="preserve"><value>Cadw cofrestr prydau</value></data>
+  <data name="MealReports" xml:space="preserve"><value>Adroddiadau prydau</value></data>
+  <data name="ViewMealReports" xml:space="preserve"><value>Gweld cyfrifon prydau</value></data>
+  <data name="Choice" xml:space="preserve"><value>Dewis</value></data>
+  <data name="Eligibility" xml:space="preserve"><value>Cymhwysedd</value></data>
+  <data name="Exception" xml:space="preserve"><value>Eithriad</value></data>
+  <data name="ServiceDate" xml:space="preserve"><value>Dyddiad gwasanaeth</value></data>
+  <data name="CensusTitle" xml:space="preserve"><value>Ffurflenni statudol</value></data>
+  <data name="CreateCensus" xml:space="preserve"><value>Creu ffurflen</value></data>
+  <data name="Collect" xml:space="preserve"><value>Casglu o'r MIS</value></data>
+  <data name="Validate" xml:space="preserve"><value>Dilysu</value></data>
+  <data name="SubmitReturn" xml:space="preserve"><value>Cyflwyno</value></data>
+  <data name="AcademicYear" xml:space="preserve"><value>Blwyddyn academaidd</value></data>
+  <data name="CensusDate" xml:space="preserve"><value>Dyddiad cyfrifiad</value></data>
+  <data name="ReturnType" xml:space="preserve"><value>Math o ffurflen</value></data>
+  <data name="SchoolCensus" xml:space="preserve"><value>Cyfrifiad Ysgol</value></data>
+  <data name="SchoolWorkforce" xml:space="preserve"><value>Cyfrifiad Gweithlu Ysgol</value></data>
+  <data name="Override" xml:space="preserve"><value>Diwygio</value></data>
+  <data name="OverrideReason" xml:space="preserve"><value>Rheswm dros ddiwygio</value></data>
+  <data name="Artefact" xml:space="preserve"><value>Arteffact cyflwyno</value></data>
+  <data name="Issues" xml:space="preserve"><value>Materion dilysu</value></data>
+  <data name="FieldName" xml:space="preserve"><value>Maes</value></data>
+  <data name="AssessmentsTitle" xml:space="preserve"><value>Asesiadau statudol</value></data>
+  <data name="RecordAssessment" xml:space="preserve"><value>Cofnodi asesiad</value></data>
+  <data name="AssessmentType" xml:space="preserve"><value>Math o asesiad</value></data>
+  <data name="Subject" xml:space="preserve"><value>Pwnc</value></data>
+  <data name="AssessmentResult" xml:space="preserve"><value>Canlyniad</value></data>
+  <data name="ResultDate" xml:space="preserve"><value>Dyddiad canlyniad</value></data>
+  <data name="CreateSubmission" xml:space="preserve"><value>Creu cyflwyniad</value></data>
+  <data name="Submissions" xml:space="preserve"><value>Cyflwyniadau</value></data>
+  <data name="TransfersTitle" xml:space="preserve"><value>CTF a S2S</value></data>
+  <data name="ExportCtf" xml:space="preserve"><value>Allforio CTF</value></data>
+  <data name="ImportCtf" xml:space="preserve"><value>Mewnforio CTF</value></data>
+  <data name="SendS2S" xml:space="preserve"><value>Anfon drwy S2S</value></data>
+  <data name="CtfXml" xml:space="preserve"><value>XML CTF</value></data>
+  <data name="Conflicts" xml:space="preserve"><value>Gwrthdaro</value></data>
+  <data name="Skip" xml:space="preserve"><value>Hepgor</value></data>
+  <data name="Overwrite" xml:space="preserve"><value>Trosysgrifo</value></data>
+  <data name="SelectPupils" xml:space="preserve"><value>Dewis disgyblion</value></data>
+  <data name="FileName" xml:space="preserve"><value>Enw'r ffeil</value></data>
+  <data name="GeneratedAt" xml:space="preserve"><value>Cynhyrchwyd</value></data>
+  <data name="OpenReturn" xml:space="preserve"><value>Agor</value></data>
+  <data name="Severity" xml:space="preserve"><value>Difrifoldeb</value></data>
+  <data name="Member" xml:space="preserve"><value>Aelod</value></data>
+  <data name="S2STransfers" xml:space="preserve"><value>Trosglwyddiadau S2S</value></data>
+  <data name="S2SNotConfigured" xml:space="preserve"><value>Darllenir manylion S2S o gyfrinachau. Gosodwch SchoolsNet__S2S__Endpoint i alluogi anfon.</value></data>
 </root>

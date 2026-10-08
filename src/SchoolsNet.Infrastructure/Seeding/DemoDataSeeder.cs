@@ -4,9 +4,11 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SchoolsNet.Application.Abstractions;
+using SchoolsNet.Domain.Assessments;
 using SchoolsNet.Domain.Attendance;
 using SchoolsNet.Domain.Behaviour;
 using SchoolsNet.Domain.Identity;
+using SchoolsNet.Domain.Meals;
 using SchoolsNet.Domain.Modules;
 using SchoolsNet.Domain.Organisation;
 using SchoolsNet.Domain.People;
@@ -108,6 +110,20 @@ public sealed class DemoDataSeeder : IHostedService
             _logger.LogInformation("Catalog tenant {Slug} already exists.", slug);
         }
 
+        if (string.IsNullOrWhiteSpace(tenant.Urn) || string.IsNullOrWhiteSpace(tenant.LaEstab))
+        {
+            if (slug == "oak")
+            {
+                tenant.SetStatutoryIdentifiers("100001", "999/2001");
+            }
+            else
+            {
+                tenant.SetStatutoryIdentifiers("100002", "999/4001");
+            }
+
+            await tenants.UpdateAsync(tenant, cancellationToken);
+        }
+
         await provisioner.CreateDatabaseAsync(tenant.DatabaseName, cancellationToken);
         await provisioner.MigrateSchoolSchemaAsync(tenant.DatabaseName, cancellationToken);
         await SeedSchoolDataAsync(schoolFactory, hasher, tenant, cancellationToken);
@@ -156,6 +172,7 @@ public sealed class DemoDataSeeder : IHostedService
         }
 
         await SeedPhase1Async(db, tenant, admin.Id, cancellationToken);
+        await SeedPhase2Async(db, tenant, admin.Id, cancellationToken);
         await SeedSandboxIdpAsync(db, cancellationToken);
     }
 
@@ -372,6 +389,94 @@ public sealed class DemoDataSeeder : IHostedService
         }
 
         return "/";
+    }
+
+    private async Task SeedPhase2Async(
+        SchoolDbContext db,
+        Tenant tenant,
+        Guid adminUserId,
+        CancellationToken cancellationToken)
+    {
+        if (await db.MealEligibilities.AnyAsync(cancellationToken))
+        {
+            return;
+        }
+
+        var pupils = await db.Pupils.ToListAsync(cancellationToken);
+        if (pupils.Count == 0)
+        {
+            return;
+        }
+
+        var today = DateOnly.FromDateTime(DateTime.UtcNow.Date);
+        foreach (var (pupil, index) in pupils.Select((p, i) => (p, i)))
+        {
+            var (status, choice) = index switch
+            {
+                0 => (MealEligibilityStatuses.Fsm, MealChoices.Hot),
+                1 => (MealEligibilityStatuses.UniversalInfant, MealChoices.Packed),
+                _ => (MealEligibilityStatuses.Paid, MealChoices.Hot)
+            };
+            db.MealEligibilities.Add(PupilMealEligibility.Record(
+                pupil.Id,
+                status,
+                choice,
+                adminUserId,
+                today.AddMonths(-6)));
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        var eligibility = await db.MealEligibilities.ToListAsync(cancellationToken);
+        var defaults = eligibility.ToDictionary(e => e.PupilId, e => e.DefaultChoice);
+
+        var seededDays = 0;
+        for (var daysAgo = 5; daysAgo >= 1 && seededDays < 3; daysAgo--)
+        {
+            var date = today.AddDays(-daysAgo);
+            if (date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
+            {
+                continue;
+            }
+
+            var register = MealRegister.Open(date, adminUserId);
+            var inputs = pupils.Select(p => new MealChoiceInput(p.Id, defaults.GetValueOrDefault(p.Id, MealChoices.Hot), null)).ToList();
+            register.SaveChoices(inputs, defaults, adminUserId);
+            db.MealRegisters.Add(register);
+            foreach (var choice in register.Choices)
+            {
+                db.MealChoices.Add(choice);
+            }
+
+            seededDays++;
+        }
+
+        var phonicsPupils = pupils.Take(2).ToList();
+        if (phonicsPupils.Count > 0)
+        {
+            db.StatutoryAssessments.Add(StatutoryAssessmentResult.Record(
+                phonicsPupils[0].Id,
+                StatutoryAssessmentTypes.Phonics,
+                "phonics",
+                "2026/2027",
+                "Wa",
+                new DateOnly(2026, 6, 15),
+                adminUserId));
+        }
+
+        if (phonicsPupils.Count > 1)
+        {
+            db.StatutoryAssessments.Add(StatutoryAssessmentResult.Record(
+                phonicsPupils[1].Id,
+                StatutoryAssessmentTypes.Phonics,
+                "phonics",
+                "2026/2027",
+                "Wt",
+                new DateOnly(2026, 6, 15),
+                adminUserId));
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        _logger.LogInformation("Seeded Phase 2 meals and statutory demo data for {Slug}.", tenant.Slug.Value);
     }
 
     private async Task SeedSandboxIdpAsync(SchoolDbContext db, CancellationToken cancellationToken)

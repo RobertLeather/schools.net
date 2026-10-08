@@ -1,0 +1,408 @@
+@page "/app/transfers"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["TransfersTitle"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["TransfersTitle"]</h1>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else
+    {
+        @if (!string.IsNullOrEmpty(savedMessage))
+        {
+            <div class="success-banner" role="status">@savedMessage</div>
+        }
+
+        <p class="muted">@L["S2SNotConfigured"]</p>
+
+        <form class="login-card form-grid" @onsubmit="ExportAsync" @onsubmit:preventDefault="true">
+            <h2>@L["ExportCtf"]</h2>
+            <fieldset>
+                <legend>@L["SelectPupils"]</legend>
+                @foreach (var pupil in pupils)
+                {
+                    <label>
+                        <input type="checkbox" @bind="pupil.Selected" />
+                        <span>@pupil.FamilyName, @pupil.GivenName</span>
+                    </label>
+                }
+            </fieldset>
+            <label>
+                <span>@L["AcademicYear"]</span>
+                <input type="text" @bind="academicYear" required />
+            </label>
+            <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["ExportCtf"]</button>
+        </form>
+
+        <h2>@L["ExportCtf"]</h2>
+        @if (exports.Count == 0)
+        {
+            <p>@L["NoResults"]</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["ExportCtf"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["FileName"]</th>
+                        <th scope="col">@L["Members"]</th>
+                        <th scope="col">@L["GeneratedAt"]</th>
+                        <th scope="col">@L["SendS2S"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in exports)
+                    {
+                        <tr>
+                            <td>
+                                <button type="button" class="action-btn" disabled="@saving" @onclick="() => LoadExportXmlAsync(item.Id)">@item.FileName</button>
+                            </td>
+                            <td>@LocaleFormatter.FormatNumber(item.PupilCount, Session.Language)</td>
+                            <td>@LocaleFormatter.FormatDateTime(item.GeneratedAt, Session.Language)</td>
+                            <td>
+                                <button type="button" class="action-btn" disabled="@saving" @onclick="() => SendS2SAsync(item.Id)">@L["SendS2S"]</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        @if (!string.IsNullOrEmpty(exportXml))
+        {
+            <h2>@L["CtfXml"]</h2>
+            <pre class="muted">@exportXml</pre>
+        }
+
+        <form class="login-card form-grid" @onsubmit="ImportAsync" @onsubmit:preventDefault="true">
+            <h2>@L["ImportCtf"]</h2>
+            <label>
+                <span>@L["FileName"]</span>
+                <input type="text" @bind="importFileName" required />
+            </label>
+            <label>
+                <span>@L["CtfXml"]</span>
+                <textarea @bind="importXml" rows="8" required aria-label="@L["CtfXml"]"></textarea>
+            </label>
+            <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["ImportCtf"]</button>
+        </form>
+
+        <h2>@L["ImportCtf"]</h2>
+        @if (imports.Count == 0)
+        {
+            <p>@L["NoResults"]</p>
+        }
+        else
+        {
+            @foreach (var item in imports)
+            {
+                <article class="detail-card">
+                    <p><strong>@L["FileName"]:</strong> @item.FileName</p>
+                    <p><strong>@L["Status"]:</strong> @item.Status</p>
+                    <p>@L["Members"]: @LocaleFormatter.FormatNumber(item.CreatedCount, Session.Language)</p>
+                    @if (item.Conflicts.Count > 0)
+                    {
+                        <h3>@L["Conflicts"]</h3>
+                        <table class="data-table">
+                            <caption class="visually-hidden">@L["Conflicts"]</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">@L["GivenName"]</th>
+                                    <th scope="col">@L["FamilyName"]</th>
+                                    <th scope="col">@L["Upn"]</th>
+                                    <th scope="col">@L["Summary"]</th>
+                                    <th scope="col">@L["Action"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var conflict in item.Conflicts)
+                                {
+                                    <tr>
+                                        <td>@conflict.IncomingGivenName</td>
+                                        <td>@conflict.IncomingFamilyName</td>
+                                        <td>@(conflict.IncomingUpn ?? "—")</td>
+                                        <td>@conflict.Reason (@conflict.Resolution)</td>
+                                        <td>
+                                            @if (conflict.Resolution == "pending")
+                                            {
+                                                <button type="button" class="action-btn" disabled="@saving" @onclick="@(() => ResolveAsync(item.Id, conflict.Id, skipResolution))">@L["Skip"]</button>
+                                                <button type="button" class="action-btn action-btn--primary" disabled="@saving" @onclick="@(() => ResolveAsync(item.Id, conflict.Id, overwriteResolution))">@L["Overwrite"]</button>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </article>
+            }
+        }
+
+        <h2>@L["S2STransfers"]</h2>
+        @if (s2s.Count == 0)
+        {
+            <p>@L["NoResults"]</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["S2STransfers"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["Status"]</th>
+                        <th scope="col">@L["Summary"]</th>
+                        <th scope="col">@L["GeneratedAt"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in s2s)
+                    {
+                        <tr>
+                            <td>@item.Status</td>
+                            <td>@item.Summary</td>
+                            <td>@LocaleFormatter.FormatDateTime(item.SentAt, Session.Language)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+</section>
+
+@code {
+    private readonly List<PupilPick> pupils = [];
+    private readonly List<CtfExportSummaryDto> exports = [];
+    private readonly List<CtfImportDto> imports = [];
+    private readonly List<S2STransferDto> s2s = [];
+    private const string skipResolution = "skip";
+    private const string overwriteResolution = "overwrite";
+    private string academicYear = "2026/2027";
+    private string importFileName = "import.xml";
+    private string importXml = string.Empty;
+    private string? exportXml;
+    private string? errorMessage;
+    private string? savedMessage;
+    private bool loading = true;
+    private bool saving;
+
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login?tenant=oak"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        await RefreshAsync();
+    }
+
+    private async Task RefreshAsync()
+    {
+        var pupilResult = await Api.GetAsync<List<PupilDto>>("/api/v1/pupils");
+        var exportResult = await Api.GetAsync<List<CtfExportSummaryDto>>("/api/v1/transfers/ctf/exports");
+        var importResult = await Api.GetAsync<List<CtfImportDto>>("/api/v1/transfers/ctf/imports");
+        var s2sResult = await Api.GetAsync<List<S2STransferDto>>("/api/v1/transfers/s2s");
+        loading = false;
+        if (!exportResult.Succeeded)
+        {
+            errorMessage = exportResult.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        pupils.Clear();
+        if (pupilResult.Succeeded && pupilResult.Value is not null)
+        {
+            pupils.AddRange(pupilResult.Value.Select(p => new PupilPick
+            {
+                Id = p.Id,
+                GivenName = p.GivenName,
+                FamilyName = p.FamilyName,
+                Selected = true
+            }));
+        }
+
+        exports.Clear();
+        if (exportResult.Value is not null)
+        {
+            exports.AddRange(exportResult.Value);
+        }
+
+        imports.Clear();
+        if (importResult.Succeeded && importResult.Value is not null)
+        {
+            imports.AddRange(importResult.Value);
+        }
+
+        s2s.Clear();
+        if (s2sResult.Succeeded && s2sResult.Value is not null)
+        {
+            s2s.AddRange(s2sResult.Value);
+        }
+    }
+
+    private async Task ExportAsync()
+    {
+        var ids = pupils.Where(p => p.Selected).Select(p => p.Id).ToList();
+        saving = true;
+        errorMessage = null;
+        savedMessage = null;
+        try
+        {
+            var exported = await Api.PostAsync<CtfExportDto>("/api/v1/transfers/ctf/export", new
+            {
+                pupilIds = ids,
+                academicYear
+            });
+            if (!exported.Succeeded || exported.Value is null)
+            {
+                errorMessage = exported.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            exportXml = exported.Value.Xml;
+            exports.Insert(0, new CtfExportSummaryDto(
+                exported.Value.Id,
+                exported.Value.FileName,
+                exported.Value.PupilCount,
+                exported.Value.GeneratedAt));
+            savedMessage = L["Saved"].Value;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task LoadExportXmlAsync(Guid id)
+    {
+        saving = true;
+        errorMessage = null;
+        try
+        {
+            var result = await Api.GetAsync<CtfExportDto>($"/api/v1/transfers/ctf/exports/{id}");
+            if (!result.Succeeded || result.Value is null)
+            {
+                errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            exportXml = result.Value.Xml;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task ImportAsync()
+    {
+        saving = true;
+        errorMessage = null;
+        savedMessage = null;
+        try
+        {
+            var imported = await Api.PostAsync<CtfImportDto>("/api/v1/transfers/ctf/import", new
+            {
+                fileName = importFileName,
+                xml = importXml
+            });
+            if (!imported.Succeeded || imported.Value is null)
+            {
+                errorMessage = imported.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            imports.Insert(0, imported.Value);
+            savedMessage = L["Saved"].Value;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task ResolveAsync(Guid importId, Guid conflictId, string resolution)
+    {
+        saving = true;
+        errorMessage = null;
+        savedMessage = null;
+        try
+        {
+            var resolved = await Api.PostAsync<CtfImportDto>(
+                $"/api/v1/transfers/ctf/imports/{importId}/conflicts/{conflictId}/resolve",
+                new { resolution });
+            if (!resolved.Succeeded || resolved.Value is null)
+            {
+                errorMessage = resolved.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            var index = imports.FindIndex(i => i.Id == importId);
+            if (index >= 0)
+            {
+                imports[index] = resolved.Value;
+            }
+
+            savedMessage = L["Saved"].Value;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task SendS2SAsync(Guid exportId)
+    {
+        saving = true;
+        errorMessage = null;
+        savedMessage = null;
+        try
+        {
+            var sent = await Api.PostAsync<S2STransferDto>("/api/v1/transfers/s2s", new { ctfExportId = exportId });
+            if (!sent.Succeeded || sent.Value is null)
+            {
+                errorMessage = sent.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            s2s.Insert(0, sent.Value);
+            savedMessage = L["Saved"].Value;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private sealed class PupilPick
+    {
+        public Guid Id { get; set; }
+        public string GivenName { get; set; } = string.Empty;
+        public string FamilyName { get; set; } = string.Empty;
+        public bool Selected { get; set; }
+    }
+}

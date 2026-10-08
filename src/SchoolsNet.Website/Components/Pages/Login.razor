@@ -127,12 +127,11 @@
             }
 
             var session = result.Value;
-            Session.SessionId = session.SessionId;
-            Session.Email = session.Email;
-            Session.DisplayName = session.DisplayName;
-            Session.Roles = session.Roles;
+            var tenant = Session.TenantSlug ?? model.TenantSlug.Trim().ToLowerInvariant();
+            Session.ApplyLogin(session.SessionId, tenant, session.Email, session.DisplayName, session.Roles);
             Session.NotifyChanged();
 
+            string? culture = null;
             if (!LanguageService.HasPersistedCookie
                 && !string.IsNullOrWhiteSpace(session.PreferredLanguage)
                 && !string.Equals(
@@ -140,13 +139,17 @@
                     LanguageService.Current,
                     StringComparison.OrdinalIgnoreCase))
             {
-                Navigation.NavigateTo(
-                    LanguageService.SwitchPath(session.PreferredLanguage, "/app"),
-                    forceLoad: true);
-                return;
+                culture = session.PreferredLanguage;
             }
 
-            Navigation.NavigateTo("/app");
+            Navigation.NavigateTo(
+                WebsiteSessionCookies.PersistPath(
+                    session.SessionId,
+                    tenant,
+                    "/app",
+                    culture,
+                    session.ExpiresAt),
+                forceLoad: true);
         }
         finally
         {

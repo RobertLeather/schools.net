@@ -151,4 +151,62 @@
   <data name="ConcernNotes" xml:space="preserve"><value>Бележки</value></data>
   <data name="OutcomeRecorded" xml:space="preserve"><value>Резултатът е записан.</value></data>
   <data name="IncidentLogged" xml:space="preserve"><value>Инцидентът е записан.</value></data>
+  <data name="NavMeals" xml:space="preserve"><value>Храни</value></data>
+  <data name="NavReturns" xml:space="preserve"><value>Декларации</value></data>
+  <data name="NavAssessments" xml:space="preserve"><value>Оценявания</value></data>
+  <data name="NavTransfers" xml:space="preserve"><value>Прехвърляния</value></data>
+  <data name="MealsTitle" xml:space="preserve"><value>Храни</value></data>
+  <data name="MealRegister" xml:space="preserve"><value>Регистър на храните</value></data>
+  <data name="MealEligibility" xml:space="preserve"><value>Право на храна</value></data>
+  <data name="DefaultChoice" xml:space="preserve"><value>Избор по подразбиране</value></data>
+  <data name="EvidenceNotes" xml:space="preserve"><value>Бележки за доказателства</value></data>
+  <data name="EffectiveFrom" xml:space="preserve"><value>В сила от</value></data>
+  <data name="EffectiveTo" xml:space="preserve"><value>В сила до</value></data>
+  <data name="OpenMealRegister" xml:space="preserve"><value>Отвори регистър на храните</value></data>
+  <data name="SaveMealRegister" xml:space="preserve"><value>Запази регистър на храните</value></data>
+  <data name="MealReports" xml:space="preserve"><value>Отчети за храни</value></data>
+  <data name="ViewMealReports" xml:space="preserve"><value>Виж броя на храните</value></data>
+  <data name="Choice" xml:space="preserve"><value>Избор</value></data>
+  <data name="Eligibility" xml:space="preserve"><value>Право</value></data>
+  <data name="Exception" xml:space="preserve"><value>Изключение</value></data>
+  <data name="ServiceDate" xml:space="preserve"><value>Дата на обслужване</value></data>
+  <data name="CensusTitle" xml:space="preserve"><value>Законови декларации</value></data>
+  <data name="CreateCensus" xml:space="preserve"><value>Създай декларация</value></data>
+  <data name="Collect" xml:space="preserve"><value>Събери от MIS</value></data>
+  <data name="Validate" xml:space="preserve"><value>Провери</value></data>
+  <data name="SubmitReturn" xml:space="preserve"><value>Изпрати</value></data>
+  <data name="AcademicYear" xml:space="preserve"><value>Учебна година</value></data>
+  <data name="CensusDate" xml:space="preserve"><value>Дата на преброяването</value></data>
+  <data name="ReturnType" xml:space="preserve"><value>Тип декларация</value></data>
+  <data name="SchoolCensus" xml:space="preserve"><value>Училищно преброяване</value></data>
+  <data name="SchoolWorkforce" xml:space="preserve"><value>Преброяване на персонала</value></data>
+  <data name="Override" xml:space="preserve"><value>Коригирай</value></data>
+  <data name="OverrideReason" xml:space="preserve"><value>Причина за корекция</value></data>
+  <data name="Artefact" xml:space="preserve"><value>Артефакт за изпращане</value></data>
+  <data name="Issues" xml:space="preserve"><value>Проблеми при проверката</value></data>
+  <data name="FieldName" xml:space="preserve"><value>Поле</value></data>
+  <data name="AssessmentsTitle" xml:space="preserve"><value>Законови оценявания</value></data>
+  <data name="RecordAssessment" xml:space="preserve"><value>Запиши оценяване</value></data>
+  <data name="AssessmentType" xml:space="preserve"><value>Тип оценяване</value></data>
+  <data name="Subject" xml:space="preserve"><value>Предмет</value></data>
+  <data name="AssessmentResult" xml:space="preserve"><value>Резултат</value></data>
+  <data name="ResultDate" xml:space="preserve"><value>Дата на резултата</value></data>
+  <data name="CreateSubmission" xml:space="preserve"><value>Създай изпращане</value></data>
+  <data name="Submissions" xml:space="preserve"><value>Изпращания</value></data>
+  <data name="TransfersTitle" xml:space="preserve"><value>CTF и S2S</value></data>
+  <data name="ExportCtf" xml:space="preserve"><value>Експорт на CTF</value></data>
+  <data name="ImportCtf" xml:space="preserve"><value>Импорт на CTF</value></data>
+  <data name="SendS2S" xml:space="preserve"><value>Изпрати през S2S</value></data>
+  <data name="CtfXml" xml:space="preserve"><value>CTF XML</value></data>
+  <data name="Conflicts" xml:space="preserve"><value>Конфликти</value></data>
+  <data name="Skip" xml:space="preserve"><value>Пропусни</value></data>
+  <data name="Overwrite" xml:space="preserve"><value>Презапиши</value></data>
+  <data name="SelectPupils" xml:space="preserve"><value>Избери ученици</value></data>
+  <data name="FileName" xml:space="preserve"><value>Име на файл</value></data>
+  <data name="GeneratedAt" xml:space="preserve"><value>Генерирано</value></data>
+  <data name="OpenReturn" xml:space="preserve"><value>Отвори</value></data>
+  <data name="Severity" xml:space="preserve"><value>Сериозност</value></data>
+  <data name="Member" xml:space="preserve"><value>Член</value></data>
+  <data name="S2STransfers" xml:space="preserve"><value>S2S прехвърляния</value></data>
+  <data name="S2SNotConfigured" xml:space="preserve"><value>S2S данните се четат от тайни. Задайте SchoolsNet__S2S__Endpoint, за да включите изпращането.</value></data>
 </root>
