@@ -15,4 +15,6 @@ public interface ITenantRepository
     Task UpdateAsync(Tenant tenant, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<Tenant>> ListAsync(CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Tenant>> ListByMatIdAsync(Guid matId, CancellationToken cancellationToken = default);
 }

@@ -59,6 +59,17 @@ public sealed class TenantTests
     }
 
     [Fact]
+    public void AssignToMat_sets_mat_id()
+    {
+        var tenant = Tenant.Provision(TenantSlug.Create("oak"), "Oak Primary", SchoolPhase.Primary);
+        var matId = Guid.CreateVersion7();
+
+        tenant.AssignToMat(matId);
+
+        Assert.Equal(matId, tenant.MatId);
+    }
+
+    [Fact]
     public void Activate_sets_active_from_provisional()
     {
         var tenant = Tenant.Provision(TenantSlug.Create("active-me"), "School", SchoolPhase.Primary);

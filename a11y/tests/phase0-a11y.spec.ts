@@ -33,6 +33,8 @@ const appAaaRoutes = [
   { path: '/app/returns/00000000-0000-0000-0000-000000000001', name: 'return-detail' },
   { path: '/app/assessments', name: 'assessments' },
   { path: '/app/transfers', name: 'transfers' },
+  { path: '/app/reports', name: 'reports' },
+  { path: '/app/reports/attendance', name: 'report-detail' },
   { path: '/app/settings', name: 'settings' },
 ];
 
@@ -184,6 +186,15 @@ test('@aaa signed-in AAA routes have no serious/critical axe violations', async 
 
   await clickAppNav(page, /transfers|trosglwyddiadau|transferencias|прехвърляния/i);
   await expectNoBlockingViolations(page, 'transfers-signed-in');
+
+  await clickAppNav(page, /reports|adroddiadau|informes|доклади/i);
+  await expectNoBlockingViolations(page, 'reports-signed-in');
+  const runReport = page.getByRole('link', { name: /run report|rhedeg adroddiad|ejecutar informe|стартирай доклад/i }).first();
+  if (await runReport.count()) {
+    await runReport.click();
+    await page.waitForTimeout(500);
+    await expectNoBlockingViolations(page, 'report-detail-signed-in');
+  }
 
   await clickAppNav(page, /settings|gosodiadau|configuración|настройки/i);
   await expectNoBlockingViolations(page, 'settings-signed-in');

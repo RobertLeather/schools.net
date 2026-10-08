@@ -36,4 +36,10 @@ public sealed class TenantRepository : ITenantRepository
 
     public async Task<IReadOnlyList<Tenant>> ListAsync(CancellationToken cancellationToken = default) =>
         await _db.Tenants.OrderBy(t => t.Name).ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Tenant>> ListByMatIdAsync(Guid matId, CancellationToken cancellationToken = default) =>
+        await _db.Tenants
+            .Where(t => t.MatId == matId)
+            .OrderBy(t => t.Name)
+            .ToListAsync(cancellationToken);
 }

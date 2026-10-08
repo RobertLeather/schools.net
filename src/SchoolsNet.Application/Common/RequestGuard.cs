@@ -126,6 +126,26 @@ internal static class RequestGuard
         return null;
     }
 
+    public static async Task<Result?> ReportingAsync(
+        ICurrentTenant tenant,
+        ICurrentUser user,
+        IModuleRepository modules,
+        CancellationToken cancellationToken)
+    {
+        var ready = Ready(tenant, user);
+        if (ready is not null)
+        {
+            return ready;
+        }
+
+        if (!await modules.IsEnabledAsync(ModuleRegistration.Reporting, cancellationToken))
+        {
+            return Result.Failure(AppErrorCodes.Forbidden, "Reporting module is not enabled.");
+        }
+
+        return null;
+    }
+
     public static Result? Ready(ICurrentTenant tenant, ICurrentUser user)
     {
         if (!tenant.IsResolved)

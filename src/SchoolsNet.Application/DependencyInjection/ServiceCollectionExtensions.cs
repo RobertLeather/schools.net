@@ -6,6 +6,7 @@ using SchoolsNet.Application.Behaviour;
 using SchoolsNet.Application.Meals;
 using SchoolsNet.Application.Organisation;
 using SchoolsNet.Application.People;
+using SchoolsNet.Application.Reporting;
 using SchoolsNet.Application.Safeguarding;
 using SchoolsNet.Application.Statutory;
 using SchoolsNet.Application.Tenancy;
@@ -107,6 +108,11 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ResolveCtfConflictHandler>();
         services.AddScoped<SendS2SHandler>();
         services.AddScoped<ListS2STransfersHandler>();
+
+        services.AddScoped<ListReportsHandler>();
+        services.AddScoped<ListRecentReportRunsHandler>();
+        services.AddScoped<RunReportHandler>();
+        services.AddScoped<ExportReportHandler>();
 
         return services;
     }

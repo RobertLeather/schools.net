@@ -132,6 +132,16 @@ public sealed class Tenant : AggregateRoot, ISoftDeletable
         LaEstab = string.IsNullOrWhiteSpace(laEstab) ? null : laEstab.Trim();
     }
 
+    public void AssignToMat(Guid matId)
+    {
+        if (matId == Guid.Empty)
+        {
+            throw new ArgumentException("MAT id is required.", nameof(matId));
+        }
+
+        MatId = matId;
+    }
+
     private static void ValidateDatabaseName(string databaseName)
     {
         if (databaseName.Length is < 3 or > 63)

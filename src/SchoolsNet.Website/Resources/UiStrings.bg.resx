@@ -209,4 +209,21 @@
   <data name="Member" xml:space="preserve"><value>Член</value></data>
   <data name="S2STransfers" xml:space="preserve"><value>S2S прехвърляния</value></data>
   <data name="S2SNotConfigured" xml:space="preserve"><value>S2S данните се четат от тайни. Задайте SchoolsNet__S2S__Endpoint, за да включите изпращането.</value></data>
+  <data name="NavReports" xml:space="preserve"><value>Доклади</value></data>
+  <data name="ReportsTitle" xml:space="preserve"><value>Доклади</value></data>
+  <data name="OperationalReports" xml:space="preserve"><value>Оперативни доклади</value></data>
+  <data name="DecisionReports" xml:space="preserve"><value>Доклади за решения</value></data>
+  <data name="RunReport" xml:space="preserve"><value>Стартирай доклад</value></data>
+  <data name="ExportCsv" xml:space="preserve"><value>Експорт CSV</value></data>
+  <data name="ExportPdf" xml:space="preserve"><value>Експорт PDF</value></data>
+  <data name="ExportFormat" xml:space="preserve"><value>Формат</value></data>
+  <data name="ReportCategory" xml:space="preserve"><value>Категория</value></data>
+  <data name="ReportAttendance" xml:space="preserve"><value>Доклад за посещаемост</value></data>
+  <data name="ReportBehaviour" xml:space="preserve"><value>Доклад за поведение</value></data>
+  <data name="ReportMeals" xml:space="preserve"><value>Доклад за храни</value></data>
+  <data name="ReportCensusReadiness" xml:space="preserve"><value>Готовност за преброяване</value></data>
+  <data name="ReportSltSummary" xml:space="preserve"><value>Обобщение на ръководството</value></data>
+  <data name="ReportMatSummary" xml:space="preserve"><value>Обобщение на МАТ</value></data>
+  <data name="RecentReportRuns" xml:space="preserve"><value>Скорошни изпълнения</value></data>
+  <data name="IncludedSensitiveFields" xml:space="preserve"><value>Това изпълнение включва SEND флагове за упълномощени роли. Бележките за закрила никога не се включват.</value></data>
 </root>

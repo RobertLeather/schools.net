@@ -209,4 +209,21 @@
   <data name="Member" xml:space="preserve"><value>Miembro</value></data>
   <data name="S2STransfers" xml:space="preserve"><value>Transferencias S2S</value></data>
   <data name="S2SNotConfigured" xml:space="preserve"><value>Las credenciales S2S se leen de secretos. Defina SchoolsNet__S2S__Endpoint para habilitar el envío.</value></data>
+  <data name="NavReports" xml:space="preserve"><value>Informes</value></data>
+  <data name="ReportsTitle" xml:space="preserve"><value>Informes</value></data>
+  <data name="OperationalReports" xml:space="preserve"><value>Informes operativos</value></data>
+  <data name="DecisionReports" xml:space="preserve"><value>Informes de decisión</value></data>
+  <data name="RunReport" xml:space="preserve"><value>Ejecutar informe</value></data>
+  <data name="ExportCsv" xml:space="preserve"><value>Exportar CSV</value></data>
+  <data name="ExportPdf" xml:space="preserve"><value>Exportar PDF</value></data>
+  <data name="ExportFormat" xml:space="preserve"><value>Formato</value></data>
+  <data name="ReportCategory" xml:space="preserve"><value>Categoría</value></data>
+  <data name="ReportAttendance" xml:space="preserve"><value>Informe de asistencia</value></data>
+  <data name="ReportBehaviour" xml:space="preserve"><value>Informe de conducta</value></data>
+  <data name="ReportMeals" xml:space="preserve"><value>Informe de comidas</value></data>
+  <data name="ReportCensusReadiness" xml:space="preserve"><value>Preparación del censo</value></data>
+  <data name="ReportSltSummary" xml:space="preserve"><value>Resumen del equipo directivo</value></data>
+  <data name="ReportMatSummary" xml:space="preserve"><value>Resumen del MAT</value></data>
+  <data name="RecentReportRuns" xml:space="preserve"><value>Ejecuciones recientes</value></data>
+  <data name="IncludedSensitiveFields" xml:space="preserve"><value>Esta ejecución incluye indicadores SEND para roles autorizados. Las notas de salvaguarda nunca se incluyen.</value></data>
 </root>

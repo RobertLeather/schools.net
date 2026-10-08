@@ -209,4 +209,21 @@
   <data name="Member" xml:space="preserve"><value>Aelod</value></data>
   <data name="S2STransfers" xml:space="preserve"><value>Trosglwyddiadau S2S</value></data>
   <data name="S2SNotConfigured" xml:space="preserve"><value>Darllenir manylion S2S o gyfrinachau. Gosodwch SchoolsNet__S2S__Endpoint i alluogi anfon.</value></data>
+  <data name="NavReports" xml:space="preserve"><value>Adroddiadau</value></data>
+  <data name="ReportsTitle" xml:space="preserve"><value>Adroddiadau</value></data>
+  <data name="OperationalReports" xml:space="preserve"><value>Adroddiadau gweithredol</value></data>
+  <data name="DecisionReports" xml:space="preserve"><value>Adroddiadau penderfynu</value></data>
+  <data name="RunReport" xml:space="preserve"><value>Rhedeg adroddiad</value></data>
+  <data name="ExportCsv" xml:space="preserve"><value>Allforio CSV</value></data>
+  <data name="ExportPdf" xml:space="preserve"><value>Allforio PDF</value></data>
+  <data name="ExportFormat" xml:space="preserve"><value>Fformat</value></data>
+  <data name="ReportCategory" xml:space="preserve"><value>Categori</value></data>
+  <data name="ReportAttendance" xml:space="preserve"><value>Adroddiad presenoldeb</value></data>
+  <data name="ReportBehaviour" xml:space="preserve"><value>Adroddiad ymddygiad</value></data>
+  <data name="ReportMeals" xml:space="preserve"><value>Adroddiad prydau</value></data>
+  <data name="ReportCensusReadiness" xml:space="preserve"><value>Parodrwydd cyfrifiad</value></data>
+  <data name="ReportSltSummary" xml:space="preserve"><value>Crynodeb UGA</value></data>
+  <data name="ReportMatSummary" xml:space="preserve"><value>Crynodeb Ymddiriedolaeth</value></data>
+  <data name="RecentReportRuns" xml:space="preserve"><value>Rhedegau diweddar</value></data>
+  <data name="IncludedSensitiveFields" xml:space="preserve"><value>Mae'r rhediad hwn yn cynnwys flagiau AAA ar gyfer rolau awdurdodedig. Ni chynhwysir nodiadau diogelu byth.</value></data>
 </root>

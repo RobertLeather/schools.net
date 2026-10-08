@@ -1,6 +1,6 @@
 # Accessibility page inventory (A11Y-01)
 
-Phase 0–2 website routes and WCAG 2.2 target levels.
+Phase 0–3 website routes and WCAG 2.2 target levels.
 
 | Route | Page | Target | Notes |
 | --- | --- | --- | --- |
@@ -25,16 +25,18 @@ Phase 0–2 website routes and WCAG 2.2 target levels.
 | `/app/returns/{id}` | Census workspace | **AAA** | Collect/validate/submit, override labels, issues |
 | `/app/assessments` | Statutory assessments | **AAA** | Record-result labels, submission table |
 | `/app/transfers` | CTF / S2S | **AAA** | Export pupil checkboxes, import XML, conflict actions |
+| `/app/reports` | Report catalog | **AAA** | Operational and decision report list, recent runs |
+| `/app/reports/{reportId}` | Run / export report | **AAA** | Date filters, result tables, CSV/PDF export |
 | `/app/settings` | Settings / language | **AAA** | User language and school-admin default language |
 | `/app/settings/idp` | IdP config | **AA** | Admin-only denser form (AA floor) |
 | `/not-found` | Not found | **AAA** | Simple message + link back |
 | `/Error` | Error | **AA** | Generic error surface |
 
-**Coverage:** 23 of 25 in-scope pages target AAA → **92%** (A11Y-01).
+**Coverage:** 25 of 27 in-scope pages target AAA → **93%** (A11Y-01).
 
 ## Shared shell (A11Y-04)
 
-Every listed route uses `MainLayout.razor`. Chrome is a fixed top status bar (`header.app-header`) with the schools.net heading, language select, and sign-in/out, plus a left sidebar (`aside#app-sidebar`) with skip link and `nav` (Home, Pupils, Contacts, Staff, Attendance, Behaviour, Meals, Returns, Assessments, Transfers, Settings).
+Every listed route uses `MainLayout.razor`. Chrome is a fixed top status bar (`header.app-header`) with the schools.net heading, language select, and sign-in/out, plus a left sidebar (`aside#app-sidebar`) with skip link and `nav` (Home, Pupils, Contacts, Staff, Attendance, Behaviour, Meals, Returns, Assessments, Transfers, Reports, Settings).
 
 - **Desktop:** sidebar shows icon plus label. Collapse reduces the rail to icons (visually-hidden labels keep accessible names; collapse control uses `aria-expanded`). Expand restores labels. Preference: `localStorage` key `schoolsnet.navCollapsed`. Language and sign-in stay in the status bar.
 - **≤720px:** hamburger in the status bar opens a labelled drawer; collapse control is hidden. Sign-in/out is icon-only in the status bar (accessible name retained).

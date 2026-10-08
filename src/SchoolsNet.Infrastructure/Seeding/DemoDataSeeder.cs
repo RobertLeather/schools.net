@@ -77,6 +77,8 @@ public sealed class DemoDataSeeder : IHostedService
             name: "River Secondary",
             phase: SchoolPhase.Secondary,
             cancellationToken);
+
+        await EnsureDemoMatAsync(platformDb, tenants, cancellationToken);
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
@@ -173,7 +175,62 @@ public sealed class DemoDataSeeder : IHostedService
 
         await SeedPhase1Async(db, tenant, admin.Id, cancellationToken);
         await SeedPhase2Async(db, tenant, admin.Id, cancellationToken);
+        await EnsureMatLeaderAsync(db, hasher, tenant, cancellationToken);
         await SeedSandboxIdpAsync(db, cancellationToken);
+    }
+
+    private async Task EnsureDemoMatAsync(
+        PlatformDbContext platformDb,
+        ITenantRepository tenants,
+        CancellationToken cancellationToken)
+    {
+        var mat = await platformDb.Mats.FirstOrDefaultAsync(m => m.Slug == "riverside", cancellationToken);
+        if (mat is null)
+        {
+            mat = Mat.Create("Riverside Trust", "riverside");
+            platformDb.Mats.Add(mat);
+            await platformDb.SaveChangesAsync(cancellationToken);
+            _logger.LogInformation("Seeded demo MAT {Slug}.", mat.Slug);
+        }
+
+        foreach (var slug in new[] { "oak", "river" })
+        {
+            var tenant = await tenants.GetBySlugAsync(TenantSlug.Create(slug), cancellationToken);
+            if (tenant is null || tenant.MatId == mat.Id)
+            {
+                continue;
+            }
+
+            tenant.AssignToMat(mat.Id);
+            await tenants.UpdateAsync(tenant, cancellationToken);
+            _logger.LogInformation("Linked tenant {Slug} to MAT {Mat}.", slug, mat.Slug);
+        }
+    }
+
+    private async Task EnsureMatLeaderAsync(
+        SchoolDbContext db,
+        IPasswordHasher hasher,
+        Tenant tenant,
+        CancellationToken cancellationToken)
+    {
+        if (tenant.Slug.Value != "oak")
+        {
+            return;
+        }
+
+        var email = "mat@oak.schools.local";
+        if (await db.Users.AnyAsync(u => u.Email == email, cancellationToken))
+        {
+            return;
+        }
+
+        var user = UserAccount.CreateLocal(email, "Oak MAT Leader", hasher.Hash(DemoPassword), preferredLanguage: "en");
+        db.Users.Add(user);
+        await db.SaveChangesAsync(cancellationToken);
+        var role = await db.Roles.FirstAsync(r => r.Name == RoleNames.MatLeader, cancellationToken);
+        db.UserRoles.Add(UserRoleAssignment.Create(user.Id, role.Id));
+        await db.SaveChangesAsync(cancellationToken);
+        _logger.LogInformation("Seeded MAT leader {Email} for {Slug}.", email, tenant.Slug.Value);
     }
 
     private async Task EnsureModulesAsync(SchoolDbContext db, string slug, CancellationToken cancellationToken)

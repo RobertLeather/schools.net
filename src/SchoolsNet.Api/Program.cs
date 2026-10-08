@@ -81,7 +81,8 @@ api.MapMealEndpoints();
 api.MapCensusEndpoints();
 api.MapAssessmentEndpoints();
 api.MapTransferEndpoints();
+api.MapReportEndpoints();
 
-app.Run();
+DOTNET_USE_POLLING_FILE_WATCHER=1 ASPNETCORE_ENVIRONMENT=Development dotnet watch --non-interactive --project src/SchoolsNet.Website run --no-launch-profile --urls http://localhost:8081app.Run();
 
 public partial class Program;

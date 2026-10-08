@@ -1,0 +1,158 @@
+@page "/app/reports/{ReportId}"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+@inject IJSRuntime JS
+
+<PageTitle>@Title — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@Title</h1>
+    <p>
+        <FluentLink Href="/app/reports">@L["BackToList"]</FluentLink>
+    </p>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+    }
+    else
+    {
+        <form class="filter-row" @onsubmit="RunAsync" @onsubmit:preventDefault="true">
+            <label>
+                <span>@L["FilterFrom"]</span>
+                <input type="date" @bind="from" required />
+            </label>
+            <label>
+                <span>@L["FilterTo"]</span>
+                <input type="date" @bind="to" required />
+            </label>
+            <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["RunReport"]</button>
+            <button type="button" class="action-btn" disabled="@busy" @onclick='() => ExportAsync("csv")'>@L["ExportCsv"]</button>
+            <button type="button" class="action-btn" disabled="@busy" @onclick='() => ExportAsync("pdf")'>@L["ExportPdf"]</button>
+        </form>
+
+        @if (busy)
+        {
+            <p aria-live="polite">@L["Loading"]</p>
+        }
+        else if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="error-banner" role="alert">
+                <p>@L["ApiError"]</p>
+                <p>@errorMessage</p>
+            </div>
+        }
+        else if (result is not null)
+        {
+            @if (result.IncludedSensitiveFields)
+            {
+                <p>@L["IncludedSensitiveFields"]</p>
+            }
+
+            @foreach (var table in result.Tables)
+            {
+                <h2>@table.Title</h2>
+                @if (table.Rows.Count == 0)
+                {
+                    <p>@L["NoResults"]</p>
+                }
+                else
+                {
+                    <table class="data-table">
+                        <caption class="visually-hidden">@table.Title</caption>
+                        <thead>
+                            <tr>
+                                @foreach (var column in table.Columns)
+                                {
+                                    <th scope="col">@column.Header</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in table.Rows)
+                            {
+                                <tr>
+                                    @for (var i = 0; i < table.Columns.Count; i++)
+                                    {
+                                        <td>@(i < row.Count ? row[i] : string.Empty)</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+
+                @if (table.Summary.Count > 0)
+                {
+                    <ul>
+                        @foreach (var pair in table.Summary)
+                        {
+                            <li><strong>@pair.Key:</strong> @pair.Value</li>
+                        }
+                    </ul>
+                }
+            }
+        }
+    }
+</section>
+
+@code {
+    [Parameter]
+    public string ReportId { get; set; } = string.Empty;
+
+    private DateOnly from = DateOnly.FromDateTime(DateTime.UtcNow.Date).AddDays(-90);
+    private DateOnly to = DateOnly.FromDateTime(DateTime.UtcNow.Date);
+    private ReportResultDto? result;
+    private string? errorMessage;
+    private bool busy;
+
+    private string Title => L[ReportUi.TitleKey(ReportId)].Value;
+
+    protected override Task OnParametersSetAsync() => RunAsync();
+
+    private async Task RunAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            return;
+        }
+
+        busy = true;
+        errorMessage = null;
+        var path = $"/api/v1/reports/{Uri.EscapeDataString(ReportId)}/run?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}";
+        var response = await Api.GetAsync<ReportResultDto>(path);
+        busy = false;
+        if (!response.Succeeded || response.Value is null)
+        {
+            errorMessage = response.ErrorMessage ?? L["ApiError"].Value;
+            result = null;
+            return;
+        }
+
+        result = response.Value;
+    }
+
+    private async Task ExportAsync(string format)
+    {
+        if (!Session.IsAuthenticated)
+        {
+            return;
+        }
+
+        busy = true;
+        errorMessage = null;
+        var path = $"/api/v1/reports/{Uri.EscapeDataString(ReportId)}/export?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}&format={Uri.EscapeDataString(format)}";
+        var response = await Api.GetFileAsync(path);
+        busy = false;
+        if (!response.Succeeded || response.Value is null)
+        {
+            errorMessage = response.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        var file = response.Value;
+        var base64 = Convert.ToBase64String(file.Content);
+        await JS.InvokeVoidAsync("schoolsNet.downloadFile", file.FileName, file.ContentType, base64);
+    }
+}

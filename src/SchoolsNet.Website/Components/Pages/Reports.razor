@@ -1,0 +1,121 @@
+@page "/app/reports"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["ReportsTitle"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["ReportsTitle"]</h1>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var group in reports.GroupBy(r => r.Category))
+        {
+            <h2>@L[ReportUi.CategoryKey(group.Key)]</h2>
+            <table class="data-table">
+                <caption class="visually-hidden">@L[ReportUi.CategoryKey(group.Key)]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["ReportsTitle"]</th>
+                        <th scope="col">@L["ReportCategory"]</th>
+                        <th scope="col">@L["RunReport"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var report in group)
+                    {
+                        <tr>
+                            <td>@L[ReportUi.TitleKey(report.Id)]</td>
+                            <td>@L[ReportUi.CategoryKey(report.Category)]</td>
+                            <td>
+                                <a href="@($"/app/reports/{report.Id}")">@L["RunReport"]</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        @if (runs.Count > 0)
+        {
+            <h2>@L["RecentReportRuns"]</h2>
+            <table class="data-table">
+                <caption class="visually-hidden">@L["RecentReportRuns"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["ReportsTitle"]</th>
+                        <th scope="col">@L["FilterFrom"]</th>
+                        <th scope="col">@L["FilterTo"]</th>
+                        <th scope="col">@L["ExportFormat"]</th>
+                        <th scope="col">@L["GeneratedAt"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var run in runs)
+                    {
+                        <tr>
+                            <td>@L[ReportUi.TitleKey(run.ReportId)]</td>
+                            <td>@LocaleFormatter.FormatDate(run.From, Session.Language)</td>
+                            <td>@LocaleFormatter.FormatDate(run.To, Session.Language)</td>
+                            <td>@run.Format</td>
+                            <td>@LocaleFormatter.FormatDateTime(run.RunAt, Session.Language)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+</section>
+
+@code {
+    private readonly List<ReportDefinitionDto> reports = [];
+    private readonly List<ReportRunSummaryDto> runs = [];
+    private string? errorMessage;
+    private bool loading = true;
+
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login?tenant=oak"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        var catalog = await Api.GetAsync<List<ReportDefinitionDto>>("/api/v1/reports");
+        var recent = await Api.GetAsync<List<ReportRunSummaryDto>>("/api/v1/reports/runs");
+        loading = false;
+        if (!catalog.Succeeded || catalog.Value is null)
+        {
+            errorMessage = catalog.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        reports.AddRange(catalog.Value);
+        if (recent.Succeeded && recent.Value is not null)
+        {
+            runs.AddRange(recent.Value);
+        }
+    }
+}

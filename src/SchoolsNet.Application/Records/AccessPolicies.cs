@@ -52,4 +52,18 @@ public static class AccessPolicies
 
     public static bool CanTransferPupils(IEnumerable<string> roles) =>
         roles.Any(r => HistoricalAmendRoles.Contains(r));
+
+    public static bool CanRunReports(IEnumerable<string> roles) => CanTakeRegister(roles);
+
+    public static bool CanRunDecisionReports(IEnumerable<string> roles) =>
+        roles.Any(r =>
+            string.Equals(r, RoleNames.PlatformOperator, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(r, RoleNames.MatLeader, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(r, RoleNames.Headteacher, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(r, RoleNames.Slt, StringComparison.OrdinalIgnoreCase));
+
+    public static bool CanRunMatReports(IEnumerable<string> roles) =>
+        roles.Any(r =>
+            string.Equals(r, RoleNames.PlatformOperator, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(r, RoleNames.MatLeader, StringComparison.OrdinalIgnoreCase));
 }

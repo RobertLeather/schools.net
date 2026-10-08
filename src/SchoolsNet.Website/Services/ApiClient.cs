@@ -35,6 +35,35 @@ public sealed class ApiClient
         return await SendAsync<T>(request, cancellationToken);
     }
 
+    public async Task<ApiResult<FileDownload>> GetFileAsync(string path, CancellationToken cancellationToken = default)
+    {
+        using var request = CreateRequest(HttpMethod.Get, path);
+        try
+        {
+            using var response = await _http.SendAsync(request, cancellationToken);
+            var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                var payload = System.Text.Encoding.UTF8.GetString(bytes);
+                var error = TryParseError(payload);
+                return ApiResult<FileDownload>.Fail(
+                    error?.Code ?? "http.error",
+                    error?.Message ?? response.ReasonPhrase ?? "Request failed");
+            }
+
+            var fileName = response.Content.Headers.ContentDisposition?.FileNameStar
+                ?? response.Content.Headers.ContentDisposition?.FileName
+                ?? "report.bin";
+            fileName = fileName.Trim().Trim('"');
+            var contentType = response.Content.Headers.ContentType?.ToString() ?? "application/octet-stream";
+            return ApiResult<FileDownload>.Ok(new FileDownload(fileName, contentType, bytes));
+        }
+        catch (Exception ex)
+        {
+            return ApiResult<FileDownload>.Fail("http.exception", ex.Message);
+        }
+    }
+
     private HttpRequestMessage CreateRequest(HttpMethod method, string path)
     {
         var request = new HttpRequestMessage(method, path);
@@ -98,6 +127,8 @@ public sealed class ApiClient
     private sealed record ApiErrorWrapper(ApiErrorBody? Error);
     private sealed record ApiErrorBody(string? Code, string? Message);
 }
+
+public sealed record FileDownload(string FileName, string ContentType, byte[] Content);
 
 public sealed class ApiResult<T>
 {

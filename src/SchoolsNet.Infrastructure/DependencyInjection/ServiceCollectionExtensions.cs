@@ -11,6 +11,7 @@ using SchoolsNet.Infrastructure.Options;
 using SchoolsNet.Infrastructure.Persistence;
 using SchoolsNet.Infrastructure.Persistence.Repositories;
 using SchoolsNet.Infrastructure.Redis;
+using SchoolsNet.Infrastructure.Reporting;
 using SchoolsNet.Infrastructure.Security;
 using SchoolsNet.Infrastructure.Seeding;
 using SchoolsNet.Infrastructure.Transfers;
@@ -82,6 +83,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICtfExportRepository, CtfExportRepository>();
         services.AddScoped<ICtfImportRepository, CtfImportRepository>();
         services.AddScoped<IS2STransferRepository, S2STransferRepository>();
+        services.AddScoped<IReportRunRepository, ReportRunRepository>();
+        services.AddScoped<IMatSchoolSnapshotReader, MatSchoolSnapshotReader>();
         services.AddScoped<IModuleRepository, ModuleRepository>();
         services.AddScoped<ISchoolDbProvisioner, SchoolDbProvisioner>();
 

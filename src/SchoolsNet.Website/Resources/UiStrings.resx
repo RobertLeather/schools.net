@@ -209,4 +209,21 @@
   <data name="Member" xml:space="preserve"><value>Member</value></data>
   <data name="S2STransfers" xml:space="preserve"><value>S2S transfers</value></data>
   <data name="S2SNotConfigured" xml:space="preserve"><value>S2S credentials are read from secrets. Set SchoolsNet__S2S__Endpoint to enable send.</value></data>
+  <data name="NavReports" xml:space="preserve"><value>Reports</value></data>
+  <data name="ReportsTitle" xml:space="preserve"><value>Reports</value></data>
+  <data name="OperationalReports" xml:space="preserve"><value>Operational reports</value></data>
+  <data name="DecisionReports" xml:space="preserve"><value>Decision reports</value></data>
+  <data name="RunReport" xml:space="preserve"><value>Run report</value></data>
+  <data name="ExportCsv" xml:space="preserve"><value>Export CSV</value></data>
+  <data name="ExportPdf" xml:space="preserve"><value>Export PDF</value></data>
+  <data name="ExportFormat" xml:space="preserve"><value>Format</value></data>
+  <data name="ReportCategory" xml:space="preserve"><value>Category</value></data>
+  <data name="ReportAttendance" xml:space="preserve"><value>Attendance report</value></data>
+  <data name="ReportBehaviour" xml:space="preserve"><value>Behaviour report</value></data>
+  <data name="ReportMeals" xml:space="preserve"><value>Meals report</value></data>
+  <data name="ReportCensusReadiness" xml:space="preserve"><value>Census readiness</value></data>
+  <data name="ReportSltSummary" xml:space="preserve"><value>SLT summary</value></data>
+  <data name="ReportMatSummary" xml:space="preserve"><value>MAT summary</value></data>
+  <data name="RecentReportRuns" xml:space="preserve"><value>Recent runs</value></data>
+  <data name="IncludedSensitiveFields" xml:space="preserve"><value>This run includes SEND flags for authorised roles. Safeguarding notes are never included.</value></data>
 </root>

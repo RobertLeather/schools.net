@@ -104,7 +104,7 @@ Do not introduce a second application language for the website or API. Stick to 
 | **0** | Platform foundation | DDD + shared Domain library, tenancy, per-school PostgreSQL databases, Redis session store, SSO/security baseline, core people records, roles, audit, multi-language (EN/CY/ES/BG), WCAG 2.2 a11y tests, health, Compose-on-Podman | **Done** |
 | **1** | Core MIS — attendance & behaviour | Daily registers, trends/intervention signals, behaviour incidents; SEND/safeguarding fields with behaviour | **Done** |
 | **2** | Core MIS — meals & statutory | Meal register/eligibility; School Census & SWF Census collect/validate/submit; statutory assessments; CTF/S2S | Not started |
-| **3** | Core MIS — reporting | Operational and decision-making reports over MIS data | Not started |
+| **3** | Core MIS — reporting | Operational and decision-making reports over MIS data | **Done** |
 | **4** | Primary components | PASS Tracker (EYFS–KS2), MIS→Tracker assessment feed, role views (teacher, SBM, SLT, MAT) | Not started |
 | **5** | Secondary components | PASS Analytics (KS3–5), Pupil Progress; secondary MIS essentials with early adopters | Not started |
 | **6** | Engagement & operations | School Website (DfE-compliant), Communicate (TheHub), Events, PASS Observe, MAT dashboards | Not started |
@@ -287,12 +287,12 @@ Design and Fluent UI usage must support keyboard access, visible focus, labelled
 
 ### 5.9 Reporting (Phase 3)
 
-| ID | Requirement | Pri | Phase | Acceptance |
-| --- | --- | --- | --- | --- |
-| RPT-01 | Operational reports | Must | 3 | Attendance, behaviour, meals, census readiness reports runnable by authorised roles |
-| RPT-02 | Decision-making reports | Must | 3 | SLT/MAT summaries: trends, cohorts, exceptions |
-| RPT-03 | Export | Should | 3 | CSV/PDF export of standard reports |
-| RPT-04 | Tenant and role scoping | Must | 3 | Reports run only against the resolved school database (or authorised MAT aggregate path); never leak other schools; respect SEC-02/SEC-08 |
+| ID | Requirement | Pri | Phase | Status | Acceptance |
+| --- | --- | --- | --- | --- | --- |
+| RPT-01 | Operational reports | Must | 3 | Done | Attendance, behaviour, meals, census readiness reports runnable by authorised roles |
+| RPT-02 | Decision-making reports | Must | 3 | Done | SLT/MAT summaries: trends, cohorts, exceptions |
+| RPT-03 | Export | Should | 3 | Done | CSV/PDF export of standard reports |
+| RPT-04 | Tenant and role scoping | Must | 3 | Done | Reports run only against the resolved school database (or authorised MAT aggregate path); never leak other schools; respect SEC-02/SEC-08 |
 
 ### 5.10 PASS Tracker — primary (Phase 4)
 
@@ -485,8 +485,8 @@ Phase 0 remaining foundation work (live OIDC and EF migrations) is on branch `ph
 
 ### Phase 3 — Reporting
 
-- [ ] Operational and SLT/MAT decision reports with export
-- [ ] Reports respect tenant isolation and sensitive-field ACLs
+- [x] Operational and SLT/MAT decision reports with export
+- [x] Reports respect tenant isolation and sensitive-field ACLs
 
 ### Phase 4 — Primary components
 

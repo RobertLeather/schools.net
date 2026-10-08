@@ -13,6 +13,8 @@ public sealed class TenantContext : ICurrentTenant
 
     public string? DatabaseName { get; set; }
 
+    public Guid? MatId { get; set; }
+
     public string DefaultLanguage { get; set; } = "en";
 
     public bool IsResolved =>

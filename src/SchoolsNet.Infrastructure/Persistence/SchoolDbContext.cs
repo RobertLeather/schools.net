@@ -9,6 +9,7 @@ using SchoolsNet.Domain.Meals;
 using SchoolsNet.Domain.Modules;
 using SchoolsNet.Domain.Organisation;
 using SchoolsNet.Domain.People;
+using SchoolsNet.Domain.Reporting;
 using SchoolsNet.Domain.Safeguarding;
 using SchoolsNet.Domain.Statutory;
 using SchoolsNet.Domain.Transfers;
@@ -92,6 +93,8 @@ public sealed class SchoolDbContext : DbContext
     public DbSet<CtfConflict> CtfConflicts => Set<CtfConflict>();
 
     public DbSet<S2STransfer> S2STransfers => Set<S2STransfer>();
+
+    public DbSet<ReportRun> ReportRuns => Set<ReportRun>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -725,6 +728,25 @@ public sealed class SchoolDbContext : DbContext
             b.Property(x => x.SentByUserId).IsRequired();
             b.Property(x => x.SentAt).IsRequired();
             b.HasOne<CtfExport>().WithMany().HasForeignKey(x => x.CtfExportId).OnDelete(DeleteBehavior.Restrict);
+            b.Ignore(x => x.DomainEvents);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<ReportRun>(b =>
+        {
+            b.ToTable("report_runs");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.ReportId).HasMaxLength(64).IsRequired();
+            b.Property(x => x.Category).HasMaxLength(32).IsRequired();
+            b.Property(x => x.PeriodFrom).IsRequired();
+            b.Property(x => x.PeriodTo).IsRequired();
+            b.Property(x => x.Format).HasMaxLength(16).IsRequired();
+            b.Property(x => x.RowCount).IsRequired();
+            b.Property(x => x.IncludedSensitiveFields).IsRequired();
+            b.Property(x => x.RunByUserId).IsRequired();
+            b.Property(x => x.RunAt).IsRequired();
+            b.HasIndex(x => x.RunAt);
             b.Ignore(x => x.DomainEvents);
             b.UsePropertyAccessMode(PropertyAccessMode.Field);
         });
