@@ -35,6 +35,8 @@ const appAaaRoutes = [
   { path: '/app/transfers', name: 'transfers' },
   { path: '/app/reports', name: 'reports' },
   { path: '/app/reports/attendance', name: 'report-detail' },
+  { path: '/app/tracker', name: 'tracker' },
+  { path: '/app/tracker/all', name: 'tracker-class' },
   { path: '/app/settings', name: 'settings' },
 ];
 
@@ -194,6 +196,15 @@ test('@aaa signed-in AAA routes have no serious/critical axe violations', async 
     await runReport.click();
     await page.waitForTimeout(500);
     await expectNoBlockingViolations(page, 'report-detail-signed-in');
+  }
+
+  await clickAppNav(page, /pass tracker|traciwr pass|pass тракер/i);
+  await expectNoBlockingViolations(page, 'tracker-signed-in');
+  const openTracker = page.getByRole('link', { name: /open class tracker|agor traciwr dosbarth|abrir seguimiento de clase|отвори клас тракер|all eyfs/i }).first();
+  if (await openTracker.count()) {
+    await openTracker.click();
+    await page.waitForTimeout(500);
+    await expectNoBlockingViolations(page, 'tracker-class-signed-in');
   }
 
   await clickAppNav(page, /settings|gosodiadau|configuración|настройки/i);

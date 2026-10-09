@@ -1,0 +1,158 @@
+@page "/app/tracker"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["TrackerTitle"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["TrackerTitle"]</h1>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else
+    {
+        @if (!string.IsNullOrEmpty(savedMessage))
+        {
+            <div class="success-banner" role="status">@savedMessage</div>
+        }
+
+        <p>
+            <FluentAnchorButton Appearance="ButtonAppearance.Outline" Href="/app/tracker/all">@L["AllPrimaryPupils"]</FluentAnchorButton>
+            <button type="button" class="action-btn" disabled="@busy" @onclick="IngestAsync">@L["IngestAssessments"]</button>
+        </p>
+
+        @if (gaps.Count > 0)
+        {
+            <h2>@L["TrackerGaps"]</h2>
+            <table class="data-table">
+                <caption class="visually-hidden">@L["TrackerGaps"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["FamilyName"]</th>
+                        <th scope="col">@L["GivenName"]</th>
+                        <th scope="col">@L["YearGroup"]</th>
+                        <th scope="col">@L["TrackerGaps"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var gap in gaps)
+                    {
+                        <tr>
+                            <td>@gap.FamilyName</td>
+                            <td>@gap.GivenName</td>
+                            <td>@gap.YearGroup</td>
+                            <td>@string.Join(", ", gap.GapSubjects.Select(s => L[TrackerUi.SubjectKey(s)].Value))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <h2>@L["Groups"]</h2>
+        @if (classes.Count == 0)
+        {
+            <p>@L["NoTrackerClasses"]</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["Groups"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["GroupName"]</th>
+                        <th scope="col">@L["YearGroup"]</th>
+                        <th scope="col">@L["Members"]</th>
+                        <th scope="col">@L["OpenClassTracker"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var group in classes)
+                    {
+                        <tr>
+                            <td>@group.Name</td>
+                            <td>@group.YearGroup</td>
+                            <td>@group.MemberCount</td>
+                            <td>
+                                <a href="@($"/app/tracker/{group.Id}")">@L["OpenClassTracker"]</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+</section>
+
+@code {
+    private readonly List<TrackerClassSummaryDto> classes = [];
+    private readonly List<TrackerGapDto> gaps = [];
+    private string? errorMessage;
+    private string? savedMessage;
+    private bool loading = true;
+    private bool busy;
+
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login?tenant=oak"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        var classResult = await Api.GetAsync<List<TrackerClassSummaryDto>>("/api/v1/tracker/classes");
+        var gapResult = await Api.GetAsync<List<TrackerGapDto>>("/api/v1/tracker/gaps");
+        loading = false;
+        if (!classResult.Succeeded || classResult.Value is null)
+        {
+            errorMessage = classResult.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        classes.AddRange(classResult.Value);
+        if (gapResult.Succeeded && gapResult.Value is not null)
+        {
+            gaps.AddRange(gapResult.Value);
+        }
+    }
+
+    private async Task IngestAsync()
+    {
+        busy = true;
+        savedMessage = null;
+        var result = await Api.PostAsync<TrackerIngestResultDto>("/api/v1/tracker/ingest", new { });
+        busy = false;
+        if (!result.Succeeded)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        savedMessage = L["IngestComplete"].Value;
+        gaps.Clear();
+        var gapResult = await Api.GetAsync<List<TrackerGapDto>>("/api/v1/tracker/gaps");
+        if (gapResult.Succeeded && gapResult.Value is not null)
+        {
+            gaps.AddRange(gapResult.Value);
+        }
+    }
+}

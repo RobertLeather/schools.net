@@ -226,4 +226,46 @@
   <data name="ReportMatSummary" xml:space="preserve"><value>MAT summary</value></data>
   <data name="RecentReportRuns" xml:space="preserve"><value>Recent runs</value></data>
   <data name="IncludedSensitiveFields" xml:space="preserve"><value>This run includes SEND flags for authorised roles. Safeguarding notes are never included.</value></data>
+  <data name="NavTracker" xml:space="preserve"><value>PASS Tracker</value></data>
+  <data name="TrackerTitle" xml:space="preserve"><value>PASS Tracker</value></data>
+  <data name="TrackerClass" xml:space="preserve"><value>Class tracker</value></data>
+  <data name="TrackerGaps" xml:space="preserve"><value>Below expected</value></data>
+  <data name="TrackerGapPupils" xml:space="preserve"><value>Pupils below expected</value></data>
+  <data name="IngestAssessments" xml:space="preserve"><value>Feed MIS assessments</value></data>
+  <data name="IngestComplete" xml:space="preserve"><value>MIS assessments fed into Tracker.</value></data>
+  <data name="FormativeSaved" xml:space="preserve"><value>Formative judgement saved.</value></data>
+  <data name="Term" xml:space="preserve"><value>Term</value></data>
+  <data name="TermAutumn" xml:space="preserve"><value>Autumn</value></data>
+  <data name="TermSpring" xml:space="preserve"><value>Spring</value></data>
+  <data name="TermSummer" xml:space="preserve"><value>Summer</value></data>
+  <data name="Outcome" xml:space="preserve"><value>Outcome</value></data>
+  <data name="OutcomeBelow" xml:space="preserve"><value>Below</value></data>
+  <data name="OutcomeWorkingTowards" xml:space="preserve"><value>Working towards</value></data>
+  <data name="OutcomeExpected" xml:space="preserve"><value>Expected</value></data>
+  <data name="OutcomeGreaterDepth" xml:space="preserve"><value>Greater depth</value></data>
+  <data name="SubjectReading" xml:space="preserve"><value>Reading</value></data>
+  <data name="SubjectWriting" xml:space="preserve"><value>Writing</value></data>
+  <data name="SubjectMaths" xml:space="preserve"><value>Maths</value></data>
+  <data name="SubjectPhonics" xml:space="preserve"><value>Phonics</value></data>
+  <data name="SourceFormative" xml:space="preserve"><value>Formative</value></data>
+  <data name="SourceStatutory" xml:space="preserve"><value>MIS feed</value></data>
+  <data name="OpenClassTracker" xml:space="preserve"><value>Open class tracker</value></data>
+  <data name="AllPrimaryPupils" xml:space="preserve"><value>All EYFS–KS2 pupils</value></data>
+  <data name="RoleHomeTitle" xml:space="preserve"><value>Your home</value></data>
+  <data name="RoleViewTeacher" xml:space="preserve"><value>Classroom teacher</value></data>
+  <data name="RoleViewSbm" xml:space="preserve"><value>School business manager</value></data>
+  <data name="RoleViewSlt" xml:space="preserve"><value>Headteacher / SLT</value></data>
+  <data name="RoleViewMat" xml:space="preserve"><value>MAT leader</value></data>
+  <data name="RoleViewStaff" xml:space="preserve"><value>Staff</value></data>
+  <data name="OpenIncidents" xml:space="preserve"><value>Open incidents</value></data>
+  <data name="PrimaryPupils" xml:space="preserve"><value>Primary pupils</value></data>
+  <data name="MetricValue" xml:space="preserve"><value>Value</value></data>
+  <data name="CensusOutstanding" xml:space="preserve"><value>Census outstanding</value></data>
+  <data name="FsmEligible" xml:space="preserve"><value>FSM / UIFSM</value></data>
+  <data name="TrustSchools" xml:space="preserve"><value>Trust schools</value></data>
+  <data name="TrackerGapAlert" xml:space="preserve"><value>Below expected progress</value></data>
+  <data name="CensusOutstandingAlert" xml:space="preserve"><value>Census returns still open</value></data>
+  <data name="PersistentAbsenceAlert" xml:space="preserve"><value>Persistent absence</value></data>
+  <data name="OpenIncidentsAlert" xml:space="preserve"><value>Open behaviour incidents</value></data>
+  <data name="NoTrackerClasses" xml:space="preserve"><value>No EYFS–KS2 classes to track.</value></data>
 </root>

@@ -105,7 +105,7 @@ Do not introduce a second application language for the website or API. Stick to 
 | **1** | Core MIS — attendance & behaviour | Daily registers, trends/intervention signals, behaviour incidents; SEND/safeguarding fields with behaviour | **Done** |
 | **2** | Core MIS — meals & statutory | Meal register/eligibility; School Census & SWF Census collect/validate/submit; statutory assessments; CTF/S2S | Not started |
 | **3** | Core MIS — reporting | Operational and decision-making reports over MIS data | **Done** |
-| **4** | Primary components | PASS Tracker (EYFS–KS2), MIS→Tracker assessment feed, role views (teacher, SBM, SLT, MAT) | Not started |
+| **4** | Primary components | PASS Tracker (EYFS–KS2), MIS→Tracker assessment feed, role views (teacher, SBM, SLT, MAT) | **Done** |
 | **5** | Secondary components | PASS Analytics (KS3–5), Pupil Progress; secondary MIS essentials with early adopters | Not started |
 | **6** | Engagement & operations | School Website (DfE-compliant), Communicate (TheHub), Events, PASS Observe, MAT dashboards | Not started |
 | **Later** | Out of scope | Education App / Parent App; PostgreSQL HA / resilient topology | Out of scope |
@@ -296,21 +296,23 @@ Design and Fluent UI usage must support keyboard access, visible focus, labelled
 
 ### 5.10 PASS Tracker — primary (Phase 4)
 
-| ID | Requirement | Pri | Phase | Acceptance |
-| --- | --- | --- | --- | --- |
-| PT-01 | EYFS–KS2 tracker | Must | 4 | Assessment and progress tracking across year groups EYFS to KS2 |
-| PT-02 | Early gap identification | Must | 4 | Surfaces pupils/groups below expected progress for intervention |
-| PT-03 | MIS assessment feed | Must | 4 | Statutory/MIS assessment data flows into Tracker (ASM-03); no re-key for those items |
-| PT-04 | Teacher workflow | Must | 4 | Classroom teacher can view class trackers and update formative judgements as designed |
+| ID | Requirement | Pri | Phase | Status | Acceptance |
+| --- | --- | --- | --- | --- | --- |
+| PT-01 | EYFS–KS2 tracker | Must | 4 | Done | Assessment and progress tracking across year groups EYFS to KS2 |
+| PT-02 | Early gap identification | Must | 4 | Done | Surfaces pupils/groups below expected progress for intervention |
+| PT-03 | MIS assessment feed | Must | 4 | Done | Statutory/MIS assessment data flows into Tracker (ASM-03); no re-key for those items |
+| PT-04 | Teacher workflow | Must | 4 | Done | Classroom teacher can view class trackers and update formative judgements as designed |
 
 ### 5.11 Role views (Phase 4)
 
-| ID | Requirement | Pri | Phase | Acceptance |
-| --- | --- | --- | --- | --- |
-| ROLE-01 | Classroom teacher | Must | 4 | Registers, behaviour, pupil records (teaching-appropriate), PASS Tracker class views |
-| ROLE-02 | School business manager | Must | 4 | Returns, admin, meals eligibility, census/SWF workspaces |
-| ROLE-03 | Headteacher / SLT | Must | 4 | Whole-school attendance/behaviour/assessment summaries and alerts |
-| ROLE-04 | MAT leaders | Must | 4 | Cross-school read of approved aggregates (detail rules documented) |
+| ID | Requirement | Pri | Phase | Status | Acceptance |
+| --- | --- | --- | --- | --- | --- |
+| ROLE-01 | Classroom teacher | Must | 4 | Done | Registers, behaviour, pupil records (teaching-appropriate), PASS Tracker class views |
+| ROLE-02 | School business manager | Must | 4 | Done | Returns, admin, meals eligibility, census/SWF workspaces |
+| ROLE-03 | Headteacher / SLT | Must | 4 | Done | Whole-school attendance/behaviour/assessment summaries and alerts |
+| ROLE-04 | MAT leaders | Must | 4 | Done | Cross-school read of approved aggregates (detail rules documented) |
+
+MAT leader home returns per-school pupil counts, attendance rate, open incident counts, and PASS Tracker gap counts. It does not include pupil names, safeguarding note bodies, or other-school record detail. The signed-in school database still scopes that leader's own PASS Tracker.
 
 ### 5.12 Secondary components (Phase 5)
 
@@ -490,9 +492,9 @@ Phase 0 remaining foundation work (live OIDC and EF migrations) is on branch `ph
 
 ### Phase 4 — Primary components
 
-- [ ] PASS Tracker covers EYFS–KS2 with gap identification
-- [ ] MIS assessment data feeds Tracker
-- [ ] Teacher, SBM, SLT, and MAT leader role views delivered
+- [x] PASS Tracker covers EYFS–KS2 with gap identification
+- [x] MIS assessment data feeds Tracker
+- [x] Teacher, SBM, SLT, and MAT leader role views delivered
 
 ### Phase 5 — Secondary components
 

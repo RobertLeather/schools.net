@@ -43,3 +43,23 @@ X-Session-Id: {{sessionId}}
 GET {{SchoolsNet.Api_HostAddress}}/api/v1/reports/slt-summary/export?from=2026-09-01&to=2026-10-08&format=csv
 X-Tenant-Slug: {{TenantSlug}}
 X-Session-Id: {{sessionId}}
+
+### Role home (ROLE-01–04)
+GET {{SchoolsNet.Api_HostAddress}}/api/v1/home
+X-Tenant-Slug: {{TenantSlug}}
+X-Session-Id: {{sessionId}}
+
+### PASS Tracker classes (PT-01)
+GET {{SchoolsNet.Api_HostAddress}}/api/v1/tracker/classes
+X-Tenant-Slug: {{TenantSlug}}
+X-Session-Id: {{sessionId}}
+
+### PASS Tracker gaps (PT-02)
+GET {{SchoolsNet.Api_HostAddress}}/api/v1/tracker/gaps
+X-Tenant-Slug: {{TenantSlug}}
+X-Session-Id: {{sessionId}}
+
+### Ingest MIS assessments (PT-03 / ASM-03)
+POST {{SchoolsNet.Api_HostAddress}}/api/v1/tracker/ingest
+X-Tenant-Slug: {{TenantSlug}}
+X-Session-Id: {{sessionId}}

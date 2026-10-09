@@ -10,6 +10,7 @@ using SchoolsNet.Application.Reporting;
 using SchoolsNet.Application.Safeguarding;
 using SchoolsNet.Application.Statutory;
 using SchoolsNet.Application.Tenancy;
+using SchoolsNet.Application.Tracker;
 using SchoolsNet.Application.Transfers;
 
 namespace SchoolsNet.Application.DependencyInjection;
@@ -113,6 +114,13 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ListRecentReportRunsHandler>();
         services.AddScoped<RunReportHandler>();
         services.AddScoped<ExportReportHandler>();
+
+        services.AddScoped<ListTrackerClassesHandler>();
+        services.AddScoped<GetTrackerClassHandler>();
+        services.AddScoped<GetTrackerGapsHandler>();
+        services.AddScoped<RecordFormativeJudgementHandler>();
+        services.AddScoped<IngestMisAssessmentsHandler>();
+        services.AddScoped<GetRoleHomeHandler>();
 
         return services;
     }

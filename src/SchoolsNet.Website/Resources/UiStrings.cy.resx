@@ -226,4 +226,46 @@
   <data name="ReportMatSummary" xml:space="preserve"><value>Crynodeb Ymddiriedolaeth</value></data>
   <data name="RecentReportRuns" xml:space="preserve"><value>Rhedegau diweddar</value></data>
   <data name="IncludedSensitiveFields" xml:space="preserve"><value>Mae'r rhediad hwn yn cynnwys flagiau AAA ar gyfer rolau awdurdodedig. Ni chynhwysir nodiadau diogelu byth.</value></data>
+  <data name="NavTracker" xml:space="preserve"><value>Traciwr PASS</value></data>
+  <data name="TrackerTitle" xml:space="preserve"><value>Traciwr PASS</value></data>
+  <data name="TrackerClass" xml:space="preserve"><value>Traciwr dosbarth</value></data>
+  <data name="TrackerGaps" xml:space="preserve"><value>Islaw'r disgwyl</value></data>
+  <data name="TrackerGapPupils" xml:space="preserve"><value>Disgyblion islaw'r disgwyl</value></data>
+  <data name="IngestAssessments" xml:space="preserve"><value>Bwydo asesiadau MIS</value></data>
+  <data name="IngestComplete" xml:space="preserve"><value>Bwydwyd asesiadau MIS i'r Traciwr.</value></data>
+  <data name="FormativeSaved" xml:space="preserve"><value>Cadwyd barn ffurfiannol.</value></data>
+  <data name="Term" xml:space="preserve"><value>Tymor</value></data>
+  <data name="TermAutumn" xml:space="preserve"><value>Hydref</value></data>
+  <data name="TermSpring" xml:space="preserve"><value>Gwanwyn</value></data>
+  <data name="TermSummer" xml:space="preserve"><value>Haf</value></data>
+  <data name="Outcome" xml:space="preserve"><value>Canlyniad</value></data>
+  <data name="OutcomeBelow" xml:space="preserve"><value>Islaw</value></data>
+  <data name="OutcomeWorkingTowards" xml:space="preserve"><value>Gweithio tuag at</value></data>
+  <data name="OutcomeExpected" xml:space="preserve"><value>Disgwyliedig</value></data>
+  <data name="OutcomeGreaterDepth" xml:space="preserve"><value>Dyfnder uwch</value></data>
+  <data name="SubjectReading" xml:space="preserve"><value>Darllen</value></data>
+  <data name="SubjectWriting" xml:space="preserve"><value>Ysgrifennu</value></data>
+  <data name="SubjectMaths" xml:space="preserve"><value>Mathemateg</value></data>
+  <data name="SubjectPhonics" xml:space="preserve"><value>Ffonig</value></data>
+  <data name="SourceFormative" xml:space="preserve"><value>Ffurfiannol</value></data>
+  <data name="SourceStatutory" xml:space="preserve"><value>Bwyd MIS</value></data>
+  <data name="OpenClassTracker" xml:space="preserve"><value>Agor traciwr dosbarth</value></data>
+  <data name="AllPrimaryPupils" xml:space="preserve"><value>Pob disgybl CYCA–CA2</value></data>
+  <data name="RoleHomeTitle" xml:space="preserve"><value>Eich cartref</value></data>
+  <data name="RoleViewTeacher" xml:space="preserve"><value>Athro dosbarth</value></data>
+  <data name="RoleViewSbm" xml:space="preserve"><value>Rheolwr busnes ysgol</value></data>
+  <data name="RoleViewSlt" xml:space="preserve"><value>Pennaeth / UGA</value></data>
+  <data name="RoleViewMat" xml:space="preserve"><value>Arweinydd ymddiriedolaeth</value></data>
+  <data name="RoleViewStaff" xml:space="preserve"><value>Staff</value></data>
+  <data name="OpenIncidents" xml:space="preserve"><value>Digwyddiadau agored</value></data>
+  <data name="PrimaryPupils" xml:space="preserve"><value>Disgyblion cynradd</value></data>
+  <data name="MetricValue" xml:space="preserve"><value>Gwerth</value></data>
+  <data name="CensusOutstanding" xml:space="preserve"><value>Cyfrifiad heb ei gyflwyno</value></data>
+  <data name="FsmEligible" xml:space="preserve"><value>PRD / PRD cyffredinol</value></data>
+  <data name="TrustSchools" xml:space="preserve"><value>Ysgolion yr ymddiriedolaeth</value></data>
+  <data name="TrackerGapAlert" xml:space="preserve"><value>Cynnydd islaw'r disgwyl</value></data>
+  <data name="CensusOutstandingAlert" xml:space="preserve"><value>Ffurflenni cyfrifiad yn dal ar agor</value></data>
+  <data name="PersistentAbsenceAlert" xml:space="preserve"><value>Absenoldeb parhaus</value></data>
+  <data name="OpenIncidentsAlert" xml:space="preserve"><value>Digwyddiadau ymddygiad agored</value></data>
+  <data name="NoTrackerClasses" xml:space="preserve"><value>Dim dosbarthiadau CYCA–CA2 i'w tracio.</value></data>
 </root>

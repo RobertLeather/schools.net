@@ -1,0 +1,176 @@
+@page "/app/tracker/all"
+@page "/app/tracker/{GroupId:guid}"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["TrackerClass"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@(grid?.TeachingGroupName ?? L["TrackerClass"].Value)</h1>
+    <p>
+        <FluentLink Href="/app/tracker">@L["BackToList"]</FluentLink>
+    </p>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else if (grid is not null)
+    {
+        @if (!string.IsNullOrEmpty(savedMessage))
+        {
+            <div class="success-banner" role="status">@savedMessage</div>
+        }
+
+        <form class="filter-row" @onsubmit="LoadAsync" @onsubmit:preventDefault="true">
+            <label>
+                <span>@L["AcademicYear"]</span>
+                <input type="text" @bind="academicYear" aria-label="@L["AcademicYear"]" required />
+            </label>
+            <label>
+                <span>@L["Term"]</span>
+                <select @bind="term" aria-label="@L["Term"]">
+                    <option value="autumn">@L["TermAutumn"]</option>
+                    <option value="spring">@L["TermSpring"]</option>
+                    <option value="summer">@L["TermSummer"]</option>
+                </select>
+            </label>
+            <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["ApplyFilters"]</button>
+        </form>
+
+        <p>@L["TrackerGapPupils"]: @grid.GapPupilCount</p>
+
+        @if (grid.Rows.Count == 0)
+        {
+            <p>@L["NoResults"]</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["TrackerClass"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["FamilyName"]</th>
+                        <th scope="col">@L["GivenName"]</th>
+                        <th scope="col">@L["YearGroup"]</th>
+                        @foreach (var subject in grid.Subjects)
+                        {
+                            <th scope="col">@L[TrackerUi.SubjectKey(subject)]</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in grid.Rows)
+                    {
+                        <tr>
+                            <td>@row.FamilyName</td>
+                            <td>@row.GivenName</td>
+                            <td>@row.YearGroup</td>
+                            @foreach (var cell in row.Cells)
+                            {
+                                <td>
+                                    <label>
+                                        <span class="visually-hidden">@row.FamilyName @row.GivenName @L[TrackerUi.SubjectKey(cell.Subject)]</span>
+                                        <select aria-label="@($"{row.FamilyName}, {row.GivenName}: {L[TrackerUi.SubjectKey(cell.Subject)]}")"
+                                                @onchange="e => SaveAsync(row.PupilId, cell.Subject, e.Value?.ToString())">
+                                            <option value="" selected="@(string.IsNullOrEmpty(cell.Outcome))">—</option>
+                                            <option value="below" selected="@(cell.Outcome == "below")">@L["OutcomeBelow"]</option>
+                                            <option value="working_towards" selected="@(cell.Outcome == "working_towards")">@L["OutcomeWorkingTowards"]</option>
+                                            <option value="expected" selected="@(cell.Outcome == "expected")">@L["OutcomeExpected"]</option>
+                                            <option value="greater_depth" selected="@(cell.Outcome == "greater_depth")">@L["OutcomeGreaterDepth"]</option>
+                                        </select>
+                                    </label>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+</section>
+
+@code {
+    [Parameter]
+    public Guid GroupId { get; set; }
+
+    private TrackerGridDto? grid;
+    private string? errorMessage;
+    private string? savedMessage;
+    private bool loading = true;
+    private bool busy;
+    private string academicYear = "2026/2027";
+    private string term = "autumn";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var now = DateTime.UtcNow;
+        academicYear = now.Month >= 9 ? $"{now.Year}/{now.Year + 1}" : $"{now.Year - 1}/{now.Year}";
+        term = now.Month is >= 9 and <= 12 ? "autumn" : now.Month is >= 1 and <= 4 ? "spring" : "summer";
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        loading = true;
+        errorMessage = null;
+        var path = GroupId == Guid.Empty
+            ? $"/api/v1/tracker?academicYear={Uri.EscapeDataString(academicYear)}&term={Uri.EscapeDataString(term)}"
+            : $"/api/v1/tracker/classes/{GroupId}?academicYear={Uri.EscapeDataString(academicYear)}&term={Uri.EscapeDataString(term)}";
+        var result = await Api.GetAsync<TrackerGridDto>(path);
+        loading = false;
+        if (!result.Succeeded || result.Value is null)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        grid = result.Value;
+    }
+
+    private async Task SaveAsync(Guid pupilId, string subject, string? outcome)
+    {
+        if (string.IsNullOrWhiteSpace(outcome))
+        {
+            return;
+        }
+
+        busy = true;
+        savedMessage = null;
+        var result = await Api.PostAsync<TrackerJudgementDto>("/api/v1/tracker/judgements", new
+        {
+            pupilId,
+            subject,
+            academicYear,
+            term,
+            outcome
+        });
+        busy = false;
+        if (!result.Succeeded)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        savedMessage = L["FormativeSaved"].Value;
+        await LoadAsync();
+    }
+}

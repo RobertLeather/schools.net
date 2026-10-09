@@ -15,6 +15,7 @@ using SchoolsNet.Domain.People;
 using SchoolsNet.Domain.Ports;
 using SchoolsNet.Domain.Safeguarding;
 using SchoolsNet.Domain.Tenancy;
+using SchoolsNet.Domain.Tracker;
 using SchoolsNet.Infrastructure.Options;
 using SchoolsNet.Infrastructure.Persistence;
 
@@ -175,6 +176,7 @@ public sealed class DemoDataSeeder : IHostedService
 
         await SeedPhase1Async(db, tenant, admin.Id, cancellationToken);
         await SeedPhase2Async(db, tenant, admin.Id, cancellationToken);
+        await SeedPhase4Async(db, hasher, tenant, admin.Id, cancellationToken);
         await EnsureMatLeaderAsync(db, hasher, tenant, cancellationToken);
         await SeedSandboxIdpAsync(db, cancellationToken);
     }
@@ -534,6 +536,117 @@ public sealed class DemoDataSeeder : IHostedService
 
         await db.SaveChangesAsync(cancellationToken);
         _logger.LogInformation("Seeded Phase 2 meals and statutory demo data for {Slug}.", tenant.Slug.Value);
+    }
+
+    private async Task SeedPhase4Async(
+        SchoolDbContext db,
+        IPasswordHasher hasher,
+        Tenant tenant,
+        Guid adminUserId,
+        CancellationToken cancellationToken)
+    {
+        await EnsureRoleUserAsync(
+            db,
+            hasher,
+            tenant,
+            $"teacher@{tenant.Slug.Value}.schools.local",
+            $"{tenant.Name} Teacher",
+            RoleNames.Teacher,
+            cancellationToken);
+        await EnsureRoleUserAsync(
+            db,
+            hasher,
+            tenant,
+            $"sbm@{tenant.Slug.Value}.schools.local",
+            $"{tenant.Name} Business Manager",
+            RoleNames.SchoolBusinessManager,
+            cancellationToken);
+
+        if (await db.TrackerJudgements.AnyAsync(cancellationToken))
+        {
+            return;
+        }
+
+        var pupils = await db.Pupils.ToListAsync(cancellationToken);
+        var primary = pupils.Where(p => TrackerFramework.IsPrimaryYearGroup(p.YearGroup)).ToList();
+        if (primary.Count == 0)
+        {
+            return;
+        }
+
+        var statutory = await db.StatutoryAssessments.ToListAsync(cancellationToken);
+        var plan = TrackerIngestor.Plan(statutory, [], adminUserId);
+        foreach (var created in TrackerIngestor.ApplyInserts(plan))
+        {
+            db.TrackerJudgements.Add(created);
+        }
+
+        var year = TrackerCalendar.CurrentAcademicYear(DateTimeOffset.UtcNow);
+        var term = TrackerCalendar.CurrentTerm(DateTimeOffset.UtcNow);
+        var focus = primary[0];
+        db.TrackerJudgements.Add(TrackerJudgement.Record(
+            focus.Id,
+            TrackerSubjects.Reading,
+            year,
+            term,
+            TrackerOutcomes.Expected,
+            TrackerSources.Formative,
+            adminUserId));
+        db.TrackerJudgements.Add(TrackerJudgement.Record(
+            focus.Id,
+            TrackerSubjects.Writing,
+            year,
+            term,
+            TrackerOutcomes.WorkingTowards,
+            TrackerSources.Formative,
+            adminUserId));
+        db.TrackerJudgements.Add(TrackerJudgement.Record(
+            focus.Id,
+            TrackerSubjects.Maths,
+            year,
+            term,
+            TrackerOutcomes.Expected,
+            TrackerSources.Formative,
+            adminUserId));
+
+        if (primary.Count > 1)
+        {
+            var second = primary[1];
+            db.TrackerJudgements.Add(TrackerJudgement.Record(
+                second.Id,
+                TrackerSubjects.Maths,
+                year,
+                term,
+                TrackerOutcomes.Below,
+                TrackerSources.Formative,
+                adminUserId));
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        _logger.LogInformation("Seeded Phase 4 PASS Tracker demo data for {Slug}.", tenant.Slug.Value);
+    }
+
+    private async Task EnsureRoleUserAsync(
+        SchoolDbContext db,
+        IPasswordHasher hasher,
+        Tenant tenant,
+        string email,
+        string displayName,
+        string roleName,
+        CancellationToken cancellationToken)
+    {
+        if (await db.Users.AnyAsync(u => u.Email == email, cancellationToken))
+        {
+            return;
+        }
+
+        var user = UserAccount.CreateLocal(email, displayName, hasher.Hash(DemoPassword), preferredLanguage: "en");
+        db.Users.Add(user);
+        await db.SaveChangesAsync(cancellationToken);
+        var role = await db.Roles.FirstAsync(r => r.Name == roleName, cancellationToken);
+        db.UserRoles.Add(UserRoleAssignment.Create(user.Id, role.Id));
+        await db.SaveChangesAsync(cancellationToken);
+        _logger.LogInformation("Seeded {Role} user {Email} for {Slug}.", roleName, email, tenant.Slug.Value);
     }
 
     private async Task SeedSandboxIdpAsync(SchoolDbContext db, CancellationToken cancellationToken)

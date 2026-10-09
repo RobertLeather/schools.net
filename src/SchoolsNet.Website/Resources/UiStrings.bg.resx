@@ -226,4 +226,46 @@
   <data name="ReportMatSummary" xml:space="preserve"><value>Обобщение на МАТ</value></data>
   <data name="RecentReportRuns" xml:space="preserve"><value>Скорошни изпълнения</value></data>
   <data name="IncludedSensitiveFields" xml:space="preserve"><value>Това изпълнение включва SEND флагове за упълномощени роли. Бележките за закрила никога не се включват.</value></data>
+  <data name="NavTracker" xml:space="preserve"><value>PASS тракер</value></data>
+  <data name="TrackerTitle" xml:space="preserve"><value>PASS тракер</value></data>
+  <data name="TrackerClass" xml:space="preserve"><value>Клас тракер</value></data>
+  <data name="TrackerGaps" xml:space="preserve"><value>Под очакваното</value></data>
+  <data name="TrackerGapPupils" xml:space="preserve"><value>Ученици под очакваното</value></data>
+  <data name="IngestAssessments" xml:space="preserve"><value>Зареди MIS оценки</value></data>
+  <data name="IngestComplete" xml:space="preserve"><value>MIS оценките са заредени в тракера.</value></data>
+  <data name="FormativeSaved" xml:space="preserve"><value>Формативната оценка е записана.</value></data>
+  <data name="Term" xml:space="preserve"><value>Срок</value></data>
+  <data name="TermAutumn" xml:space="preserve"><value>Есен</value></data>
+  <data name="TermSpring" xml:space="preserve"><value>Пролет</value></data>
+  <data name="TermSummer" xml:space="preserve"><value>Лято</value></data>
+  <data name="Outcome" xml:space="preserve"><value>Резултат</value></data>
+  <data name="OutcomeBelow" xml:space="preserve"><value>Под</value></data>
+  <data name="OutcomeWorkingTowards" xml:space="preserve"><value>Към очакваното</value></data>
+  <data name="OutcomeExpected" xml:space="preserve"><value>Очаквано</value></data>
+  <data name="OutcomeGreaterDepth" xml:space="preserve"><value>По-високо ниво</value></data>
+  <data name="SubjectReading" xml:space="preserve"><value>Четене</value></data>
+  <data name="SubjectWriting" xml:space="preserve"><value>Писане</value></data>
+  <data name="SubjectMaths" xml:space="preserve"><value>Математика</value></data>
+  <data name="SubjectPhonics" xml:space="preserve"><value>Фонетика</value></data>
+  <data name="SourceFormative" xml:space="preserve"><value>Формативна</value></data>
+  <data name="SourceStatutory" xml:space="preserve"><value>MIS източник</value></data>
+  <data name="OpenClassTracker" xml:space="preserve"><value>Отвори клас тракер</value></data>
+  <data name="AllPrimaryPupils" xml:space="preserve"><value>Всички ученици EYFS–KS2</value></data>
+  <data name="RoleHomeTitle" xml:space="preserve"><value>Вашият начален екран</value></data>
+  <data name="RoleViewTeacher" xml:space="preserve"><value>Класен учител</value></data>
+  <data name="RoleViewSbm" xml:space="preserve"><value>Училищен бизнес мениджър</value></data>
+  <data name="RoleViewSlt" xml:space="preserve"><value>Директор / ръководство</value></data>
+  <data name="RoleViewMat" xml:space="preserve"><value>Ръководител на МАТ</value></data>
+  <data name="RoleViewStaff" xml:space="preserve"><value>Персонал</value></data>
+  <data name="OpenIncidents" xml:space="preserve"><value>Отворени инциденти</value></data>
+  <data name="PrimaryPupils" xml:space="preserve"><value>Начални ученици</value></data>
+  <data name="MetricValue" xml:space="preserve"><value>Стойност</value></data>
+  <data name="CensusOutstanding" xml:space="preserve"><value>Неподадено преброяване</value></data>
+  <data name="FsmEligible" xml:space="preserve"><value>FSM / UIFSM</value></data>
+  <data name="TrustSchools" xml:space="preserve"><value>Училища в доверието</value></data>
+  <data name="TrackerGapAlert" xml:space="preserve"><value>Напредък под очакваното</value></data>
+  <data name="CensusOutstandingAlert" xml:space="preserve"><value>Отворени декларации за преброяване</value></data>
+  <data name="PersistentAbsenceAlert" xml:space="preserve"><value>Устойчиво отсъствие</value></data>
+  <data name="OpenIncidentsAlert" xml:space="preserve"><value>Отворени поведенчески инциденти</value></data>
+  <data name="NoTrackerClasses" xml:space="preserve"><value>Няма класове EYFS–KS2 за проследяване.</value></data>
 </root>

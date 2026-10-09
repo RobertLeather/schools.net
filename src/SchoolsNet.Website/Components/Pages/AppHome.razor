@@ -1,11 +1,12 @@
 @page "/app"
 @inject IStringLocalizer<UiStrings> L
 @inject SessionState Session
+@inject ApiClient Api
 
-<PageTitle>@L["AppHomeWelcome"] — @L["AppTitle"]</PageTitle>
+<PageTitle>@L["RoleHomeTitle"] — @L["AppTitle"]</PageTitle>
 
 <section class="page-stack">
-    <h1>@L["AppHomeWelcome"]</h1>
+    <h1>@L["RoleHomeTitle"]</h1>
 
     @if (!Session.IsAuthenticated)
     {
@@ -16,32 +17,124 @@
             @L["NavLogin"]
         </FluentAnchorButton>
     }
-    else
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else if (home is not null)
     {
         <p>@L["SignedInAs"] <strong>@Session.DisplayName</strong> (@Session.Email)</p>
         @if (!string.IsNullOrEmpty(Session.TenantSlug))
         {
             <p><strong>@L["TenantLabel"]:</strong> @Session.TenantSlug</p>
         }
+        <p><strong>@L[TrackerUi.RoleViewKey(home.RoleView)]</strong></p>
+
         <div class="demo-links">
-            <FluentAnchorButton Appearance="ButtonAppearance.Outline" Href="/app/pupils">@L["NavPupils"]</FluentAnchorButton>
-            <FluentAnchorButton Appearance="ButtonAppearance.Outline" Href="/app/contacts">@L["NavContacts"]</FluentAnchorButton>
-            <FluentAnchorButton Appearance="ButtonAppearance.Outline" Href="/app/staff">@L["NavStaff"]</FluentAnchorButton>
-            <FluentAnchorButton Appearance="ButtonAppearance.Outline" Href="/app/attendance">@L["NavAttendance"]</FluentAnchorButton>
-            <FluentAnchorButton Appearance="ButtonAppearance.Outline" Href="/app/behaviour">@L["NavBehaviour"]</FluentAnchorButton>
-            <FluentAnchorButton Appearance="ButtonAppearance.Outline" Href="/app/meals">@L["NavMeals"]</FluentAnchorButton>
-            <FluentAnchorButton Appearance="ButtonAppearance.Outline" Href="/app/returns">@L["NavReturns"]</FluentAnchorButton>
-            <FluentAnchorButton Appearance="ButtonAppearance.Outline" Href="/app/assessments">@L["NavAssessments"]</FluentAnchorButton>
-            <FluentAnchorButton Appearance="ButtonAppearance.Outline" Href="/app/transfers">@L["NavTransfers"]</FluentAnchorButton>
-            <FluentAnchorButton Appearance="ButtonAppearance.Outline" Href="/app/reports">@L["NavReports"]</FluentAnchorButton>
-            <FluentAnchorButton Appearance="ButtonAppearance.Outline" Href="/app/settings">@L["NavSettings"]</FluentAnchorButton>
+            @foreach (var link in home.Links)
+            {
+                <FluentAnchorButton Appearance="ButtonAppearance.Outline" Href="@link.Href">@L[link.Key]</FluentAnchorButton>
+            }
         </div>
+
+        @if (home.Metrics.Count > 0)
+        {
+            <h2>@L[TrackerUi.RoleViewKey(home.RoleView)]</h2>
+            <table class="data-table">
+                <caption class="visually-hidden">@L[TrackerUi.RoleViewKey(home.RoleView)]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["Status"]</th>
+                        <th scope="col">@L["MetricValue"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var metric in home.Metrics)
+                    {
+                        <tr>
+                            <td>@L[metric.Key]</td>
+                            <td>@metric.Value</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        @if (home.Alerts.Count > 0)
+        {
+            <h2>@L["Interventions"]</h2>
+            <ul>
+                @foreach (var alert in home.Alerts)
+                {
+                    <li>@L[alert.Key]: @alert.Detail</li>
+                }
+            </ul>
+        }
+
+        @if (home.TrustSchools.Count > 0)
+        {
+            <h2>@L["TrustSchools"]</h2>
+            <table class="data-table">
+                <caption class="visually-hidden">@L["TrustSchools"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["TenantLabel"]</th>
+                        <th scope="col">@L["PrimaryPupils"]</th>
+                        <th scope="col">@L["AttendanceRate"]</th>
+                        <th scope="col">@L["OpenIncidents"]</th>
+                        <th scope="col">@L["TrackerGapPupils"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var school in home.TrustSchools)
+                    {
+                        <tr>
+                            <td>@school.Name (@school.Slug)</td>
+                            <td>@school.PupilCount</td>
+                            <td>@school.AttendanceRate.ToString("P1")</td>
+                            <td>@school.OpenIncidents</td>
+                            <td>@school.GapPupilCount</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
     }
 </section>
 
 @code {
+    private RoleHomeDto? home;
+    private string? errorMessage;
+    private bool loading = true;
+
     private string LoginHref =>
         string.IsNullOrEmpty(Session.TenantSlug)
             ? "/login?tenant=oak"
             : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        var result = await Api.GetAsync<RoleHomeDto>("/api/v1/home");
+        loading = false;
+        if (!result.Succeeded || result.Value is null)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        home = result.Value;
+    }
 }
