@@ -66,4 +66,58 @@ public static class AccessPolicies
         roles.Any(r =>
             string.Equals(r, RoleNames.PlatformOperator, StringComparison.OrdinalIgnoreCase)
             || string.Equals(r, RoleNames.MatLeader, StringComparison.OrdinalIgnoreCase));
+
+    public static bool CanViewTracker(IEnumerable<string> roles) => CanTakeRegister(roles);
+
+    public static bool CanUpdateFormativeJudgements(IEnumerable<string> roles) =>
+        roles.Any(r =>
+            string.Equals(r, RoleNames.PlatformOperator, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(r, RoleNames.Headteacher, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(r, RoleNames.Slt, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(r, RoleNames.Teacher, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(r, RoleNames.SenCo, StringComparison.OrdinalIgnoreCase));
+
+    public static bool CanViewSltHome(IEnumerable<string> roles) => CanRunDecisionReports(roles);
+
+    public static bool CanViewSbmHome(IEnumerable<string> roles) =>
+        roles.Any(r =>
+            string.Equals(r, RoleNames.PlatformOperator, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(r, RoleNames.Headteacher, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(r, RoleNames.SchoolBusinessManager, StringComparison.OrdinalIgnoreCase));
+
+    public static bool CanViewMatHome(IEnumerable<string> roles) => CanRunMatReports(roles);
+
+    public static string PrimaryRoleView(IEnumerable<string> roles)
+    {
+        if (CanViewMatHome(roles))
+        {
+            return RoleViews.Mat;
+        }
+
+        if (CanViewSltHome(roles))
+        {
+            return RoleViews.Slt;
+        }
+
+        if (roles.Any(r => string.Equals(r, RoleNames.SchoolBusinessManager, StringComparison.OrdinalIgnoreCase)))
+        {
+            return RoleViews.Sbm;
+        }
+
+        if (CanTakeRegister(roles))
+        {
+            return RoleViews.Teacher;
+        }
+
+        return RoleViews.Staff;
+    }
+}
+
+public static class RoleViews
+{
+    public const string Teacher = "teacher";
+    public const string Sbm = "sbm";
+    public const string Slt = "slt";
+    public const string Mat = "mat";
+    public const string Staff = "staff";
 }

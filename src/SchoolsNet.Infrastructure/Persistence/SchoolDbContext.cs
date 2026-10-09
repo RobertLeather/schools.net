@@ -11,6 +11,7 @@ using SchoolsNet.Domain.Organisation;
 using SchoolsNet.Domain.People;
 using SchoolsNet.Domain.Reporting;
 using SchoolsNet.Domain.Safeguarding;
+using SchoolsNet.Domain.Tracker;
 using SchoolsNet.Domain.Statutory;
 using SchoolsNet.Domain.Transfers;
 
@@ -95,6 +96,8 @@ public sealed class SchoolDbContext : DbContext
     public DbSet<S2STransfer> S2STransfers => Set<S2STransfer>();
 
     public DbSet<ReportRun> ReportRuns => Set<ReportRun>();
+
+    public DbSet<TrackerJudgement> TrackerJudgements => Set<TrackerJudgement>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -748,6 +751,27 @@ public sealed class SchoolDbContext : DbContext
             b.Property(x => x.RunAt).IsRequired();
             b.HasIndex(x => x.RunAt);
             b.Ignore(x => x.DomainEvents);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<TrackerJudgement>(b =>
+        {
+            b.ToTable("tracker_judgements");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.PupilId).IsRequired();
+            b.Property(x => x.Subject).HasMaxLength(32).IsRequired();
+            b.Property(x => x.AcademicYear).HasMaxLength(16).IsRequired();
+            b.Property(x => x.Term).HasMaxLength(16).IsRequired();
+            b.Property(x => x.Outcome).HasMaxLength(32).IsRequired();
+            b.Property(x => x.Source).HasMaxLength(16).IsRequired();
+            b.Property(x => x.StatutoryResultId);
+            b.Property(x => x.RecordedByUserId).IsRequired();
+            b.Property(x => x.RecordedAt).IsRequired();
+            b.Property(x => x.UpdatedAt).IsRequired();
+            b.HasIndex(x => new { x.PupilId, x.Subject, x.AcademicYear, x.Term }).IsUnique();
+            b.Ignore(x => x.DomainEvents);
+            b.Ignore(x => x.IsGap);
             b.UsePropertyAccessMode(PropertyAccessMode.Field);
         });
     }

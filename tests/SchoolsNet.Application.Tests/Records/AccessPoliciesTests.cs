@@ -19,6 +19,9 @@ public sealed class AccessPoliciesTests
         Assert.False(AccessPolicies.CanWorkCensus(roles));
         Assert.False(AccessPolicies.CanTransferPupils(roles));
         Assert.True(AccessPolicies.CanRecordAssessment(roles));
+        Assert.True(AccessPolicies.CanViewTracker(roles));
+        Assert.True(AccessPolicies.CanUpdateFormativeJudgements(roles));
+        Assert.Equal(RoleViews.Teacher, AccessPolicies.PrimaryRoleView(roles));
     }
 
     [Fact]
@@ -30,6 +33,10 @@ public sealed class AccessPoliciesTests
         Assert.True(AccessPolicies.CanWorkCensus([RoleNames.SchoolBusinessManager]));
         Assert.True(AccessPolicies.CanTransferPupils([RoleNames.Headteacher]));
         Assert.True(AccessPolicies.CanSubmitStatutory([RoleNames.Slt]));
+        Assert.Equal(RoleViews.Slt, AccessPolicies.PrimaryRoleView([RoleNames.Headteacher]));
+        Assert.Equal(RoleViews.Sbm, AccessPolicies.PrimaryRoleView([RoleNames.SchoolBusinessManager]));
+        Assert.Equal(RoleViews.Mat, AccessPolicies.PrimaryRoleView([RoleNames.MatLeader]));
+        Assert.False(AccessPolicies.CanUpdateFormativeJudgements([RoleNames.SchoolBusinessManager]));
     }
 
     [Fact]

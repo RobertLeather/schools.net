@@ -146,6 +146,26 @@ internal static class RequestGuard
         return null;
     }
 
+    public static async Task<Result?> TrackerAsync(
+        ICurrentTenant tenant,
+        ICurrentUser user,
+        IModuleRepository modules,
+        CancellationToken cancellationToken)
+    {
+        var ready = Ready(tenant, user);
+        if (ready is not null)
+        {
+            return ready;
+        }
+
+        if (!await modules.IsEnabledAsync(ModuleRegistration.PassTracker, cancellationToken))
+        {
+            return Result.Failure(AppErrorCodes.Forbidden, "PASS Tracker module is not enabled.");
+        }
+
+        return null;
+    }
+
     public static Result? Ready(ICurrentTenant tenant, ICurrentUser user)
     {
         if (!tenant.IsResolved)

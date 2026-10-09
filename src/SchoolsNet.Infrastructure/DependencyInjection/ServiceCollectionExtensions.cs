@@ -84,7 +84,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICtfImportRepository, CtfImportRepository>();
         services.AddScoped<IS2STransferRepository, S2STransferRepository>();
         services.AddScoped<IReportRunRepository, ReportRunRepository>();
+        services.AddScoped<ITrackerJudgementRepository, TrackerJudgementRepository>();
         services.AddScoped<IMatSchoolSnapshotReader, MatSchoolSnapshotReader>();
+        services.AddScoped<IMatTrackerSnapshotReader, MatTrackerSnapshotReader>();
         services.AddScoped<IModuleRepository, ModuleRepository>();
         services.AddScoped<ISchoolDbProvisioner, SchoolDbProvisioner>();
 

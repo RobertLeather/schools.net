@@ -226,4 +226,46 @@
   <data name="ReportMatSummary" xml:space="preserve"><value>Resumen del MAT</value></data>
   <data name="RecentReportRuns" xml:space="preserve"><value>Ejecuciones recientes</value></data>
   <data name="IncludedSensitiveFields" xml:space="preserve"><value>Esta ejecución incluye indicadores SEND para roles autorizados. Las notas de salvaguarda nunca se incluyen.</value></data>
+  <data name="NavTracker" xml:space="preserve"><value>PASS Tracker</value></data>
+  <data name="TrackerTitle" xml:space="preserve"><value>PASS Tracker</value></data>
+  <data name="TrackerClass" xml:space="preserve"><value>Seguimiento de clase</value></data>
+  <data name="TrackerGaps" xml:space="preserve"><value>Por debajo de lo esperado</value></data>
+  <data name="TrackerGapPupils" xml:space="preserve"><value>Alumnos por debajo de lo esperado</value></data>
+  <data name="IngestAssessments" xml:space="preserve"><value>Importar evaluaciones del MIS</value></data>
+  <data name="IngestComplete" xml:space="preserve"><value>Las evaluaciones del MIS se han incorporado al Tracker.</value></data>
+  <data name="FormativeSaved" xml:space="preserve"><value>Juicio formativo guardado.</value></data>
+  <data name="Term" xml:space="preserve"><value>Trimestre</value></data>
+  <data name="TermAutumn" xml:space="preserve"><value>Otoño</value></data>
+  <data name="TermSpring" xml:space="preserve"><value>Primavera</value></data>
+  <data name="TermSummer" xml:space="preserve"><value>Verano</value></data>
+  <data name="Outcome" xml:space="preserve"><value>Resultado</value></data>
+  <data name="OutcomeBelow" xml:space="preserve"><value>Por debajo</value></data>
+  <data name="OutcomeWorkingTowards" xml:space="preserve"><value>En camino</value></data>
+  <data name="OutcomeExpected" xml:space="preserve"><value>Esperado</value></data>
+  <data name="OutcomeGreaterDepth" xml:space="preserve"><value>Mayor profundidad</value></data>
+  <data name="SubjectReading" xml:space="preserve"><value>Lectura</value></data>
+  <data name="SubjectWriting" xml:space="preserve"><value>Escritura</value></data>
+  <data name="SubjectMaths" xml:space="preserve"><value>Matemáticas</value></data>
+  <data name="SubjectPhonics" xml:space="preserve"><value>Fonética</value></data>
+  <data name="SourceFormative" xml:space="preserve"><value>Formativo</value></data>
+  <data name="SourceStatutory" xml:space="preserve"><value>Fuente MIS</value></data>
+  <data name="OpenClassTracker" xml:space="preserve"><value>Abrir seguimiento de clase</value></data>
+  <data name="AllPrimaryPupils" xml:space="preserve"><value>Todo el alumnado de EYFS–KS2</value></data>
+  <data name="RoleHomeTitle" xml:space="preserve"><value>Tu inicio</value></data>
+  <data name="RoleViewTeacher" xml:space="preserve"><value>Docente de aula</value></data>
+  <data name="RoleViewSbm" xml:space="preserve"><value>Gestor económico</value></data>
+  <data name="RoleViewSlt" xml:space="preserve"><value>Dirección / SLT</value></data>
+  <data name="RoleViewMat" xml:space="preserve"><value>Líder del MAT</value></data>
+  <data name="RoleViewStaff" xml:space="preserve"><value>Personal</value></data>
+  <data name="OpenIncidents" xml:space="preserve"><value>Incidentes abiertos</value></data>
+  <data name="PrimaryPupils" xml:space="preserve"><value>Alumnado de primaria</value></data>
+  <data name="MetricValue" xml:space="preserve"><value>Valor</value></data>
+  <data name="CensusOutstanding" xml:space="preserve"><value>Censo pendiente</value></data>
+  <data name="FsmEligible" xml:space="preserve"><value>FSM / UIFSM</value></data>
+  <data name="TrustSchools" xml:space="preserve"><value>Escuelas del trust</value></data>
+  <data name="TrackerGapAlert" xml:space="preserve"><value>Progreso por debajo de lo esperado</value></data>
+  <data name="CensusOutstandingAlert" xml:space="preserve"><value>Declaraciones de censo aún abiertas</value></data>
+  <data name="PersistentAbsenceAlert" xml:space="preserve"><value>Ausencia persistente</value></data>
+  <data name="OpenIncidentsAlert" xml:space="preserve"><value>Incidentes de conducta abiertos</value></data>
+  <data name="NoTrackerClasses" xml:space="preserve"><value>No hay clases EYFS–KS2 para seguir.</value></data>
 </root>

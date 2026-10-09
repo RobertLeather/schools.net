@@ -47,6 +47,7 @@ public sealed class ModuleRegistration : Entity
     public const string Assessments = "assessments";
     public const string Transfers = "transfers";
     public const string Reporting = "reporting";
+    public const string PassTracker = "pass-tracker";
 
     public static IReadOnlyList<ModuleRegistration> SeedBuiltIn() =>
     [
@@ -58,7 +59,8 @@ public sealed class ModuleRegistration : Entity
         Create(Census, "Census", isEnabled: true),
         Create(Assessments, "Assessments", isEnabled: true),
         Create(Transfers, "Transfers", isEnabled: true),
-        Create(Reporting, "Reporting", isEnabled: true)
+        Create(Reporting, "Reporting", isEnabled: true),
+        Create(PassTracker, "PASS Tracker", isEnabled: true)
     ];
 
     public void Enable() => IsEnabled = true;

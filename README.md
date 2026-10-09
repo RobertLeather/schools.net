@@ -45,6 +45,8 @@ Demo tenants (separate school databases):
 | Slug | Database | Sign-in form | Sandbox IdP |
 | --- | --- | --- | --- |
 | `oak` | `school_oak` | `admin@oak.schools.local` / `ChangeMe!123` | same email / `Passw0rd!` |
+| `oak` (teacher) | `school_oak` | `teacher@oak.schools.local` / `ChangeMe!123` | — |
+| `oak` (SBM) | `school_oak` | `sbm@oak.schools.local` / `ChangeMe!123` | — |
 | `oak` (MAT leader) | `school_oak` | `mat@oak.schools.local` / `ChangeMe!123` | — |
 | `river` | `school_river` | `admin@river.schools.local` / `ChangeMe!123` | same email / `Passw0rd!` |
 
@@ -87,7 +89,7 @@ The API uses `localhost:5432` (platform DB) and `localhost:6379` (Redis) from `s
 
 ## Website shell
 
-Layout lives in `src/SchoolsNet.Website/Components/Layout/MainLayout.razor`. A fixed top status bar (`header.app-header`) shows the schools.net heading on the left and language plus sign-in/out on the right. Navigation is a left sidebar (`aside#app-sidebar`) with a `nav` landmark (Home, Pupils, Contacts, Staff, Attendance, Behaviour, Meals, Returns, Assessments, Transfers, Reports, Settings) and a skip link.
+Layout lives in `src/SchoolsNet.Website/Components/Layout/MainLayout.razor`. A fixed top status bar (`header.app-header`) shows the schools.net heading on the left and language plus sign-in/out on the right. Navigation is a left sidebar (`aside#app-sidebar`) with a `nav` landmark (Home, Pupils, Contacts, Staff, Attendance, Behaviour, Meals, Returns, Assessments, Transfers, Reports, PASS Tracker, Settings) and a skip link.
 
 - **Desktop:** the sidebar shows icon plus label. **Collapse navigation** reduces it to a 4.5rem icon rail; **Expand navigation** restores labels. The preference is stored in `localStorage` under `schoolsnet.navCollapsed`.
 - **Narrow viewports (max-width 720px):** a hamburger in the status bar opens a labelled drawer. The collapse control is hidden so the overlay always shows labels. Sign-in/out is an icon in the status bar.
@@ -146,6 +148,6 @@ podman exec -i schoolsnet-db psql -U schoolsnet school_oak < oak.bak
 
 ## Phase scope
 
-Implement only the phase named in the request. Spec: `requirements.md`. Current branch completes **Phase 3 — Reporting** (operational attendance/behaviour/meals/census-readiness reports, SLT and MAT decision summaries, CSV/PDF export, tenant and role scoping) on the Phase 0–2 foundation. Demo MAT `riverside` groups `oak` and `river`; sign in as `mat@oak.schools.local` / `ChangeMe!123` for the MAT summary. S2S credentials: `docs/runbooks/s2s.md`.
+Implement only the phase named in the request. Spec: `requirements.md`. Current branch completes **Phase 4 — Primary components** (PASS Tracker for EYFS–KS2, gap identification, MIS assessment feed, and teacher, SBM, headteacher/SLT, and MAT leader home dashboards) on the Phase 0–3 foundation. Demo users: `teacher@oak.schools.local`, `sbm@oak.schools.local`, `admin@oak.schools.local` (headteacher), and `mat@oak.schools.local`, all with `ChangeMe!123`. MAT `riverside` groups `oak` and `river`; the MAT home shows counts only. S2S credentials: `docs/runbooks/s2s.md`.
 
 School-schema upgrades: the API applies EF Core migrations to the platform catalog, then to every school database listed in the catalog (`SchemaMigrationHostedService`). New tenants are migrated in `ISchoolDbProvisioner`. Do not use `EnsureCreated` for production upgrades.
