@@ -1,0 +1,426 @@
+@page "/app/analytics"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["AnalyticsTitle"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["AnalyticsTitle"]</h1>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage) && snapshot is null)
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else if (snapshot is not null)
+    {
+        @if (!string.IsNullOrEmpty(savedMessage))
+        {
+            <div class="success-banner" role="status">@savedMessage</div>
+        }
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="error-banner" role="alert">@errorMessage</div>
+        }
+
+        <form @onsubmit="LoadAsync" @onsubmit:preventDefault="true">
+            <label>
+                <span>@L["AcademicYear"]</span>
+                <input type="text" @bind="academicYear" aria-label="@L["AcademicYear"]" required />
+            </label>
+            <label>
+                <span>@L["Checkpoint"]</span>
+                <select @bind="checkpoint" aria-label="@L["Checkpoint"]">
+                    <option value="autumn">@L["TermAutumn"]</option>
+                    <option value="spring">@L["TermSpring"]</option>
+                    <option value="summer">@L["TermSummer"]</option>
+                </select>
+            </label>
+            <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["ApplyFilters"]</button>
+        </form>
+
+        <p>@L["ProgressRate"]: @FormatRate(snapshot.ProgressRate)</p>
+
+        <h2>@L["KeyStage"]</h2>
+        <table class="data-table">
+            <caption class="visually-hidden">@L["AnalyticsTitle"]</caption>
+            <thead>
+                <tr>
+                    <th scope="col">@L["KeyStage"]</th>
+                    <th scope="col">@L["PupilCount"]</th>
+                    <th scope="col">@L["Subject"]</th>
+                    <th scope="col">@L["Assessed"]</th>
+                    <th scope="col">@L["OnTrackOrAbove"]</th>
+                    <th scope="col">@L["BelowTarget"]</th>
+                    <th scope="col">@L["WellBelowTarget"]</th>
+                    <th scope="col">@L["ProgressRate"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var stage in snapshot.KeyStages)
+                {
+                    @if (stage.Subjects.Count == 0)
+                    {
+                        <tr>
+                            <td>@L[SecondaryUi.KeyStageKey(stage.KeyStage)]</td>
+                            <td>@stage.PupilCount</td>
+                            <td colspan="6">@L["NoResults"]</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var subject in stage.Subjects)
+                        {
+                            <tr>
+                                <td>@L[SecondaryUi.KeyStageKey(stage.KeyStage)]</td>
+                                <td>@stage.PupilCount</td>
+                                <td>@L[SecondaryUi.SubjectKey(subject.Subject)]</td>
+                                <td>@subject.Assessed</td>
+                                <td>@subject.OnTrackOrAbove</td>
+                                <td>@subject.Below</td>
+                                <td>@subject.WellBelow</td>
+                                <td>@FormatRate(subject.ProgressRate)</td>
+                            </tr>
+                        }
+                    }
+                }
+            </tbody>
+        </table>
+
+        <h2>@L["InterventionCandidates"]</h2>
+        @if (snapshot.Candidates.Count == 0)
+        {
+            <p>@L["NoInterventionCandidates"]</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["InterventionCandidates"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["FamilyName"]</th>
+                        <th scope="col">@L["GivenName"]</th>
+                        <th scope="col">@L["YearGroup"]</th>
+                        <th scope="col">@L["Subject"]</th>
+                        <th scope="col">@L["CurrentGrade"]</th>
+                        <th scope="col">@L["TargetGrade"]</th>
+                        <th scope="col">@L["ProgressStatus"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var candidate in snapshot.Candidates)
+                    {
+                        <tr>
+                            <td>@candidate.FamilyName</td>
+                            <td>@candidate.GivenName</td>
+                            <td>@candidate.YearGroup</td>
+                            <td>@L[SecondaryUi.SubjectKey(candidate.Subject)]</td>
+                            <td>@SecondaryUi.FormatGrade(candidate.CurrentGrade)</td>
+                            <td>@SecondaryUi.FormatGrade(candidate.TargetGrade)</td>
+                            <td>@L[SecondaryUi.StatusKey(candidate.Status)]</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        @if (CanManage)
+        {
+            <h2>@L["OpenIntervention"]</h2>
+            <form @onsubmit="OpenInterventionAsync" @onsubmit:preventDefault="true">
+                <label>
+                    <span>@L["SelectCandidate"]</span>
+                    <select @bind="selectedCandidate" aria-label="@L["SelectCandidate"]" required>
+                        <option value="">—</option>
+                        @foreach (var candidate in snapshot.Candidates)
+                        {
+                            <option value="@CandidateKey(candidate)">@candidate.FamilyName, @candidate.GivenName — @L[SecondaryUi.SubjectKey(candidate.Subject)]</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    <span>@L["InterventionReason"]</span>
+                    <input type="text" @bind="reason" aria-label="@L["InterventionReason"]" required maxlength="500" />
+                </label>
+                <label>
+                    <span>@L["InterventionAction"]</span>
+                    <input type="text" @bind="actionText" aria-label="@L["InterventionAction"]" required maxlength="1000" />
+                </label>
+                <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["OpenIntervention"]</button>
+            </form>
+        }
+
+        <h2>@L["Interventions"]</h2>
+        @if (interventions.Count == 0)
+        {
+            <p>@L["NoInterventions"]</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["Interventions"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["FamilyName"]</th>
+                        <th scope="col">@L["Subject"]</th>
+                        <th scope="col">@L["InterventionReason"]</th>
+                        <th scope="col">@L["InterventionAction"]</th>
+                        <th scope="col">@L["ExamStatus"]</th>
+                        @if (CanManage)
+                        {
+                            <th scope="col">@L["CloseIntervention"]</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in interventions)
+                    {
+                        <tr>
+                            <td>@item.FamilyName</td>
+                            <td>@L[SecondaryUi.SubjectKey(item.Subject)]</td>
+                            <td>@item.Reason</td>
+                            <td>@item.Action</td>
+                            <td>@(item.Status == InterventionStatuses.Open ? L["InterventionStatusOpen"] : L["InterventionStatusClosed"])</td>
+                            @if (CanManage)
+                            {
+                                <td>
+                                    <button type="button" class="action-btn" disabled="@busy" @onclick="() => CloseAsync(item.Id)">@L["CloseIntervention"]</button>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <h2>@L["SefEvidence"]</h2>
+        <h3>@L["SefStrengths"]</h3>
+        @if (!snapshot.SefLines.Any(l => l.Judgement == SefJudgements.Strength))
+        {
+            <p>@L["NoResults"]</p>
+        }
+        else
+        {
+            <ul>
+                @foreach (var line in snapshot.SefLines.Where(l => l.Judgement == SefJudgements.Strength))
+                {
+                    <li>@L[SecondaryUi.KeyStageKey(line.KeyStage)] @L[SecondaryUi.SubjectKey(line.Subject)]: @L["SefCount", line.OnTrackOrAbove, line.Assessed]</li>
+                }
+            </ul>
+        }
+
+        <h3>@L["SefDevelopment"]</h3>
+        @if (!snapshot.SefLines.Any(l => l.Judgement == SefJudgements.AreaForDevelopment))
+        {
+            <p>@L["NoResults"]</p>
+        }
+        else
+        {
+            <ul>
+                @foreach (var line in snapshot.SefLines.Where(l => l.Judgement == SefJudgements.AreaForDevelopment))
+                {
+                    <li>@L[SecondaryUi.KeyStageKey(line.KeyStage)] @L[SecondaryUi.SubjectKey(line.Subject)]: @L["SefCount", line.OnTrackOrAbove, line.Assessed]</li>
+                }
+            </ul>
+        }
+
+        <h3>@L["SefRecorded"]</h3>
+        @if (evidence.Count == 0)
+        {
+            <p>@L["NoResults"]</p>
+        }
+        else
+        {
+            <ul>
+                @foreach (var item in evidence)
+                {
+                    <li>@L[SecondaryUi.KeyStageKey(item.KeyStage)] — @L[SecondaryUi.JudgementKey(item.Judgement)]: @item.Statement</li>
+                }
+            </ul>
+        }
+
+        @if (CanManage)
+        {
+            <form @onsubmit="RecordSefAsync" @onsubmit:preventDefault="true">
+                <label>
+                    <span>@L["KeyStage"]</span>
+                    <select @bind="sefKeyStage" aria-label="@L["KeyStage"]">
+                        <option value="all">@L["KeyStageAll"]</option>
+                        <option value="ks3">@L["KeyStage3"]</option>
+                        <option value="ks4">@L["KeyStage4"]</option>
+                        <option value="ks5">@L["KeyStage5"]</option>
+                    </select>
+                </label>
+                <label>
+                    <span>@L["SefJudgement"]</span>
+                    <select @bind="sefJudgement" aria-label="@L["SefJudgement"]">
+                        <option value="strength">@L["SefStrength"]</option>
+                        <option value="area_for_development">@L["SefAreaForDevelopment"]</option>
+                    </select>
+                </label>
+                <label>
+                    <span>@L["SefStatement"]</span>
+                    <input type="text" @bind="sefStatement" aria-label="@L["SefStatement"]" required maxlength="2000" />
+                </label>
+                <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["RecordSef"]</button>
+            </form>
+        }
+    }
+</section>
+
+@code {
+    private AnalyticsSnapshotDto? snapshot;
+    private List<InterventionDto> interventions = [];
+    private List<SefEvidenceDto> evidence = [];
+    private string? errorMessage;
+    private string? savedMessage;
+    private bool loading = true;
+    private bool busy;
+    private string academicYear = "2026/2027";
+    private string checkpoint = "autumn";
+    private string selectedCandidate = string.Empty;
+    private string reason = string.Empty;
+    private string actionText = string.Empty;
+    private string sefKeyStage = "all";
+    private string sefJudgement = "strength";
+    private string sefStatement = string.Empty;
+
+    private bool CanManage => AccessPolicies.CanManageAnalyticsEvidence(Session.Roles);
+
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        SetPeriod();
+        await LoadAsync();
+    }
+
+    private void SetPeriod()
+    {
+        var now = DateTime.UtcNow;
+        academicYear = now.Month >= 9 ? $"{now.Year}/{now.Year + 1}" : $"{now.Year - 1}/{now.Year}";
+        checkpoint = now.Month is >= 9 and <= 12 ? "autumn" : now.Month is >= 1 and <= 4 ? "spring" : "summer";
+    }
+
+    private async Task LoadAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        loading = snapshot is null;
+        errorMessage = null;
+        var query = $"academicYear={Uri.EscapeDataString(academicYear)}&checkpoint={Uri.EscapeDataString(checkpoint)}";
+        var analytics = await Api.GetAsync<AnalyticsSnapshotDto>($"/api/v1/analytics?{query}");
+        var open = await Api.GetAsync<List<InterventionDto>>($"/api/v1/analytics/interventions?{query}&status=open");
+        var sef = await Api.GetAsync<List<SefEvidenceDto>>($"/api/v1/analytics/sef?academicYear={Uri.EscapeDataString(academicYear)}");
+        loading = false;
+        if (!analytics.Succeeded || analytics.Value is null)
+        {
+            snapshot = null;
+            errorMessage = analytics.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        snapshot = analytics.Value;
+        interventions = open.Value ?? [];
+        evidence = sef.Value ?? [];
+    }
+
+    private async Task OpenInterventionAsync()
+    {
+        var parts = selectedCandidate.Split('|', 2);
+        if (parts.Length != 2 || !Guid.TryParse(parts[0], out var pupilId))
+        {
+            errorMessage = L["ApiError"].Value;
+            return;
+        }
+
+        busy = true;
+        savedMessage = null;
+        errorMessage = null;
+        var result = await Api.PostAsync<InterventionDto>("/api/v1/analytics/interventions", new
+        {
+            pupilId,
+            subject = parts[1],
+            academicYear,
+            reason,
+            action = actionText
+        });
+        busy = false;
+        if (!result.Succeeded)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        reason = string.Empty;
+        actionText = string.Empty;
+        selectedCandidate = string.Empty;
+        savedMessage = L["InterventionOpened"].Value;
+        await LoadAsync();
+    }
+
+    private async Task CloseAsync(Guid id)
+    {
+        busy = true;
+        savedMessage = null;
+        errorMessage = null;
+        var result = await Api.PostAsync<InterventionDto>("/api/v1/analytics/interventions/close", new { interventionId = id });
+        busy = false;
+        if (!result.Succeeded)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        savedMessage = L["InterventionClosed"].Value;
+        await LoadAsync();
+    }
+
+    private async Task RecordSefAsync()
+    {
+        busy = true;
+        savedMessage = null;
+        errorMessage = null;
+        var result = await Api.PostAsync<SefEvidenceDto>("/api/v1/analytics/sef", new
+        {
+            academicYear,
+            keyStage = sefKeyStage,
+            judgement = sefJudgement,
+            statement = sefStatement
+        });
+        busy = false;
+        if (!result.Succeeded)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        sefStatement = string.Empty;
+        savedMessage = L["SefSaved"].Value;
+        await LoadAsync();
+    }
+
+    private static string CandidateKey(InterventionCandidateDto candidate) => $"{candidate.PupilId}|{candidate.Subject}";
+
+    private string FormatRate(decimal? rate) =>
+        rate is null ? "—" : rate.Value.ToString("P0", System.Globalization.CultureInfo.GetCultureInfo(string.IsNullOrWhiteSpace(Session.Language) ? "en" : Session.Language));
+}

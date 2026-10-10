@@ -84,6 +84,10 @@ api.MapTransferEndpoints();
 api.MapReportEndpoints();
 api.MapTrackerEndpoints();
 api.MapRoleHomeEndpoints();
+api.MapModuleEndpoints();
+api.MapProgressEndpoints();
+api.MapAnalyticsEndpoints();
+api.MapExamEndpoints();
 
 app.Run();
 

@@ -268,4 +268,84 @@
   <data name="PersistentAbsenceAlert" xml:space="preserve"><value>Устойчиво отсъствие</value></data>
   <data name="OpenIncidentsAlert" xml:space="preserve"><value>Отворени поведенчески инциденти</value></data>
   <data name="NoTrackerClasses" xml:space="preserve"><value>Няма класове EYFS–KS2 за проследяване.</value></data>
+  <data name="NavAnalytics" xml:space="preserve"><value>PASS аналитика</value></data>
+  <data name="NavProgress" xml:space="preserve"><value>Напредък на учениците</value></data>
+  <data name="NavExams" xml:space="preserve"><value>Изпити</value></data>
+  <data name="AnalyticsTitle" xml:space="preserve"><value>PASS аналитика</value></data>
+  <data name="ProgressTitle" xml:space="preserve"><value>Напредък на учениците</value></data>
+  <data name="ExamsTitle" xml:space="preserve"><value>Записвания за изпити</value></data>
+  <data name="KeyStage" xml:space="preserve"><value>Ключов етап</value></data>
+  <data name="Checkpoint" xml:space="preserve"><value>Контролна точка</value></data>
+  <data name="ProgressRate" xml:space="preserve"><value>По план или над него</value></data>
+  <data name="OnTrackOrAbove" xml:space="preserve"><value>По план или над него</value></data>
+  <data name="BelowTarget" xml:space="preserve"><value>Една оценка под целта</value></data>
+  <data name="WellBelowTarget" xml:space="preserve"><value>Значително под целта</value></data>
+  <data name="Assessed" xml:space="preserve"><value>Оценени</value></data>
+  <data name="SubjectEnglish" xml:space="preserve"><value>Английски</value></data>
+  <data name="SubjectScience" xml:space="preserve"><value>Наука</value></data>
+  <data name="SubjectHistory" xml:space="preserve"><value>История</value></data>
+  <data name="SubjectGeography" xml:space="preserve"><value>География</value></data>
+  <data name="SubjectComputing" xml:space="preserve"><value>Информатика</value></data>
+  <data name="SubjectLanguages" xml:space="preserve"><value>Езици</value></data>
+  <data name="CurrentGrade" xml:space="preserve"><value>Текуща оценка</value></data>
+  <data name="TargetGrade" xml:space="preserve"><value>Целева оценка</value></data>
+  <data name="Effort" xml:space="preserve"><value>Усилие</value></data>
+  <data name="EffortExcellent" xml:space="preserve"><value>Отлично</value></data>
+  <data name="EffortGood" xml:space="preserve"><value>Добро</value></data>
+  <data name="EffortRequiresImprovement" xml:space="preserve"><value>Нуждае се от подобрение</value></data>
+  <data name="StatusAhead" xml:space="preserve"><value>Над целта</value></data>
+  <data name="StatusOnTrack" xml:space="preserve"><value>По план</value></data>
+  <data name="StatusBelow" xml:space="preserve"><value>Под целта</value></data>
+  <data name="StatusWellBelow" xml:space="preserve"><value>Значително под целта</value></data>
+  <data name="SaveProgress" xml:space="preserve"><value>Запази напредъка</value></data>
+  <data name="ProgressSaved" xml:space="preserve"><value>Напредъкът е запазен.</value></data>
+  <data name="InterventionCandidates" xml:space="preserve"><value>Ученици, които се нуждаят от интервенция</value></data>
+  <data name="OpenIntervention" xml:space="preserve"><value>Отвори интервенция</value></data>
+  <data name="CloseIntervention" xml:space="preserve"><value>Затвори интервенция</value></data>
+  <data name="InterventionReason" xml:space="preserve"><value>Причина</value></data>
+  <data name="InterventionAction" xml:space="preserve"><value>Действие</value></data>
+  <data name="InterventionOpened" xml:space="preserve"><value>Интервенцията е отворена.</value></data>
+  <data name="InterventionClosed" xml:space="preserve"><value>Интервенцията е затворена.</value></data>
+  <data name="InterventionStatusOpen" xml:space="preserve"><value>Отворена</value></data>
+  <data name="InterventionStatusClosed" xml:space="preserve"><value>Затворена</value></data>
+  <data name="NoInterventionCandidates" xml:space="preserve"><value>Няма ученици под целта без отворена интервенция.</value></data>
+  <data name="NoInterventions" xml:space="preserve"><value>Няма отворени интервенции.</value></data>
+  <data name="SefEvidence" xml:space="preserve"><value>Доказателства за самооценка</value></data>
+  <data name="SefStrengths" xml:space="preserve"><value>Силни страни</value></data>
+  <data name="SefDevelopment" xml:space="preserve"><value>Области за развитие</value></data>
+  <data name="SefStatement" xml:space="preserve"><value>Текст на доказателството</value></data>
+  <data name="SefJudgement" xml:space="preserve"><value>Оценка</value></data>
+  <data name="SefStrength" xml:space="preserve"><value>Силна страна</value></data>
+  <data name="SefAreaForDevelopment" xml:space="preserve"><value>Област за развитие</value></data>
+  <data name="SefRecorded" xml:space="preserve"><value>Записани доказателства</value></data>
+  <data name="RecordSef" xml:space="preserve"><value>Запиши доказателство за самооценка</value></data>
+  <data name="SefSaved" xml:space="preserve"><value>Доказателството за самооценка е запазено.</value></data>
+  <data name="SefCount" xml:space="preserve"><value>{0} от {1}</value></data>
+  <data name="NoSecondaryPupils" xml:space="preserve"><value>Няма ученици от KS3–KS5 за показване.</value></data>
+  <data name="AllYearGroups" xml:space="preserve"><value>Всички години</value></data>
+  <data name="AllSubjects" xml:space="preserve"><value>Всички предмети</value></data>
+  <data name="KeyStage3" xml:space="preserve"><value>KS3</value></data>
+  <data name="KeyStage4" xml:space="preserve"><value>KS4</value></data>
+  <data name="KeyStage5" xml:space="preserve"><value>KS5</value></data>
+  <data name="KeyStageAll" xml:space="preserve"><value>Цялото училище</value></data>
+  <data name="ExamQualification" xml:space="preserve"><value>Квалификация</value></data>
+  <data name="QualificationGcse" xml:space="preserve"><value>GCSE</value></data>
+  <data name="QualificationALevel" xml:space="preserve"><value>A level</value></data>
+  <data name="ExamSeries" xml:space="preserve"><value>Сесия</value></data>
+  <data name="EntryCode" xml:space="preserve"><value>Код на записване</value></data>
+  <data name="ExamStatus" xml:space="preserve"><value>Статус</value></data>
+  <data name="ExamEntered" xml:space="preserve"><value>Записан</value></data>
+  <data name="ExamWithdrawn" xml:space="preserve"><value>Оттеглен</value></data>
+  <data name="ExamResulted" xml:space="preserve"><value>С резултат</value></data>
+  <data name="ResultGrade" xml:space="preserve"><value>Резултат</value></data>
+  <data name="RecordResult" xml:space="preserve"><value>Запиши резултат</value></data>
+  <data name="WithdrawEntry" xml:space="preserve"><value>Оттегли</value></data>
+  <data name="EnterExam" xml:space="preserve"><value>Запиши ученик</value></data>
+  <data name="ExamSaved" xml:space="preserve"><value>Записването е запазено.</value></data>
+  <data name="ExamResultSaved" xml:space="preserve"><value>Резултатът е запазен.</value></data>
+  <data name="ExamWithdrawnSaved" xml:space="preserve"><value>Записването е оттеглено.</value></data>
+  <data name="NoExamEntries" xml:space="preserve"><value>Няма записвания за тази сесия.</value></data>
+  <data name="PupilCount" xml:space="preserve"><value>Ученици</value></data>
+  <data name="SelectCandidate" xml:space="preserve"><value>Ученик и предмет</value></data>
+  <data name="ProgressStatus" xml:space="preserve"><value>Напредък</value></data>
 </root>

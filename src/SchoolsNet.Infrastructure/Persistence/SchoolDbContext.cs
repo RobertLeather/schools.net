@@ -1,14 +1,17 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using SchoolsNet.Domain.Analytics;
 using SchoolsNet.Domain.Assessments;
 using SchoolsNet.Domain.Attendance;
 using SchoolsNet.Domain.Audit;
 using SchoolsNet.Domain.Behaviour;
+using SchoolsNet.Domain.Exams;
 using SchoolsNet.Domain.Identity;
 using SchoolsNet.Domain.Meals;
 using SchoolsNet.Domain.Modules;
 using SchoolsNet.Domain.Organisation;
 using SchoolsNet.Domain.People;
+using SchoolsNet.Domain.Progress;
 using SchoolsNet.Domain.Reporting;
 using SchoolsNet.Domain.Safeguarding;
 using SchoolsNet.Domain.Tracker;
@@ -98,6 +101,14 @@ public sealed class SchoolDbContext : DbContext
     public DbSet<ReportRun> ReportRuns => Set<ReportRun>();
 
     public DbSet<TrackerJudgement> TrackerJudgements => Set<TrackerJudgement>();
+
+    public DbSet<ProgressRecord> ProgressRecords => Set<ProgressRecord>();
+
+    public DbSet<AnalyticsIntervention> AnalyticsInterventions => Set<AnalyticsIntervention>();
+
+    public DbSet<SefEvidence> SefEvidenceNotes => Set<SefEvidence>();
+
+    public DbSet<ExamEntry> ExamEntries => Set<ExamEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -772,6 +783,92 @@ public sealed class SchoolDbContext : DbContext
             b.HasIndex(x => new { x.PupilId, x.Subject, x.AcademicYear, x.Term }).IsUnique();
             b.Ignore(x => x.DomainEvents);
             b.Ignore(x => x.IsGap);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<ProgressRecord>(b =>
+        {
+            b.ToTable("progress_records");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.PupilId).IsRequired();
+            b.Property(x => x.Subject).HasMaxLength(32).IsRequired();
+            b.Property(x => x.AcademicYear).HasMaxLength(16).IsRequired();
+            b.Property(x => x.Checkpoint).HasMaxLength(16).IsRequired();
+            b.Property(x => x.KeyStage).HasMaxLength(8).IsRequired();
+            b.Property(x => x.YearGroup).HasMaxLength(16).IsRequired();
+            b.Property(x => x.CurrentGrade).HasMaxLength(8).IsRequired();
+            b.Property(x => x.TargetGrade).HasMaxLength(8).IsRequired();
+            b.Property(x => x.Effort).HasMaxLength(32).IsRequired();
+            b.Property(x => x.RecordedByUserId).IsRequired();
+            b.Property(x => x.RecordedAt).IsRequired();
+            b.Property(x => x.UpdatedAt).IsRequired();
+            b.HasIndex(x => new { x.PupilId, x.Subject, x.AcademicYear, x.Checkpoint }).IsUnique();
+            b.Ignore(x => x.DomainEvents);
+            b.Ignore(x => x.Status);
+            b.Ignore(x => x.NeedsIntervention);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<AnalyticsIntervention>(b =>
+        {
+            b.ToTable("analytics_interventions");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.PupilId).IsRequired();
+            b.Property(x => x.Subject).HasMaxLength(32).IsRequired();
+            b.Property(x => x.AcademicYear).HasMaxLength(16).IsRequired();
+            b.Property(x => x.KeyStage).HasMaxLength(8).IsRequired();
+            b.Property(x => x.Reason).HasMaxLength(500).IsRequired();
+            b.Property(x => x.Action).HasMaxLength(1000).IsRequired();
+            b.Property(x => x.Status).HasMaxLength(16).IsRequired();
+            b.Property(x => x.OpenedByUserId).IsRequired();
+            b.Property(x => x.OpenedAt).IsRequired();
+            b.Property(x => x.ClosedByUserId);
+            b.Property(x => x.ClosedAt);
+            b.HasIndex(x => new { x.PupilId, x.Subject, x.AcademicYear })
+                .IsUnique()
+                .HasFilter("\"Status\" = 'open'");
+            b.Ignore(x => x.DomainEvents);
+            b.Ignore(x => x.IsOpen);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<SefEvidence>(b =>
+        {
+            b.ToTable("sef_evidence");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.AcademicYear).HasMaxLength(16).IsRequired();
+            b.Property(x => x.KeyStage).HasMaxLength(8).IsRequired();
+            b.Property(x => x.Aspect).HasMaxLength(32).IsRequired();
+            b.Property(x => x.Judgement).HasMaxLength(32).IsRequired();
+            b.Property(x => x.Statement).HasMaxLength(2000).IsRequired();
+            b.Property(x => x.RecordedByUserId).IsRequired();
+            b.Property(x => x.RecordedAt).IsRequired();
+            b.HasIndex(x => x.AcademicYear);
+            b.Ignore(x => x.DomainEvents);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<ExamEntry>(b =>
+        {
+            b.ToTable("exam_entries");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.PupilId).IsRequired();
+            b.Property(x => x.Qualification).HasMaxLength(16).IsRequired();
+            b.Property(x => x.Subject).HasMaxLength(32).IsRequired();
+            b.Property(x => x.Series).HasMaxLength(16).IsRequired();
+            b.Property(x => x.EntryCode).HasMaxLength(16).IsRequired();
+            b.Property(x => x.KeyStage).HasMaxLength(8).IsRequired();
+            b.Property(x => x.Status).HasMaxLength(16).IsRequired();
+            b.Property(x => x.ResultGrade).HasMaxLength(8);
+            b.Property(x => x.RecordedByUserId).IsRequired();
+            b.Property(x => x.RecordedAt).IsRequired();
+            b.Property(x => x.UpdatedAt).IsRequired();
+            b.HasIndex(x => new { x.PupilId, x.Qualification, x.Subject, x.Series }).IsUnique();
+            b.Ignore(x => x.DomainEvents);
             b.UsePropertyAccessMode(PropertyAccessMode.Field);
         });
     }

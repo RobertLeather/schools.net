@@ -116,54 +116,105 @@
                 </span>
                 <span class="app-sidebar-label">@L["NavStaff"]</span>
             </NavLink>
-            <NavLink class="app-nav__link" href="/app/attendance" title="@L["NavAttendance"]">
-                <span class="app-nav__icon" aria-hidden="true">
-                    <FluentIcon Icon="@(Icons.Regular.Size20.CalendarLtr)" Color="Color.Custom" CustomColor="currentColor" />
-                </span>
-                <span class="app-sidebar-label">@L["NavAttendance"]</span>
-            </NavLink>
-            <NavLink class="app-nav__link" href="/app/behaviour" title="@L["NavBehaviour"]">
-                <span class="app-nav__icon" aria-hidden="true">
-                    <FluentIcon Icon="@(Icons.Regular.Size20.Alert)" Color="Color.Custom" CustomColor="currentColor" />
-                </span>
-                <span class="app-sidebar-label">@L["NavBehaviour"]</span>
-            </NavLink>
-            <NavLink class="app-nav__link" href="/app/meals" title="@L["NavMeals"]">
-                <span class="app-nav__icon" aria-hidden="true">
-                    <FluentIcon Icon="@(Icons.Regular.Size20.Food)" Color="Color.Custom" CustomColor="currentColor" />
-                </span>
-                <span class="app-sidebar-label">@L["NavMeals"]</span>
-            </NavLink>
-            <NavLink class="app-nav__link" href="/app/returns" title="@L["NavReturns"]">
-                <span class="app-nav__icon" aria-hidden="true">
-                    <FluentIcon Icon="@(Icons.Regular.Size20.Document)" Color="Color.Custom" CustomColor="currentColor" />
-                </span>
-                <span class="app-sidebar-label">@L["NavReturns"]</span>
-            </NavLink>
-            <NavLink class="app-nav__link" href="/app/assessments" title="@L["NavAssessments"]">
-                <span class="app-nav__icon" aria-hidden="true">
-                    <FluentIcon Icon="@(Icons.Regular.Size20.Clipboard)" Color="Color.Custom" CustomColor="currentColor" />
-                </span>
-                <span class="app-sidebar-label">@L["NavAssessments"]</span>
-            </NavLink>
-            <NavLink class="app-nav__link" href="/app/transfers" title="@L["NavTransfers"]">
-                <span class="app-nav__icon" aria-hidden="true">
-                    <FluentIcon Icon="@(Icons.Regular.Size20.ArrowSwap)" Color="Color.Custom" CustomColor="currentColor" />
-                </span>
-                <span class="app-sidebar-label">@L["NavTransfers"]</span>
-            </NavLink>
-            <NavLink class="app-nav__link" href="/app/reports" title="@L["NavReports"]">
-                <span class="app-nav__icon" aria-hidden="true">
-                    <FluentIcon Icon="@(Icons.Regular.Size20.DataBarVertical)" Color="Color.Custom" CustomColor="currentColor" />
-                </span>
-                <span class="app-sidebar-label">@L["NavReports"]</span>
-            </NavLink>
-            <NavLink class="app-nav__link" href="/app/tracker" title="@L["NavTracker"]">
-                <span class="app-nav__icon" aria-hidden="true">
-                    <FluentIcon Icon="@(Icons.Regular.Size20.ClipboardBulletList)" Color="Color.Custom" CustomColor="currentColor" />
-                </span>
-                <span class="app-sidebar-label">@L["NavTracker"]</span>
-            </NavLink>
+            @if (ShowModule(ModuleRegistration.Attendance))
+            {
+                <NavLink class="app-nav__link" href="/app/attendance" title="@L["NavAttendance"]">
+                    <span class="app-nav__icon" aria-hidden="true">
+                        <FluentIcon Icon="@(Icons.Regular.Size20.CalendarLtr)" Color="Color.Custom" CustomColor="currentColor" />
+                    </span>
+                    <span class="app-sidebar-label">@L["NavAttendance"]</span>
+                </NavLink>
+            }
+            @if (ShowModule(ModuleRegistration.Behaviour))
+            {
+                <NavLink class="app-nav__link" href="/app/behaviour" title="@L["NavBehaviour"]">
+                    <span class="app-nav__icon" aria-hidden="true">
+                        <FluentIcon Icon="@(Icons.Regular.Size20.Alert)" Color="Color.Custom" CustomColor="currentColor" />
+                    </span>
+                    <span class="app-sidebar-label">@L["NavBehaviour"]</span>
+                </NavLink>
+            }
+            @if (ShowModule(ModuleRegistration.Meals))
+            {
+                <NavLink class="app-nav__link" href="/app/meals" title="@L["NavMeals"]">
+                    <span class="app-nav__icon" aria-hidden="true">
+                        <FluentIcon Icon="@(Icons.Regular.Size20.Food)" Color="Color.Custom" CustomColor="currentColor" />
+                    </span>
+                    <span class="app-sidebar-label">@L["NavMeals"]</span>
+                </NavLink>
+            }
+            @if (ShowModule(ModuleRegistration.Census))
+            {
+                <NavLink class="app-nav__link" href="/app/returns" title="@L["NavReturns"]">
+                    <span class="app-nav__icon" aria-hidden="true">
+                        <FluentIcon Icon="@(Icons.Regular.Size20.Document)" Color="Color.Custom" CustomColor="currentColor" />
+                    </span>
+                    <span class="app-sidebar-label">@L["NavReturns"]</span>
+                </NavLink>
+            }
+            @if (ShowModule(ModuleRegistration.Assessments))
+            {
+                <NavLink class="app-nav__link" href="/app/assessments" title="@L["NavAssessments"]">
+                    <span class="app-nav__icon" aria-hidden="true">
+                        <FluentIcon Icon="@(Icons.Regular.Size20.Clipboard)" Color="Color.Custom" CustomColor="currentColor" />
+                    </span>
+                    <span class="app-sidebar-label">@L["NavAssessments"]</span>
+                </NavLink>
+            }
+            @if (ShowModule(ModuleRegistration.Transfers))
+            {
+                <NavLink class="app-nav__link" href="/app/transfers" title="@L["NavTransfers"]">
+                    <span class="app-nav__icon" aria-hidden="true">
+                        <FluentIcon Icon="@(Icons.Regular.Size20.ArrowSwap)" Color="Color.Custom" CustomColor="currentColor" />
+                    </span>
+                    <span class="app-sidebar-label">@L["NavTransfers"]</span>
+                </NavLink>
+            }
+            @if (ShowModule(ModuleRegistration.Reporting))
+            {
+                <NavLink class="app-nav__link" href="/app/reports" title="@L["NavReports"]">
+                    <span class="app-nav__icon" aria-hidden="true">
+                        <FluentIcon Icon="@(Icons.Regular.Size20.DataBarVertical)" Color="Color.Custom" CustomColor="currentColor" />
+                    </span>
+                    <span class="app-sidebar-label">@L["NavReports"]</span>
+                </NavLink>
+            }
+            @if (ShowModule(ModuleRegistration.PassTracker))
+            {
+                <NavLink class="app-nav__link" href="/app/tracker" title="@L["NavTracker"]">
+                    <span class="app-nav__icon" aria-hidden="true">
+                        <FluentIcon Icon="@(Icons.Regular.Size20.ClipboardBulletList)" Color="Color.Custom" CustomColor="currentColor" />
+                    </span>
+                    <span class="app-sidebar-label">@L["NavTracker"]</span>
+                </NavLink>
+            }
+            @if (ShowModule(ModuleRegistration.PassAnalytics))
+            {
+                <NavLink class="app-nav__link" href="/app/analytics" title="@L["NavAnalytics"]">
+                    <span class="app-nav__icon" aria-hidden="true">
+                        <FluentIcon Icon="@(Icons.Regular.Size20.DataTrending)" Color="Color.Custom" CustomColor="currentColor" />
+                    </span>
+                    <span class="app-sidebar-label">@L["NavAnalytics"]</span>
+                </NavLink>
+            }
+            @if (ShowModule(ModuleRegistration.PupilProgress))
+            {
+                <NavLink class="app-nav__link" href="/app/progress" title="@L["NavProgress"]">
+                    <span class="app-nav__icon" aria-hidden="true">
+                        <FluentIcon Icon="@(Icons.Regular.Size20.Book)" Color="Color.Custom" CustomColor="currentColor" />
+                    </span>
+                    <span class="app-sidebar-label">@L["NavProgress"]</span>
+                </NavLink>
+            }
+            @if (ShowModule(ModuleRegistration.Exams))
+            {
+                <NavLink class="app-nav__link" href="/app/exams" title="@L["NavExams"]">
+                    <span class="app-nav__icon" aria-hidden="true">
+                        <FluentIcon Icon="@(Icons.Regular.Size20.HatGraduation)" Color="Color.Custom" CustomColor="currentColor" />
+                    </span>
+                    <span class="app-sidebar-label">@L["NavExams"]</span>
+                </NavLink>
+            }
             <NavLink class="app-nav__link" href="/app/settings" title="@L["NavSettings"]">
                 <span class="app-nav__icon" aria-hidden="true">
                     <FluentIcon Icon="@(Icons.Regular.Size20.Settings)" Color="Color.Custom" CustomColor="currentColor" />
@@ -191,6 +242,7 @@
     private string SelectedLanguage = "en";
     private bool navOpen;
     private bool navCollapsed;
+    private HashSet<string> disabledModules = new(StringComparer.OrdinalIgnoreCase);
 
     private string LoginHref =>
         string.IsNullOrEmpty(Session.TenantSlug)
@@ -227,6 +279,8 @@
         {
             // data-theme="light" on the document still applies before JS is ready.
         }
+
+        await LoadModulesAsync();
     }
 
     private async Task ToggleCollapseAsync()
@@ -244,7 +298,34 @@
         }
     }
 
-    private void OnSessionChanged() => InvokeAsync(StateHasChanged);
+    private bool ShowModule(string moduleId) => !disabledModules.Contains(moduleId);
+
+    private async Task LoadModulesAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            disabledModules.Clear();
+            return;
+        }
+
+        var result = await Api.GetAsync<List<ModuleDto>>("/api/v1/modules");
+        if (!result.Succeeded || result.Value is null)
+        {
+            return;
+        }
+
+        disabledModules = result.Value
+            .Where(m => !m.IsEnabled)
+            .Select(m => m.Id)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        StateHasChanged();
+    }
+
+    private void OnSessionChanged() => InvokeAsync(async () =>
+    {
+        await LoadModulesAsync();
+        StateHasChanged();
+    });
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => CloseNav();
 

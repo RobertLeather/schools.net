@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using SchoolsNet.Domain.Modules;
 using SchoolsNet.Domain.Ports;
 
 namespace SchoolsNet.Infrastructure.Persistence.Repositories;
@@ -16,4 +17,9 @@ public sealed class ModuleRepository : IModuleRepository
             .FirstOrDefaultAsync(m => m.ModuleId == normalised, cancellationToken);
         return module is { IsEnabled: true };
     }
+
+    public async Task<IReadOnlyList<ModuleRegistration>> ListAsync(CancellationToken cancellationToken = default) =>
+        await _accessor.DbContext.Modules
+            .OrderBy(m => m.ModuleId)
+            .ToListAsync(cancellationToken);
 }

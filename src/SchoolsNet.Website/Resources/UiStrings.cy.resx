@@ -268,4 +268,84 @@
   <data name="PersistentAbsenceAlert" xml:space="preserve"><value>Absenoldeb parhaus</value></data>
   <data name="OpenIncidentsAlert" xml:space="preserve"><value>Digwyddiadau ymddygiad agored</value></data>
   <data name="NoTrackerClasses" xml:space="preserve"><value>Dim dosbarthiadau CYCA–CA2 i'w tracio.</value></data>
+  <data name="NavAnalytics" xml:space="preserve"><value>Dadansoddeg PASS</value></data>
+  <data name="NavProgress" xml:space="preserve"><value>Cynnydd disgyblion</value></data>
+  <data name="NavExams" xml:space="preserve"><value>Arholiadau</value></data>
+  <data name="AnalyticsTitle" xml:space="preserve"><value>Dadansoddeg PASS</value></data>
+  <data name="ProgressTitle" xml:space="preserve"><value>Cynnydd disgyblion</value></data>
+  <data name="ExamsTitle" xml:space="preserve"><value>Cofnodion arholiad</value></data>
+  <data name="KeyStage" xml:space="preserve"><value>Cyfnod allweddol</value></data>
+  <data name="Checkpoint" xml:space="preserve"><value>Pwynt asesu</value></data>
+  <data name="ProgressRate" xml:space="preserve"><value>Ar y trywydd neu uwch</value></data>
+  <data name="OnTrackOrAbove" xml:space="preserve"><value>Ar y trywydd neu uwch</value></data>
+  <data name="BelowTarget" xml:space="preserve"><value>Un radd islaw</value></data>
+  <data name="WellBelowTarget" xml:space="preserve"><value>Gryn dipyn islaw'r targed</value></data>
+  <data name="Assessed" xml:space="preserve"><value>Wedi'u hasesu</value></data>
+  <data name="SubjectEnglish" xml:space="preserve"><value>Saesneg</value></data>
+  <data name="SubjectScience" xml:space="preserve"><value>Gwyddoniaeth</value></data>
+  <data name="SubjectHistory" xml:space="preserve"><value>Hanes</value></data>
+  <data name="SubjectGeography" xml:space="preserve"><value>Daearyddiaeth</value></data>
+  <data name="SubjectComputing" xml:space="preserve"><value>Cyfrifiadura</value></data>
+  <data name="SubjectLanguages" xml:space="preserve"><value>Ieithoedd</value></data>
+  <data name="CurrentGrade" xml:space="preserve"><value>Gradd gyfredol</value></data>
+  <data name="TargetGrade" xml:space="preserve"><value>Gradd darged</value></data>
+  <data name="Effort" xml:space="preserve"><value>Ymdrech</value></data>
+  <data name="EffortExcellent" xml:space="preserve"><value>Rhagorol</value></data>
+  <data name="EffortGood" xml:space="preserve"><value>Da</value></data>
+  <data name="EffortRequiresImprovement" xml:space="preserve"><value>Angen gwella</value></data>
+  <data name="StatusAhead" xml:space="preserve"><value>O flaen</value></data>
+  <data name="StatusOnTrack" xml:space="preserve"><value>Ar y trywydd</value></data>
+  <data name="StatusBelow" xml:space="preserve"><value>Islaw</value></data>
+  <data name="StatusWellBelow" xml:space="preserve"><value>Gryn dipyn islaw</value></data>
+  <data name="SaveProgress" xml:space="preserve"><value>Cadw cynnydd</value></data>
+  <data name="ProgressSaved" xml:space="preserve"><value>Cynnydd wedi'i gadw.</value></data>
+  <data name="InterventionCandidates" xml:space="preserve"><value>Disgyblion sydd angen ymyriad</value></data>
+  <data name="OpenIntervention" xml:space="preserve"><value>Agor ymyriad</value></data>
+  <data name="CloseIntervention" xml:space="preserve"><value>Cau ymyriad</value></data>
+  <data name="InterventionReason" xml:space="preserve"><value>Rheswm</value></data>
+  <data name="InterventionAction" xml:space="preserve"><value>Cam gweithredu</value></data>
+  <data name="InterventionOpened" xml:space="preserve"><value>Ymyriad wedi'i agor.</value></data>
+  <data name="InterventionClosed" xml:space="preserve"><value>Ymyriad wedi'i gau.</value></data>
+  <data name="InterventionStatusOpen" xml:space="preserve"><value>Ar agor</value></data>
+  <data name="InterventionStatusClosed" xml:space="preserve"><value>Wedi cau</value></data>
+  <data name="NoInterventionCandidates" xml:space="preserve"><value>Nid oes disgyblion islaw'r targed heb ymyriad agored.</value></data>
+  <data name="NoInterventions" xml:space="preserve"><value>Dim ymyriadau agored.</value></data>
+  <data name="SefEvidence" xml:space="preserve"><value>Tystiolaeth hunanarfarnu</value></data>
+  <data name="SefStrengths" xml:space="preserve"><value>Cryfderau</value></data>
+  <data name="SefDevelopment" xml:space="preserve"><value>Meysydd i'w datblygu</value></data>
+  <data name="SefStatement" xml:space="preserve"><value>Datganiad tystiolaeth</value></data>
+  <data name="SefJudgement" xml:space="preserve"><value>Barn</value></data>
+  <data name="SefStrength" xml:space="preserve"><value>Cryfder</value></data>
+  <data name="SefAreaForDevelopment" xml:space="preserve"><value>Maes i'w ddatblygu</value></data>
+  <data name="SefRecorded" xml:space="preserve"><value>Tystiolaeth a gofnodwyd</value></data>
+  <data name="RecordSef" xml:space="preserve"><value>Cofnodi tystiolaeth hunanarfarnu</value></data>
+  <data name="SefSaved" xml:space="preserve"><value>Tystiolaeth hunanarfarnu wedi'i chadw.</value></data>
+  <data name="SefCount" xml:space="preserve"><value>{0} o {1}</value></data>
+  <data name="NoSecondaryPupils" xml:space="preserve"><value>Dim disgyblion CA3–CA5 i'w dangos.</value></data>
+  <data name="AllYearGroups" xml:space="preserve"><value>Pob grŵp blwyddyn</value></data>
+  <data name="AllSubjects" xml:space="preserve"><value>Pob pwnc</value></data>
+  <data name="KeyStage3" xml:space="preserve"><value>CA3</value></data>
+  <data name="KeyStage4" xml:space="preserve"><value>CA4</value></data>
+  <data name="KeyStage5" xml:space="preserve"><value>CA5</value></data>
+  <data name="KeyStageAll" xml:space="preserve"><value>Yr ysgol gyfan</value></data>
+  <data name="ExamQualification" xml:space="preserve"><value>Cymhwyster</value></data>
+  <data name="QualificationGcse" xml:space="preserve"><value>TGAU</value></data>
+  <data name="QualificationALevel" xml:space="preserve"><value>Safon Uwch</value></data>
+  <data name="ExamSeries" xml:space="preserve"><value>Cyfres</value></data>
+  <data name="EntryCode" xml:space="preserve"><value>Cod cofrestru</value></data>
+  <data name="ExamStatus" xml:space="preserve"><value>Statws</value></data>
+  <data name="ExamEntered" xml:space="preserve"><value>Wedi cofrestru</value></data>
+  <data name="ExamWithdrawn" xml:space="preserve"><value>Wedi tynnu'n ôl</value></data>
+  <data name="ExamResulted" xml:space="preserve"><value>Canlyniad</value></data>
+  <data name="ResultGrade" xml:space="preserve"><value>Canlyniad</value></data>
+  <data name="RecordResult" xml:space="preserve"><value>Cofnodi canlyniad</value></data>
+  <data name="WithdrawEntry" xml:space="preserve"><value>Tynnu'n ôl</value></data>
+  <data name="EnterExam" xml:space="preserve"><value>Cofrestru disgybl</value></data>
+  <data name="ExamSaved" xml:space="preserve"><value>Cofnod arholiad wedi'i gadw.</value></data>
+  <data name="ExamResultSaved" xml:space="preserve"><value>Canlyniad wedi'i gadw.</value></data>
+  <data name="ExamWithdrawnSaved" xml:space="preserve"><value>Cofnod wedi'i dynnu'n ôl.</value></data>
+  <data name="NoExamEntries" xml:space="preserve"><value>Dim cofnodion arholiad ar gyfer y gyfres hon.</value></data>
+  <data name="PupilCount" xml:space="preserve"><value>Disgyblion</value></data>
+  <data name="SelectCandidate" xml:space="preserve"><value>Disgybl a phwnc</value></data>
+  <data name="ProgressStatus" xml:space="preserve"><value>Cynnydd</value></data>
 </root>

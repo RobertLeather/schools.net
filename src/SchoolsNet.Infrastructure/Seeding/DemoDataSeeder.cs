@@ -4,15 +4,18 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SchoolsNet.Application.Abstractions;
+using SchoolsNet.Domain.Analytics;
 using SchoolsNet.Domain.Assessments;
 using SchoolsNet.Domain.Attendance;
 using SchoolsNet.Domain.Behaviour;
+using SchoolsNet.Domain.Exams;
 using SchoolsNet.Domain.Identity;
 using SchoolsNet.Domain.Meals;
 using SchoolsNet.Domain.Modules;
 using SchoolsNet.Domain.Organisation;
 using SchoolsNet.Domain.People;
 using SchoolsNet.Domain.Ports;
+using SchoolsNet.Domain.Progress;
 using SchoolsNet.Domain.Safeguarding;
 using SchoolsNet.Domain.Tenancy;
 using SchoolsNet.Domain.Tracker;
@@ -147,7 +150,7 @@ public sealed class DemoDataSeeder : IHostedService
             _logger.LogInformation("Seeded roles for {Slug}.", tenant.Slug.Value);
         }
 
-        await EnsureModulesAsync(db, tenant.Slug.Value, cancellationToken);
+        await EnsureModulesAsync(db, tenant, cancellationToken);
 
         var adminEmail = $"admin@{tenant.Slug.Value}.schools.local";
         var admin = await db.Users.FirstOrDefaultAsync(u => u.Email == adminEmail, cancellationToken);
@@ -177,6 +180,7 @@ public sealed class DemoDataSeeder : IHostedService
         await SeedPhase1Async(db, tenant, admin.Id, cancellationToken);
         await SeedPhase2Async(db, tenant, admin.Id, cancellationToken);
         await SeedPhase4Async(db, hasher, tenant, admin.Id, cancellationToken);
+        await SeedPhase5Async(db, tenant, admin.Id, cancellationToken);
         await EnsureMatLeaderAsync(db, hasher, tenant, cancellationToken);
         await SeedSandboxIdpAsync(db, cancellationToken);
     }
@@ -235,10 +239,10 @@ public sealed class DemoDataSeeder : IHostedService
         _logger.LogInformation("Seeded MAT leader {Email} for {Slug}.", email, tenant.Slug.Value);
     }
 
-    private async Task EnsureModulesAsync(SchoolDbContext db, string slug, CancellationToken cancellationToken)
+    private async Task EnsureModulesAsync(SchoolDbContext db, Tenant tenant, CancellationToken cancellationToken)
     {
         var existing = await db.Modules.Select(m => m.ModuleId).ToListAsync(cancellationToken);
-        var missing = ModuleRegistration.SeedBuiltIn()
+        var missing = ModuleRegistration.SeedBuiltIn(tenant.Phase)
             .Where(m => !existing.Contains(m.ModuleId, StringComparer.OrdinalIgnoreCase))
             .ToList();
         if (missing.Count == 0)
@@ -248,7 +252,10 @@ public sealed class DemoDataSeeder : IHostedService
 
         db.Modules.AddRange(missing);
         await db.SaveChangesAsync(cancellationToken);
-        _logger.LogInformation("Seeded modules for {Slug}: {Modules}.", slug, string.Join(", ", missing.Select(m => m.ModuleId)));
+        _logger.LogInformation(
+            "Seeded modules for {Slug}: {Modules}.",
+            tenant.Slug.Value,
+            string.Join(", ", missing.Select(m => m.ModuleId)));
     }
 
     private async Task SeedPhase1Async(
@@ -759,5 +766,118 @@ public sealed class DemoDataSeeder : IHostedService
                 "Father",
                 priority: 1,
                 hasParentalResponsibility: true));
+    }
+
+    private async Task SeedPhase5Async(
+        SchoolDbContext db,
+        Tenant tenant,
+        Guid adminUserId,
+        CancellationToken cancellationToken)
+    {
+        if (tenant.Phase is not (SchoolPhase.Secondary or SchoolPhase.AllThrough))
+        {
+            return;
+        }
+
+        if (!await db.Pupils.AnyAsync(p => p.Upn == "B987654321100", cancellationToken))
+        {
+            db.Pupils.Add(Pupil.Create(
+                PersonName.Create("Sam", "Brook"),
+                dateOfBirth: new DateOnly(2014, 5, 3),
+                upn: "B987654321100",
+                yearGroup: "Y7",
+                registrationGroup: "7A"));
+        }
+
+        if (!await db.Pupils.AnyAsync(p => p.Upn == "B987654321101", cancellationToken))
+        {
+            db.Pupils.Add(Pupil.Create(
+                PersonName.Create("Aisha", "Khan"),
+                dateOfBirth: new DateOnly(2009, 1, 18),
+                upn: "B987654321101",
+                yearGroup: "Y12",
+                registrationGroup: "12A"));
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+
+        if (await db.ProgressRecords.AnyAsync(cancellationToken))
+        {
+            return;
+        }
+
+        var pupils = await db.Pupils.ToListAsync(cancellationToken);
+        var year = ProgressCalendar.CurrentAcademicYear(DateTimeOffset.UtcNow);
+        var checkpoint = ProgressCalendar.CurrentCheckpoint(DateTimeOffset.UtcNow);
+        var seriesYear = int.Parse(year.Split('/')[1], System.Globalization.CultureInfo.InvariantCulture);
+        var series = $"{seriesYear}-06";
+
+        void AddProgress(Pupil pupil, string subject, string current, string target, string effort)
+        {
+            var keyStage = SecondaryFramework.KeyStageForYearGroup(pupil.YearGroup)!;
+            db.ProgressRecords.Add(ProgressRecord.Record(
+                pupil.Id,
+                subject,
+                year,
+                checkpoint,
+                keyStage,
+                pupil.YearGroup!,
+                current,
+                target,
+                effort,
+                adminUserId));
+        }
+
+        var bob = pupils.FirstOrDefault(p => p.Upn == "B987654321098");
+        var maya = pupils.FirstOrDefault(p => p.Upn == "B987654321099");
+        var sam = pupils.FirstOrDefault(p => p.Upn == "B987654321100");
+        var aisha = pupils.FirstOrDefault(p => p.Upn == "B987654321101");
+        if (bob is null || maya is null || sam is null || aisha is null)
+        {
+            _logger.LogWarning("Skipped Phase 5 demo grades for {Slug}; sample pupils were missing.", tenant.Slug.Value);
+            return;
+        }
+
+        AddProgress(bob, ProgressSubjects.English, "4", "6", ProgressEfforts.RequiresImprovement);
+        AddProgress(bob, ProgressSubjects.Maths, "7", "6", ProgressEfforts.Good);
+        AddProgress(bob, ProgressSubjects.Science, "5", "5", ProgressEfforts.Good);
+        AddProgress(maya, ProgressSubjects.English, "5", "5", ProgressEfforts.Good);
+        AddProgress(maya, ProgressSubjects.Maths, "6", "6", ProgressEfforts.Excellent);
+        AddProgress(maya, ProgressSubjects.Science, "3", "5", ProgressEfforts.RequiresImprovement);
+        AddProgress(sam, ProgressSubjects.English, "3", "3", ProgressEfforts.Good);
+        AddProgress(sam, ProgressSubjects.Maths, "3", "4", ProgressEfforts.Good);
+        AddProgress(sam, ProgressSubjects.Science, "4", "4", ProgressEfforts.Excellent);
+        AddProgress(aisha, ProgressSubjects.English, "a", "b", ProgressEfforts.Excellent);
+        AddProgress(aisha, ProgressSubjects.Maths, "b", "b", ProgressEfforts.Good);
+        AddProgress(aisha, ProgressSubjects.Science, "c", "b", ProgressEfforts.RequiresImprovement);
+
+        db.AnalyticsInterventions.Add(AnalyticsIntervention.Open(
+            bob.Id,
+            ProgressSubjects.English,
+            year,
+            SecondaryKeyStages.KeyStage4,
+            "English is two grades below target.",
+            "Weekly small-group English intervention.",
+            adminUserId));
+
+        db.SefEvidenceNotes.Add(SefEvidence.Record(
+            year,
+            SecondaryKeyStages.KeyStage4,
+            SefAspects.Progress,
+            SefJudgements.Strength,
+            "KS4 maths pupils are on or above their in-year target.",
+            adminUserId));
+
+        db.ExamEntries.Add(ExamEntry.Enter(
+            bob.Id, ExamQualifications.Gcse, ProgressSubjects.Maths, series, "1MA1", SecondaryKeyStages.KeyStage4, adminUserId));
+        var mayaEnglish = ExamEntry.Enter(
+            maya.Id, ExamQualifications.Gcse, ProgressSubjects.English, series, "1EN0", SecondaryKeyStages.KeyStage4, adminUserId);
+        mayaEnglish.RecordResult("5", adminUserId);
+        db.ExamEntries.Add(mayaEnglish);
+        db.ExamEntries.Add(ExamEntry.Enter(
+            aisha.Id, ExamQualifications.ALevel, ProgressSubjects.Maths, series, "9MA0", SecondaryKeyStages.KeyStage5, adminUserId));
+
+        await db.SaveChangesAsync(cancellationToken);
+        _logger.LogInformation("Seeded Phase 5 progress, analytics, and exams for {Slug}.", tenant.Slug.Value);
     }
 }

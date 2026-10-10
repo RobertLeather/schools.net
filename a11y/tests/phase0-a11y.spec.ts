@@ -37,6 +37,9 @@ const appAaaRoutes = [
   { path: '/app/reports/attendance', name: 'report-detail' },
   { path: '/app/tracker', name: 'tracker' },
   { path: '/app/tracker/all', name: 'tracker-class' },
+  { path: '/app/analytics', name: 'analytics' },
+  { path: '/app/progress', name: 'progress' },
+  { path: '/app/exams', name: 'exams' },
   { path: '/app/settings', name: 'settings' },
 ];
 

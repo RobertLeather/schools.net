@@ -89,7 +89,7 @@ The API uses `localhost:5432` (platform DB) and `localhost:6379` (Redis) from `s
 
 ## Website shell
 
-Layout lives in `src/SchoolsNet.Website/Components/Layout/MainLayout.razor`. A fixed top status bar (`header.app-header`) shows the schools.net heading on the left and language plus sign-in/out on the right. Navigation is a left sidebar (`aside#app-sidebar`) with a `nav` landmark (Home, Pupils, Contacts, Staff, Attendance, Behaviour, Meals, Returns, Assessments, Transfers, Reports, PASS Tracker, Settings) and a skip link.
+Layout lives in `src/SchoolsNet.Website/Components/Layout/MainLayout.razor`. A fixed top status bar (`header.app-header`) shows the schools.net heading on the left and language plus sign-in/out on the right. Navigation is a left sidebar (`aside#app-sidebar`) with a `nav` landmark (Home, Pupils, Contacts, Staff, Attendance, Behaviour, Meals, Returns, Assessments, Transfers, Reports, PASS Tracker, PASS Analytics, Pupil Progress, Exams, Settings) and a skip link. Links for disabled school modules are hidden.
 
 - **Desktop:** the sidebar shows icon plus label. **Collapse navigation** reduces it to a 4.5rem icon rail; **Expand navigation** restores labels. The preference is stored in `localStorage` under `schoolsnet.navCollapsed`.
 - **Narrow viewports (max-width 720px):** a hamburger in the status bar opens a labelled drawer. The collapse control is hidden so the overlay always shows labels. Sign-in/out is an icon in the status bar.
@@ -148,6 +148,6 @@ podman exec -i schoolsnet-db psql -U schoolsnet school_oak < oak.bak
 
 ## Phase scope
 
-Implement only the phase named in the request. Spec: `requirements.md`. Current branch completes **Phase 4 — Primary components** (PASS Tracker for EYFS–KS2, gap identification, MIS assessment feed, and teacher, SBM, headteacher/SLT, and MAT leader home dashboards) on the Phase 0–3 foundation. Demo users: `teacher@oak.schools.local`, `sbm@oak.schools.local`, `admin@oak.schools.local` (headteacher), and `mat@oak.schools.local`, all with `ChangeMe!123`. MAT `riverside` groups `oak` and `river`; the MAT home shows counts only. S2S credentials: `docs/runbooks/s2s.md`.
+Implement only the phase named in the request. Spec: `requirements.md`. Current branch completes **Phase 5 — Secondary components** (PASS Analytics for KS3–KS5, Pupil Progress, and ESS-01 exam entries) on the Phase 0–4 foundation. Modules `pass-analytics`, `pupil-progress`, and `exams` are enabled for secondary and all-through schools. Demo secondary is `river` (`admin@river.schools.local`, `teacher@river.schools.local`, `sbm@river.schools.local`, password `ChangeMe!123`). Oak remains the primary demo (`teacher@oak.schools.local`, `sbm@oak.schools.local`, `admin@oak.schools.local`, `mat@oak.schools.local`). MAT `riverside` groups `oak` and `river`; the MAT home shows counts only. S2S credentials: `docs/runbooks/s2s.md`.
 
 School-schema upgrades: the API applies EF Core migrations to the platform catalog, then to every school database listed in the catalog (`SchemaMigrationHostedService`). New tenants are migrated in `ISchoolDbProvisioner`. Do not use `EnsureCreated` for production upgrades.

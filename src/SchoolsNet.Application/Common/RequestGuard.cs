@@ -166,6 +166,66 @@ internal static class RequestGuard
         return null;
     }
 
+    public static async Task<Result?> ProgressAsync(
+        ICurrentTenant tenant,
+        ICurrentUser user,
+        IModuleRepository modules,
+        CancellationToken cancellationToken)
+    {
+        var ready = Ready(tenant, user);
+        if (ready is not null)
+        {
+            return ready;
+        }
+
+        if (!await modules.IsEnabledAsync(ModuleRegistration.PupilProgress, cancellationToken))
+        {
+            return Result.Failure(AppErrorCodes.Forbidden, "Pupil Progress module is not enabled.");
+        }
+
+        return null;
+    }
+
+    public static async Task<Result?> AnalyticsAsync(
+        ICurrentTenant tenant,
+        ICurrentUser user,
+        IModuleRepository modules,
+        CancellationToken cancellationToken)
+    {
+        var ready = Ready(tenant, user);
+        if (ready is not null)
+        {
+            return ready;
+        }
+
+        if (!await modules.IsEnabledAsync(ModuleRegistration.PassAnalytics, cancellationToken))
+        {
+            return Result.Failure(AppErrorCodes.Forbidden, "PASS Analytics module is not enabled.");
+        }
+
+        return null;
+    }
+
+    public static async Task<Result?> ExamsAsync(
+        ICurrentTenant tenant,
+        ICurrentUser user,
+        IModuleRepository modules,
+        CancellationToken cancellationToken)
+    {
+        var ready = Ready(tenant, user);
+        if (ready is not null)
+        {
+            return ready;
+        }
+
+        if (!await modules.IsEnabledAsync(ModuleRegistration.Exams, cancellationToken))
+        {
+            return Result.Failure(AppErrorCodes.Forbidden, "Exams module is not enabled.");
+        }
+
+        return null;
+    }
+
     public static Result? Ready(ICurrentTenant tenant, ICurrentUser user)
     {
         if (!tenant.IsResolved)

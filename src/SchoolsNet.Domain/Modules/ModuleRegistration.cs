@@ -1,4 +1,5 @@
 using SchoolsNet.Domain.Common;
+using SchoolsNet.Domain.Tenancy;
 
 namespace SchoolsNet.Domain.Modules;
 
@@ -48,20 +49,30 @@ public sealed class ModuleRegistration : Entity
     public const string Transfers = "transfers";
     public const string Reporting = "reporting";
     public const string PassTracker = "pass-tracker";
+    public const string PassAnalytics = "pass-analytics";
+    public const string PupilProgress = "pupil-progress";
+    public const string Exams = "exams";
 
-    public static IReadOnlyList<ModuleRegistration> SeedBuiltIn() =>
-    [
-        Create(MisCore, "MIS Core", isEnabled: true),
-        Create(PortalShell, "Portal Shell", isEnabled: true),
-        Create(Attendance, "Attendance", isEnabled: true),
-        Create(Behaviour, "Behaviour", isEnabled: true),
-        Create(Meals, "Meals", isEnabled: true),
-        Create(Census, "Census", isEnabled: true),
-        Create(Assessments, "Assessments", isEnabled: true),
-        Create(Transfers, "Transfers", isEnabled: true),
-        Create(Reporting, "Reporting", isEnabled: true),
-        Create(PassTracker, "PASS Tracker", isEnabled: true)
-    ];
+    public static IReadOnlyList<ModuleRegistration> SeedBuiltIn(SchoolPhase? phase = null)
+    {
+        var secondary = phase is SchoolPhase.Secondary or SchoolPhase.AllThrough;
+        return
+        [
+            Create(MisCore, "MIS Core", isEnabled: true),
+            Create(PortalShell, "Portal Shell", isEnabled: true),
+            Create(Attendance, "Attendance", isEnabled: true),
+            Create(Behaviour, "Behaviour", isEnabled: true),
+            Create(Meals, "Meals", isEnabled: true),
+            Create(Census, "Census", isEnabled: true),
+            Create(Assessments, "Assessments", isEnabled: true),
+            Create(Transfers, "Transfers", isEnabled: true),
+            Create(Reporting, "Reporting", isEnabled: true),
+            Create(PassTracker, "PASS Tracker", isEnabled: true),
+            Create(PassAnalytics, "PASS Analytics", isEnabled: secondary),
+            Create(PupilProgress, "Pupil Progress", isEnabled: secondary),
+            Create(Exams, "Exams", isEnabled: secondary)
+        ];
+    }
 
     public void Enable() => IsEnabled = true;
 

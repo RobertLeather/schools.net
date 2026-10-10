@@ -1,11 +1,15 @@
 using Microsoft.Extensions.DependencyInjection;
+using SchoolsNet.Application.Analytics;
 using SchoolsNet.Application.Assessments;
 using SchoolsNet.Application.Attendance;
 using SchoolsNet.Application.Auth;
 using SchoolsNet.Application.Behaviour;
+using SchoolsNet.Application.Exams;
 using SchoolsNet.Application.Meals;
+using SchoolsNet.Application.Modules;
 using SchoolsNet.Application.Organisation;
 using SchoolsNet.Application.People;
+using SchoolsNet.Application.Progress;
 using SchoolsNet.Application.Reporting;
 using SchoolsNet.Application.Safeguarding;
 using SchoolsNet.Application.Statutory;
@@ -121,6 +125,20 @@ public static class ServiceCollectionExtensions
         services.AddScoped<RecordFormativeJudgementHandler>();
         services.AddScoped<IngestMisAssessmentsHandler>();
         services.AddScoped<GetRoleHomeHandler>();
+
+        services.AddScoped<ListModulesHandler>();
+        services.AddScoped<GetProgressBoardHandler>();
+        services.AddScoped<RecordProgressHandler>();
+        services.AddScoped<GetAnalyticsHandler>();
+        services.AddScoped<ListInterventionsHandler>();
+        services.AddScoped<OpenInterventionHandler>();
+        services.AddScoped<CloseInterventionHandler>();
+        services.AddScoped<ListSefEvidenceHandler>();
+        services.AddScoped<RecordSefEvidenceHandler>();
+        services.AddScoped<ListExamEntriesHandler>();
+        services.AddScoped<EnterExamHandler>();
+        services.AddScoped<RecordExamResultHandler>();
+        services.AddScoped<WithdrawExamHandler>();
 
         return services;
     }

@@ -87,7 +87,8 @@ public sealed class GetRoleHomeHandler
             new("/app/attendance", "NavAttendance"),
             new("/app/behaviour", "NavBehaviour"),
             new("/app/pupils", "NavPupils"),
-            new("/app/tracker", "NavTracker")
+            new("/app/tracker", "NavTracker"),
+            new("/app/progress", "NavProgress")
         };
         var metrics = new List<RoleHomeMetricDto>
         {
@@ -117,6 +118,7 @@ public sealed class GetRoleHomeHandler
             new("/app/returns", "NavReturns"),
             new("/app/meals", "NavMeals"),
             new("/app/staff", "NavStaff"),
+            new("/app/exams", "NavExams"),
             new("/app/settings", "NavSettings")
         };
         var metrics = new List<RoleHomeMetricDto>
@@ -152,6 +154,7 @@ public sealed class GetRoleHomeHandler
             new("/app/attendance/trends", "Trends"),
             new("/app/behaviour", "NavBehaviour"),
             new("/app/tracker", "NavTracker"),
+            new("/app/analytics", "NavAnalytics"),
             new("/app/reports", "NavReports")
         };
         var metrics = new List<RoleHomeMetricDto>
