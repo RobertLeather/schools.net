@@ -1,6 +1,6 @@
 # Accessibility page inventory (A11Y-01)
 
-Phase 0–5 website routes and WCAG 2.2 target levels.
+Phase 0–6 website routes and WCAG 2.2 target levels.
 
 | Route | Page | Target | Notes |
 | --- | --- | --- | --- |
@@ -32,16 +32,19 @@ Phase 0–5 website routes and WCAG 2.2 target levels.
 | `/app/analytics` | PASS Analytics | **AAA** | KS3–KS5 progress, interventions, SEF evidence |
 | `/app/progress` | Pupil Progress | **AAA** | Year, subject, and checkpoint filters; labelled grade selects |
 | `/app/exams` | Exam entries | **AAA** | Series filter, entry form, result and withdraw actions |
+| `/app/website` | School website editor | **AAA** | Status bar only; hierarchy, page editor, and layout templates |
+| `/site` | Public school website | **AAA** | Published pages, contact details, statutory list, parent notices |
+| `/site/{slug}` | Public website page | **AAA** | Published page content and in-page links |
 | `/app/settings` | Settings / language | **AAA** | User language and school-admin default language |
 | `/app/settings/idp` | IdP config | **AA** | Admin-only denser form (AA floor) |
 | `/not-found` | Not found | **AAA** | Simple message + link back |
 | `/Error` | Error | **AA** | Generic error surface |
 
-**Coverage:** 30 of 32 in-scope pages target AAA → **94%** (A11Y-01).
+**Coverage:** 33 of 35 in-scope pages target AAA → **94%** (A11Y-01).
 
 ## Shared shell (A11Y-04)
 
-Every listed route uses `MainLayout.razor`. Chrome is a fixed top status bar (`header.app-header`) with the schools.net heading, language select, and sign-in/out, plus a left sidebar (`aside#app-sidebar`) with skip link and `nav` (Home, Pupils, Contacts, Staff, Attendance, Behaviour, Meals, Returns, Assessments, Transfers, Reports, PASS Tracker, PASS Analytics, Pupil Progress, Exams, Settings). Disabled modules are omitted from the nav.
+Every listed route uses `MainLayout.razor`. Chrome is a fixed top status bar (`header.app-header`) with the schools.net heading, language select, and sign-in/out, plus a left sidebar (`aside#app-sidebar`) with skip link and `nav` (Home, Pupils, Contacts, Staff, Attendance, Behaviour, Meals, Returns, Assessments, Transfers, Reports, PASS Tracker, PASS Analytics, Pupil Progress, Exams, School website, Settings). Disabled modules are omitted from the nav. `/app/website`, `/site`, and `/site/{slug}` keep the status bar and omit the left sidebar so the website editor and public site use the full working area. On viewports at or below 720px those routes stack the three panels and do not open the MIS drawer.
 
 - **Desktop:** sidebar shows icon plus label. Collapse reduces the rail to icons (visually-hidden labels keep accessible names; collapse control uses `aria-expanded`). Expand restores labels. Preference: `localStorage` key `schoolsnet.navCollapsed`. Language and sign-in stay in the status bar.
 - **≤720px:** hamburger in the status bar opens a labelled drawer; collapse control is hidden. Sign-in/out is icon-only in the status bar (accessible name retained).

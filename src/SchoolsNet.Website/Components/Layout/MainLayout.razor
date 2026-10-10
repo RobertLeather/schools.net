@@ -12,17 +12,20 @@
 
 <a class="skip-link" href="#main-content">@L["SkipToContent"]</a>
 
-<div class="app-shell" @onkeydown="OnShellKeyDown">
+<div class="app-shell @(ChromeOnly ? "app-shell--editor" : null)" @onkeydown="OnShellKeyDown">
     <header class="app-header">
-        <button type="button"
-                class="app-menu-toggle"
-                aria-expanded="@navOpen"
-                aria-controls="app-sidebar"
-                @onclick="ToggleNav"
-                @onclick:stopPropagation="true">
+        @if (!ChromeOnly)
+        {
+            <button type="button"
+                    class="app-menu-toggle"
+                    aria-expanded="@navOpen"
+                    aria-controls="app-sidebar"
+                    @onclick="ToggleNav"
+                    @onclick:stopPropagation="true">
             <span class="app-menu-toggle__icon" aria-hidden="true"></span>
             <span class="visually-hidden">@(navOpen ? L["CloseMenu"] : L["OpenMenu"])</span>
-        </button>
+            </button>
+        }
         <a class="app-brand" href="/" aria-label="@L["AppTitle"]">
             <span class="app-logo" aria-hidden="true">S</span>
             <span class="app-title">schools.net</span>
@@ -65,11 +68,13 @@
         </div>
     </header>
 
-    @if (navOpen)
+    @if (!ChromeOnly && navOpen)
     {
         <div class="app-sidebar-backdrop" @onclick="CloseNav"></div>
     }
 
+    @if (!ChromeOnly)
+    {
     <aside id="app-sidebar"
            class="app-sidebar @(navOpen ? "app-sidebar--open" : null) @(navCollapsed ? "app-sidebar--collapsed" : null)">
         <button type="button"
@@ -215,6 +220,15 @@
                     <span class="app-sidebar-label">@L["NavExams"]</span>
                 </NavLink>
             }
+            @if (ShowModule(ModuleRegistration.SchoolWebsite))
+            {
+                <NavLink class="app-nav__link" href="/app/website" title="@L["NavWebsite"]">
+                    <span class="app-nav__icon" aria-hidden="true">
+                        <FluentIcon Icon="@(Icons.Regular.Size20.Globe)" Color="Color.Custom" CustomColor="currentColor" />
+                    </span>
+                    <span class="app-sidebar-label">@L["NavWebsite"]</span>
+                </NavLink>
+            }
             <NavLink class="app-nav__link" href="/app/settings" title="@L["NavSettings"]">
                 <span class="app-nav__icon" aria-hidden="true">
                     <FluentIcon Icon="@(Icons.Regular.Size20.Settings)" Color="Color.Custom" CustomColor="currentColor" />
@@ -223,8 +237,9 @@
             </NavLink>
         </nav>
     </aside>
+    }
 
-    <main id="main-content" class="app-main" tabindex="-1">
+    <main id="main-content" class="app-main @(ChromeOnly ? "app-main--editor" : null)" tabindex="-1">
         @Body
     </main>
 </div>
@@ -243,6 +258,8 @@
     private bool navOpen;
     private bool navCollapsed;
     private HashSet<string> disabledModules = new(StringComparer.OrdinalIgnoreCase);
+
+    private bool ChromeOnly => WebsiteEditorChrome.HidesMisNavigation(new Uri(Navigation.Uri).AbsolutePath);
 
     private string LoginHref =>
         string.IsNullOrEmpty(Session.TenantSlug)
@@ -327,7 +344,11 @@
         StateHasChanged();
     });
 
-    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => CloseNav();
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        CloseNav();
+        _ = InvokeAsync(StateHasChanged);
+    }
 
     private void ToggleNav() => navOpen = !navOpen;
 

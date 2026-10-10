@@ -12,6 +12,8 @@ const publicAaaRoutes = [
   { path: '/login?tenant=oak', name: 'login' },
   { path: '/login/oidc/complete', name: 'oidc-complete' },
   { path: '/not-found', name: 'not-found' },
+  { path: '/site?tenant=oak', name: 'school-website' },
+  { path: '/site/welcome?tenant=oak', name: 'school-website-page' },
 ];
 
 const appAaaRoutes = [
@@ -40,6 +42,7 @@ const appAaaRoutes = [
   { path: '/app/analytics', name: 'analytics' },
   { path: '/app/progress', name: 'progress' },
   { path: '/app/exams', name: 'exams' },
+  { path: '/app/website', name: 'website-editor' },
   { path: '/app/settings', name: 'settings' },
 ];
 

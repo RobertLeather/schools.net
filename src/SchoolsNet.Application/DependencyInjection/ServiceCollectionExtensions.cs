@@ -16,6 +16,7 @@ using SchoolsNet.Application.Statutory;
 using SchoolsNet.Application.Tenancy;
 using SchoolsNet.Application.Tracker;
 using SchoolsNet.Application.Transfers;
+using SchoolsNet.Application.Website;
 
 namespace SchoolsNet.Application.DependencyInjection;
 
@@ -139,6 +140,22 @@ public static class ServiceCollectionExtensions
         services.AddScoped<EnterExamHandler>();
         services.AddScoped<RecordExamResultHandler>();
         services.AddScoped<WithdrawExamHandler>();
+
+        services.AddScoped<WebsiteWorkspace>();
+        services.AddScoped<GetSchoolWebsiteHandler>();
+        services.AddScoped<GetPublicSchoolWebsiteHandler>();
+        services.AddScoped<UpdateWebsiteContactHandler>();
+        services.AddScoped<SetWebsitePublicationLinkHandler>();
+        services.AddScoped<AddWebsitePageHandler>();
+        services.AddScoped<UpdateWebsitePageHandler>();
+        services.AddScoped<DeleteWebsitePageHandler>();
+        services.AddScoped<SetWebsitePagePublishedHandler>();
+        services.AddScoped<AddWebsiteRowHandler>();
+        services.AddScoped<ApplyWebsiteTemplateHandler>();
+        services.AddScoped<RemoveWebsiteRowHandler>();
+        services.AddScoped<InsertWebsiteBlockHandler>();
+        services.AddScoped<UpdateWebsiteBlockHandler>();
+        services.AddScoped<RemoveWebsiteBlockHandler>();
 
         return services;
     }

@@ -107,7 +107,7 @@ Do not introduce a second application language for the website or API. Stick to 
 | **3** | Core MIS — reporting | Operational and decision-making reports over MIS data | **Done** |
 | **4** | Primary components | PASS Tracker (EYFS–KS2), MIS→Tracker assessment feed, role views (teacher, SBM, SLT, MAT) | **Done** |
 | **5** | Secondary components | PASS Analytics (KS3–5), Pupil Progress; secondary MIS essentials with early adopters | **Done** |
-| **6** | School website | DfE-compliant school website per tenant; content managed per tenant and tied to school identity; dedicated three-panel website generator editor | Not started |
+| **6** | School website | DfE-compliant school website per tenant; content managed per tenant and tied to school identity; dedicated three-panel website generator editor | **Done** |
 | **7** | Engagement & operations | Communicate (TheHub), Events, PASS Observe, MAT dashboards — the work that remains after the school website is split out of Phase 6 | Not started |
 | **Later** | Out of scope | Education App / Parent App; PostgreSQL HA / resilient topology | Out of scope |
 
@@ -355,7 +355,7 @@ Below the top bar the working area is divided into three panels:
 - **Centre panel — page editor** (60% of working-area width): The active page’s content editor. A toolbar at the top offers elements that can be inserted into the page: text blocks, images, tables, calendars, events, links to other pages (which then behave as sub-pages), horizontal rules, and additional content elements as needed. If no target template is selected on the page these icons are ghosted. When the user clicks on a template added to the page they become active. 
 - **Right panel — layout templates** (25% of working-area width): Row-based layout templates. Selecting a template breaks the current content “row” into the corresponding column structure so authors can place content into the defined columns. The options are solid single panel, 50/50 panels, 25/75 panels, 75/25 panels, newspaper style columns.
 
-The three panels together occupy the full working area beneath the top status bar. Content is persisted per tenant and tied to the school identity (WEB-01). Parent-facing notices (WEB-02) can be authored through the same editor and linked to relevant MIS data where appropriate.
+The three panels together occupy the full working area beneath the top status bar. Content is persisted per tenant and tied to the school identity (WEB-01). Parent-facing notices (WEB-02) can be authored through the same editor and linked to relevant MIS data where appropriate. Module id `school-website` is enabled for every school phase. Authoring is `/app/website`. The public site is `/site` and `/site/{slug}`.
 
 ### 5.14 Engagement and operations (Phase 7)
 
@@ -431,6 +431,17 @@ GET        /api/v1/analytics
 GET/POST   /api/v1/analytics/interventions
 GET/POST   /api/v1/analytics/sef
 GET/POST   /api/v1/exams/entries
+GET        /api/v1/website
+GET        /api/v1/website/public
+PUT        /api/v1/website/contact
+PUT        /api/v1/website/publications/{requirementId}
+POST       /api/v1/website/pages
+PUT/DELETE /api/v1/website/pages/{id}
+POST       /api/v1/website/pages/{id}/publish
+POST       /api/v1/website/pages/{id}/rows
+PUT/DELETE /api/v1/website/pages/{id}/rows/{rowId}
+POST       /api/v1/website/pages/{id}/blocks
+PUT/DELETE /api/v1/website/pages/{id}/blocks/{blockId}
 ```
 
 Platform operator:
@@ -544,8 +555,8 @@ Phase 0 remaining foundation work (live OIDC and EF migrations) is on branch `ph
 
 ### Phase 6 — School website
 
-- [ ] DfE-compliant School Website per tenant (WEB-01, WEB-02)
-- [ ] Website generator editor UI with hierarchy (≤15%), content editor (60%), and layout templates (25%) panels (WEB-03)
+- [x] DfE-compliant School Website per tenant (WEB-01, WEB-02)
+- [x] Website generator editor UI with hierarchy (≤15%), content editor (60%), and layout templates (25%) panels (WEB-03)
 
 ### Phase 7 — Engagement & operations
 

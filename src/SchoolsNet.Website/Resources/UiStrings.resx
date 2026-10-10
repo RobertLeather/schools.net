@@ -348,4 +348,81 @@
   <data name="PupilCount" xml:space="preserve"><value>Pupils</value></data>
   <data name="SelectCandidate" xml:space="preserve"><value>Pupil and subject</value></data>
   <data name="ProgressStatus" xml:space="preserve"><value>Progress</value></data>
+  <data name="NavWebsite" xml:space="preserve"><value>School website</value></data>
+  <data name="WebsiteEditorTitle" xml:space="preserve"><value>School website</value></data>
+  <data name="WebsitePublicTitle" xml:space="preserve"><value>School website</value></data>
+  <data name="WebsiteHierarchy" xml:space="preserve"><value>Page hierarchy</value></data>
+  <data name="WebsiteNewPage" xml:space="preserve"><value>New page</value></data>
+  <data name="WebsiteDeletePage" xml:space="preserve"><value>Delete page</value></data>
+  <data name="WebsitePageTitle" xml:space="preserve"><value>Page title</value></data>
+  <data name="WebsiteEditor" xml:space="preserve"><value>Page editor</value></data>
+  <data name="WebsiteTemplates" xml:space="preserve"><value>Layout templates</value></data>
+  <data name="WebsiteInsert" xml:space="preserve"><value>Insert content</value></data>
+  <data name="WebsiteToolText" xml:space="preserve"><value>Text</value></data>
+  <data name="WebsiteToolImage" xml:space="preserve"><value>Image</value></data>
+  <data name="WebsiteToolTable" xml:space="preserve"><value>Table</value></data>
+  <data name="WebsiteToolCalendar" xml:space="preserve"><value>Calendar</value></data>
+  <data name="WebsiteToolEvent" xml:space="preserve"><value>Event</value></data>
+  <data name="WebsiteToolPageLink" xml:space="preserve"><value>Page link</value></data>
+  <data name="WebsiteToolRule" xml:space="preserve"><value>Divider</value></data>
+  <data name="WebsiteToolNotice" xml:space="preserve"><value>Parent notice</value></data>
+  <data name="WebsiteTemplateSingle" xml:space="preserve"><value>Single panel</value></data>
+  <data name="WebsiteTemplate5050" xml:space="preserve"><value>50/50</value></data>
+  <data name="WebsiteTemplate2575" xml:space="preserve"><value>25/75</value></data>
+  <data name="WebsiteTemplate7525" xml:space="preserve"><value>75/25</value></data>
+  <data name="WebsiteTemplateNewspaper" xml:space="preserve"><value>Newspaper columns</value></data>
+  <data name="WebsiteSelectRow" xml:space="preserve"><value>Select a layout row to insert content.</value></data>
+  <data name="WebsiteNoRow" xml:space="preserve"><value>Add a layout template to start this page.</value></data>
+  <data name="WebsitePublish" xml:space="preserve"><value>Published</value></data>
+  <data name="WebsiteContact" xml:space="preserve"><value>Contact details</value></data>
+  <data name="WebsiteAddress" xml:space="preserve"><value>Postal address</value></data>
+  <data name="WebsitePhone" xml:space="preserve"><value>Telephone</value></data>
+  <data name="WebsiteEmail" xml:space="preserve"><value>Email</value></data>
+  <data name="WebsiteQueryContact" xml:space="preserve"><value>Queries contact</value></data>
+  <data name="WebsiteSenco" xml:space="preserve"><value>SENCO</value></data>
+  <data name="WebsiteSchoolName" xml:space="preserve"><value>School</value></data>
+  <data name="WebsiteUrn" xml:space="preserve"><value>URN</value></data>
+  <data name="WebsiteCompliance" xml:space="preserve"><value>Statutory information</value></data>
+  <data name="WebsiteComplianceMet" xml:space="preserve"><value>Published</value></data>
+  <data name="WebsiteComplianceMissing" xml:space="preserve"><value>Not published yet</value></data>
+  <data name="WebsiteExternalUrl" xml:space="preserve"><value>External link</value></data>
+  <data name="WebsiteSave" xml:space="preserve"><value>Save</value></data>
+  <data name="WebsiteSaved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="WebsiteEdit" xml:space="preserve"><value>Edit</value></data>
+  <data name="WebsiteParentNotices" xml:space="preserve"><value>Parent notices</value></data>
+  <data name="WebsiteAudienceYear" xml:space="preserve"><value>Year group</value></data>
+  <data name="WebsiteAudienceClass" xml:space="preserve"><value>Class</value></data>
+  <data name="WebsiteKindPage" xml:space="preserve"><value>Page</value></data>
+  <data name="WebsiteKindNotice" xml:space="preserve"><value>Parent notice</value></data>
+  <data name="WebsiteLinkAsSubPage" xml:space="preserve"><value>Link as a sub-page</value></data>
+  <data name="WebsiteAltText" xml:space="preserve"><value>Alternative text</value></data>
+  <data name="WebsiteImageUrl" xml:space="preserve"><value>Image address</value></data>
+  <data name="WebsiteTableHeaders" xml:space="preserve"><value>Column headings</value></data>
+  <data name="WebsiteEventDate" xml:space="preserve"><value>Date</value></data>
+  <data name="WebsiteMonth" xml:space="preserve"><value>Month</value></data>
+  <data name="WebsiteRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="WebsiteRemoveRow" xml:space="preserve"><value>Remove row</value></data>
+  <data name="WebsiteStatutoryIntro" xml:space="preserve"><value>Information this school must publish.</value></data>
+  <data name="WebsiteEmptyPublic" xml:space="preserve"><value>This page has no published content yet.</value></data>
+  <data name="WebsiteOpenPage" xml:space="preserve"><value>Open</value></data>
+  <data name="WebsiteColumn" xml:space="preserve"><value>Column</value></data>
+  <data name="WebsiteInsertInto" xml:space="preserve"><value>Insert into column</value></data>
+  <data name="DfeContactDetails" xml:space="preserve"><value>Contact details</value></data>
+  <data name="DfeAdmissions" xml:space="preserve"><value>Admission arrangements</value></data>
+  <data name="DfeOfsted" xml:space="preserve"><value>Ofsted reports</value></data>
+  <data name="DfeResults" xml:space="preserve"><value>Exam and assessment results</value></data>
+  <data name="DfePerformanceTables" xml:space="preserve"><value>Performance tables</value></data>
+  <data name="DfeCurriculum" xml:space="preserve"><value>Curriculum</value></data>
+  <data name="DfeBehaviourPolicy" xml:space="preserve"><value>Behaviour policy</value></data>
+  <data name="DfeComplaints" xml:space="preserve"><value>Complaints procedure</value></data>
+  <data name="DfePupilPremium" xml:space="preserve"><value>Pupil premium</value></data>
+  <data name="DfePeSportPremium" xml:space="preserve"><value>PE and sport premium</value></data>
+  <data name="DfeSend" xml:space="preserve"><value>SEND information</value></data>
+  <data name="DfeCareers" xml:space="preserve"><value>Careers programme</value></data>
+  <data name="DfeEquality" xml:space="preserve"><value>Equality objectives</value></data>
+  <data name="DfeGovernors" xml:space="preserve"><value>Governors' information</value></data>
+  <data name="DfeCharging" xml:space="preserve"><value>Charging and remissions</value></data>
+  <data name="DfeValuesEthos" xml:space="preserve"><value>Values and ethos</value></data>
+  <data name="DfeFinancial" xml:space="preserve"><value>Financial information</value></data>
+  <data name="DfePaperCopies" xml:space="preserve"><value>Paper copies</value></data>
 </root>

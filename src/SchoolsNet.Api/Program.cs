@@ -88,6 +88,7 @@ api.MapModuleEndpoints();
 api.MapProgressEndpoints();
 api.MapAnalyticsEndpoints();
 api.MapExamEndpoints();
+api.MapWebsiteEndpoints();
 
 app.Run();
 

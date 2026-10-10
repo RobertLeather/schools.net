@@ -97,6 +97,10 @@ public static class AccessPolicies
 
     public static bool CanManageExams(IEnumerable<string> roles) => CanWorkCensus(roles);
 
+    public static bool CanViewWebsite(IEnumerable<string> roles) => CanTakeRegister(roles);
+
+    public static bool CanManageWebsite(IEnumerable<string> roles) => CanWorkCensus(roles);
+
     public static string PrimaryRoleView(IEnumerable<string> roles)
     {
         if (CanViewMatHome(roles))

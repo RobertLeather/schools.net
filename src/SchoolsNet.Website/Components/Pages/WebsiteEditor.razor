@@ -1,0 +1,748 @@
+@page "/app/website"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["WebsiteEditorTitle"] — @L["AppTitle"]</PageTitle>
+
+@if (!Session.IsAuthenticated)
+{
+    <div class="error-banner" role="status">@L["NavLogin"]</div>
+    <a class="action-btn action-btn--primary" href="@LoginHref">@L["NavLogin"]</a>
+}
+else if (loading)
+{
+    <p aria-live="polite">@L["Loading"]</p>
+}
+else if (model is null)
+{
+    <div class="error-banner" role="alert">
+        <p>@L["ApiError"]</p>
+        <p>@errorMessage</p>
+    </div>
+}
+else
+{
+    <WebsiteEditorFrame HierarchyLabel="@L["WebsiteHierarchy"]"
+                        EditorLabel="@L["WebsiteEditor"]"
+                        ToolbarLabel="@L["WebsiteInsert"]"
+                        TemplatesLabel="@L["WebsiteTemplates"]"
+                        InsertEnabled="@CanInsert"
+                        TemplatesEnabled="@model.CanEdit"
+                        InsertTools="InsertTools"
+                        Templates="TemplateActions"
+                        OnInsert="BeginInsert"
+                        OnTemplate="UseTemplate">
+        <Hierarchy>
+            <div class="website-panel__bar">
+                <h1>@L["WebsiteEditorTitle"]</h1>
+                @if (model.CanEdit)
+                {
+                    <form @onsubmit="AddPageAsync" @onsubmit:preventDefault="true">
+                        <label>
+                            <span class="visually-hidden">@L["WebsitePageTitle"]</span>
+                            <input @bind="newTitle" aria-label="@L["WebsitePageTitle"]" maxlength="200" required />
+                        </label>
+                        <label>
+                            <span class="visually-hidden">@L["WebsiteKindPage"]</span>
+                            <select @bind="newKind" aria-label="@L["WebsiteKindPage"]">
+                                <option value="@WebsitePageKinds.Page">@L["WebsiteKindPage"]</option>
+                                <option value="@WebsitePageKinds.Notice">@L["WebsiteKindNotice"]</option>
+                            </select>
+                        </label>
+                        <button type="submit" class="editor-tool" disabled="@busy" title="@L["WebsiteNewPage"]">@L["WebsiteNewPage"]</button>
+                    </form>
+                }
+                @if (Selected is not null && WebsiteEditorChrome.CanDeletePage(Selected.IsWelcome) && model.CanEdit)
+                {
+                    <button type="button" class="editor-tool" @onclick="DeletePageAsync" disabled="@busy">@L["WebsiteDeletePage"]</button>
+                }
+            </div>
+            @if (Welcome is not null)
+            {
+                <button type="button"
+                        class="website-tree__page"
+                        aria-current="@(Welcome.Id == selectedPageId ? "page" : null)"
+                        @onclick="() => SelectPage(Welcome.Id)">
+                    @Welcome.Title
+                </button>
+                <WebsitePageTree Pages="model.Pages" ParentId="Welcome.Id" SelectedId="selectedPageId" OnSelect="SelectPage" />
+            }
+        </Hierarchy>
+        <Editor>
+            @if (!string.IsNullOrEmpty(savedMessage))
+            {
+                <div class="success-banner" role="status">@savedMessage</div>
+            }
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="error-banner" role="alert">@errorMessage</div>
+            }
+            @if (Selected is null)
+            {
+                <p>@L["WebsiteNoRow"]</p>
+            }
+            else
+            {
+                <form @onsubmit="SavePageAsync" @onsubmit:preventDefault="true" class="editor-page-meta">
+                    <label>
+                        <span>@L["WebsitePageTitle"]</span>
+                        <input @bind="pageTitle" aria-label="@L["WebsitePageTitle"]" maxlength="200" disabled="@(!model.CanEdit)" />
+                    </label>
+                    <label>
+                        <input type="checkbox" checked="@Selected.IsPublished" @onchange="PublishAsync" disabled="@(!model.CanEdit)" />
+                        <span>@L["WebsitePublish"]</span>
+                    </label>
+                    @if (Selected.Kind == WebsitePageKinds.Notice)
+                    {
+                        <label>
+                            <span>@L["WebsiteAudienceYear"]</span>
+                            <input @bind="audienceYear" aria-label="@L["WebsiteAudienceYear"]" maxlength="16" disabled="@(!model.CanEdit)" />
+                        </label>
+                        <label>
+                            <span>@L["WebsiteAudienceClass"]</span>
+                            <select @bind="audienceGroup" aria-label="@L["WebsiteAudienceClass"]" disabled="@(!model.CanEdit)">
+                                <option value="">—</option>
+                                @foreach (var group in groups)
+                                {
+                                    <option value="@group.Id">@group.Name</option>
+                                }
+                            </select>
+                        </label>
+                    }
+                    @if (model.CanEdit)
+                    {
+                        <button type="submit" class="editor-tool" disabled="@busy">@L["WebsiteSave"]</button>
+                    }
+                </form>
+
+                @if (Selected.IsWelcome)
+                {
+                    <form @onsubmit="SaveContactAsync" @onsubmit:preventDefault="true" class="editor-page-meta">
+                        <h2>@L["WebsiteContact"]</h2>
+                        <p>@L["WebsiteSchoolName"]: @model.SchoolName</p>
+                        <p>@L["WebsiteUrn"]: @(model.Urn ?? "—")</p>
+                        <label>
+                            <span>@L["WebsiteAddress"]</span>
+                            <textarea @bind="address" aria-label="@L["WebsiteAddress"]" maxlength="500" disabled="@(!model.CanEdit)"></textarea>
+                        </label>
+                        <label>
+                            <span>@L["WebsitePhone"]</span>
+                            <input @bind="phone" aria-label="@L["WebsitePhone"]" maxlength="40" disabled="@(!model.CanEdit)" />
+                        </label>
+                        <label>
+                            <span>@L["WebsiteEmail"]</span>
+                            <input @bind="email" aria-label="@L["WebsiteEmail"]" maxlength="320" disabled="@(!model.CanEdit)" />
+                        </label>
+                        <label>
+                            <span>@L["WebsiteQueryContact"]</span>
+                            <input @bind="queryContact" aria-label="@L["WebsiteQueryContact"]" maxlength="200" disabled="@(!model.CanEdit)" />
+                        </label>
+                        <label>
+                            <span>@L["WebsiteSenco"]</span>
+                            <input @bind="senco" aria-label="@L["WebsiteSenco"]" maxlength="200" disabled="@(!model.CanEdit)" />
+                        </label>
+                        @if (model.CanEdit)
+                        {
+                            <button type="submit" class="editor-tool" disabled="@busy">@L["WebsiteSave"]</button>
+                        }
+                    </form>
+                }
+
+                @if (!CanInsert)
+                {
+                    <p>@(Selected.Rows.Count == 0 ? L["WebsiteNoRow"] : L["WebsiteSelectRow"])</p>
+                }
+
+                @if (!string.IsNullOrEmpty(pendingTool))
+                {
+                    <form @onsubmit="SaveBlockAsync" @onsubmit:preventDefault="true" class="editor-page-meta">
+                        <h2>@L[WebsiteUi.ToolKey(pendingTool)]</h2>
+                        @if (SelectedRow is not null && SelectedRow.Columns.Count > 1 && editingBlockId is null)
+                        {
+                            <label>
+                                <span>@L["WebsiteInsertInto"]</span>
+                                <select @bind="selectedColumnText" aria-label="@L["WebsiteColumn"]">
+                                    @for (var index = 0; index < SelectedRow.Columns.Count; index++)
+                                    {
+                                        var columnNumber = index + 1;
+                                        <option value="@index.ToString()">@L["WebsiteColumn"] @columnNumber</option>
+                                    }
+                                </select>
+                            </label>
+                        }
+                        @if (pendingTool is WebsiteBlockTypes.Text or WebsiteBlockTypes.Event or WebsiteBlockTypes.ParentNotice or WebsiteBlockTypes.PageLink)
+                        {
+                            <label>
+                                <span>@L["WebsiteToolText"]</span>
+                                <textarea @bind="blockText" aria-label="@L["WebsiteToolText"]"></textarea>
+                            </label>
+                        }
+                        @if (pendingTool is WebsiteBlockTypes.Event or WebsiteBlockTypes.ParentNotice)
+                        {
+                            <label>
+                                <span>@L["WebsitePageTitle"]</span>
+                                <input @bind="blockHeading" aria-label="@L["WebsitePageTitle"]" maxlength="200" />
+                            </label>
+                        }
+                        @if (pendingTool == WebsiteBlockTypes.Event)
+                        {
+                            <label>
+                                <span>@L["WebsiteEventDate"]</span>
+                                <input type="date" @bind="blockDate" aria-label="@L["WebsiteEventDate"]" />
+                            </label>
+                        }
+                        @if (pendingTool == WebsiteBlockTypes.Image)
+                        {
+                            <label>
+                                <span>@L["WebsiteImageUrl"]</span>
+                                <input @bind="blockUrl" aria-label="@L["WebsiteImageUrl"]" />
+                            </label>
+                            <label>
+                                <span>@L["WebsiteAltText"]</span>
+                                <input @bind="blockAlt" aria-label="@L["WebsiteAltText"]" required maxlength="300" />
+                            </label>
+                        }
+                        @if (pendingTool == WebsiteBlockTypes.Table)
+                        {
+                            <label>
+                                <span>@L["WebsiteTableHeaders"]</span>
+                                <input @bind="blockHeaders" aria-label="@L["WebsiteTableHeaders"]" />
+                            </label>
+                        }
+                        @if (pendingTool == WebsiteBlockTypes.Calendar)
+                        {
+                            <label>
+                                <span>@L["WebsiteMonth"]</span>
+                                <input type="month" value="@blockMonthText" @onchange="MonthChanged" aria-label="@L["WebsiteMonth"]" />
+                            </label>
+                        }
+                        @if (pendingTool == WebsiteBlockTypes.PageLink)
+                        {
+                            <label>
+                                <span>@L["WebsiteToolPageLink"]</span>
+                                <select @bind="linkedPageId" aria-label="@L["WebsiteToolPageLink"]">
+                                    <option value="">—</option>
+                                    @foreach (var candidate in model.Pages.Where(candidate => candidate.Id != Selected.Id))
+                                    {
+                                        <option value="@candidate.Id">@candidate.Title</option>
+                                    }
+                                </select>
+                            </label>
+                            <label>
+                                <input type="checkbox" @bind="linkAsSubPage" />
+                                <span>@L["WebsiteLinkAsSubPage"]</span>
+                            </label>
+                        }
+                        @if (pendingTool == WebsiteBlockTypes.ParentNotice)
+                        {
+                            <label>
+                                <span>@L["WebsiteAudienceYear"]</span>
+                                <input @bind="blockYearGroup" aria-label="@L["WebsiteAudienceYear"]" maxlength="16" />
+                            </label>
+                            <label>
+                                <span>@L["WebsiteAudienceClass"]</span>
+                                <select @bind="blockGroupId" aria-label="@L["WebsiteAudienceClass"]">
+                                    <option value="">—</option>
+                                    @foreach (var group in groups)
+                                    {
+                                        <option value="@group.Id">@group.Name</option>
+                                    }
+                                </select>
+                            </label>
+                        }
+                        @if (pendingTool != WebsiteBlockTypes.HorizontalRule)
+                        {
+                            <button type="submit" class="editor-tool" disabled="@busy">@L["WebsiteSave"]</button>
+                        }
+                    </form>
+                }
+
+                @foreach (var row in Selected.Rows)
+                {
+                    <article class="editor-row @(row.Id == selectedRowId ? "is-selected" : null) site-row--@row.Template">
+                        <button type="button" class="editor-row__select" @onclick="() => SelectRow(row.Id)">
+                            @L[WebsiteUi.TemplateKey(row.Template)]
+                        </button>
+                        @if (model.CanEdit && row.Id == selectedRowId)
+                        {
+                            <button type="button" class="editor-tool" @onclick="() => RemoveRowAsync(row.Id)" disabled="@busy">@L["WebsiteRemoveRow"]</button>
+                        }
+                        <div class="editor-row__columns">
+                            @{ var columnIndex = 0; }
+                            @foreach (var column in row.Columns)
+                            {
+                                <div class="site-column">
+                                    <p class="muted">@L["WebsiteColumn"] @(columnIndex + 1)</p>
+                                    @foreach (var block in column.Blocks)
+                                    {
+                                        <div class="editor-block">
+                                            <p><strong>@L[WebsiteUi.ToolKey(block.Type)]</strong> @BlockSummary(block)</p>
+                                            @if (model.CanEdit)
+                                            {
+                                                <button type="button" class="editor-tool" @onclick="() => BeginEdit(block)">@L["WebsiteEdit"]</button>
+                                                <button type="button" class="editor-tool" @onclick="() => RemoveBlockAsync(block.Id)" disabled="@busy">@L["WebsiteRemove"]</button>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                                columnIndex++;
+                            }
+                        </div>
+                    </article>
+                }
+
+                <details>
+                    <summary>@L["WebsiteCompliance"]</summary>
+                    <p>@L["WebsiteStatutoryIntro"]</p>
+                    <ul>
+                        @foreach (var item in model.Compliance)
+                        {
+                            <li>
+                                <span>@L[WebsiteUi.RequirementKey(item.Id)]</span>
+                                <span>@(item.Satisfied ? L["WebsiteComplianceMet"] : L["WebsiteComplianceMissing"])</span>
+                                @if (item.PageId is Guid pageId)
+                                {
+                                    <button type="button" class="editor-tool" @onclick="() => SelectPage(pageId)">@L["WebsiteOpenPage"]</button>
+                                }
+                                @if (model.CanEdit)
+                                {
+                                    <label>
+                                        <span class="visually-hidden">@L["WebsiteExternalUrl"]</span>
+                                        <input aria-label="@L["WebsiteExternalUrl"] @L[WebsiteUi.RequirementKey(item.Id)]"
+                                               value="@LinkValue(item)"
+                                               @onchange="(ChangeEventArgs args) => SaveLinkAsync(item.Id, args.Value?.ToString())" />
+                                    </label>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </details>
+            }
+        </Editor>
+    </WebsiteEditorFrame>
+}
+
+@code {
+    private WebsiteEditorDto? model;
+    private List<TeachingGroupDto> groups = [];
+    private bool loading = true;
+    private bool busy;
+    private string? errorMessage;
+    private string? savedMessage;
+    private Guid? selectedPageId;
+    private Guid? selectedRowId;
+    private string selectedColumnText = "0";
+    private string? pendingTool;
+    private Guid? editingBlockId;
+    private string newTitle = "";
+    private string newKind = WebsitePageKinds.Page;
+    private string pageTitle = "";
+    private string audienceYear = "";
+    private string audienceGroup = "";
+    private string address = "";
+    private string phone = "";
+    private string email = "";
+    private string queryContact = "";
+    private string senco = "";
+    private string blockText = "";
+    private string blockHeading = "";
+    private string blockUrl = "";
+    private string blockAlt = "";
+    private string blockHeaders = "";
+    private string blockYearGroup = "";
+    private string blockGroupId = "";
+    private string linkedPageId = "";
+    private bool linkAsSubPage = true;
+    private DateOnly? blockDate = DateOnly.FromDateTime(DateTime.UtcNow);
+    private string blockMonthText = $"{DateTime.UtcNow:yyyy-MM}";
+    private readonly Dictionary<string, string> linkDrafts = new(StringComparer.Ordinal);
+
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+
+    private WebsitePageDto? Welcome => model?.Pages.FirstOrDefault(page => page.IsWelcome);
+
+    private WebsitePageDto? Selected =>
+        model?.Pages.FirstOrDefault(page => page.Id == selectedPageId) ?? Welcome;
+
+    private WebsiteRowDto? SelectedRow => Selected?.Rows.FirstOrDefault(row => row.Id == selectedRowId);
+
+    private bool CanInsert =>
+        model?.CanEdit == true && WebsiteEditorChrome.InsertToolsEnabled(SelectedRow is not null);
+
+    private IReadOnlyList<WebsiteEditorFrame.EditorAction> InsertTools =>
+    [
+        Action(WebsiteBlockTypes.Text),
+        Action(WebsiteBlockTypes.Image),
+        Action(WebsiteBlockTypes.Table),
+        Action(WebsiteBlockTypes.Calendar),
+        Action(WebsiteBlockTypes.Event),
+        Action(WebsiteBlockTypes.PageLink),
+        Action(WebsiteBlockTypes.HorizontalRule),
+        Action(WebsiteBlockTypes.ParentNotice)
+    ];
+
+    private IReadOnlyList<WebsiteEditorFrame.EditorAction> TemplateActions =>
+    [
+        new(WebsiteTemplates.Single, L["WebsiteTemplateSingle"]),
+        new(WebsiteTemplates.Split50, L["WebsiteTemplate5050"]),
+        new(WebsiteTemplates.Split25_75, L["WebsiteTemplate2575"]),
+        new(WebsiteTemplates.Split75_25, L["WebsiteTemplate7525"]),
+        new(WebsiteTemplates.Newspaper, L["WebsiteTemplateNewspaper"])
+    ];
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        await LoadAsync();
+    }
+
+    private WebsiteEditorFrame.EditorAction Action(string type) =>
+        new(type, L[WebsiteUi.ToolKey(type)]);
+
+    private async Task LoadAsync()
+    {
+        loading = model is null;
+        errorMessage = null;
+        var site = await Api.GetAsync<WebsiteEditorDto>("/api/v1/website");
+        var listed = await Api.GetAsync<List<TeachingGroupDto>>("/api/v1/groups");
+        groups = listed.Succeeded && listed.Value is not null ? listed.Value : [];
+        if (!site.Succeeded || site.Value is null)
+        {
+            errorMessage = site.ErrorMessage;
+            model = null;
+        }
+        else
+        {
+            Apply(site.Value);
+        }
+
+        loading = false;
+    }
+
+    private void Apply(WebsiteEditorDto next)
+    {
+        var previousRows = Selected?.Rows.Select(row => row.Id).ToHashSet() ?? [];
+        model = next;
+        address = next.Address ?? "";
+        phone = next.Phone ?? "";
+        email = next.Email ?? "";
+        queryContact = next.PublicQueryContact ?? "";
+        senco = next.SencoName ?? "";
+        foreach (var item in next.Compliance)
+        {
+            linkDrafts[item.Id] = item.ExternalUrl ?? "";
+        }
+
+        if (selectedPageId is null || next.Pages.All(page => page.Id != selectedPageId))
+        {
+            selectedPageId = next.Pages.FirstOrDefault(page => page.IsWelcome)?.Id;
+        }
+
+        CopyPageFields();
+        if (selectedRowId is Guid rowId && Selected?.Rows.All(row => row.Id != rowId) == true)
+        {
+            selectedRowId = Selected.Rows.Select(row => row.Id).Except(previousRows).Cast<Guid?>().FirstOrDefault();
+        }
+    }
+
+    private void CopyPageFields()
+    {
+        pageTitle = Selected?.Title ?? "";
+        audienceYear = Selected?.AudienceYearGroup ?? "";
+        audienceGroup = Selected?.AudienceGroupId?.ToString() ?? "";
+    }
+
+    private void SelectPage(Guid pageId)
+    {
+        selectedPageId = pageId;
+        selectedRowId = null;
+        pendingTool = null;
+        editingBlockId = null;
+        CopyPageFields();
+        savedMessage = null;
+        errorMessage = null;
+    }
+
+    private void SelectRow(Guid rowId)
+    {
+        selectedRowId = rowId;
+        selectedColumnText = "0";
+    }
+
+    private async Task AddPageAsync()
+    {
+        if (Welcome is null || string.IsNullOrWhiteSpace(newTitle))
+        {
+            return;
+        }
+
+        var parentId = Selected?.Id ?? Welcome.Id;
+        await SendAsync(() => Api.PostAsync<WebsiteEditorDto>("/api/v1/website/pages", new
+        {
+            parentPageId = parentId,
+            title = newTitle,
+            kind = newKind,
+            audienceYearGroup = newKind == WebsitePageKinds.Notice ? audienceYear : null,
+            audienceGroupId = GuidOrNull(audienceGroup)
+        }));
+        if (model is not null)
+        {
+            newTitle = "";
+        }
+    }
+
+    private async Task DeletePageAsync()
+    {
+        if (Selected is null || Selected.IsWelcome)
+        {
+            return;
+        }
+
+        await SendAsync(() => Api.DeleteAsync<WebsiteEditorDto>($"/api/v1/website/pages/{Selected.Id}"));
+    }
+
+    private async Task SavePageAsync()
+    {
+        if (Selected is null)
+        {
+            return;
+        }
+
+        await SendAsync(() => Api.PutAsync<WebsiteEditorDto>($"/api/v1/website/pages/{Selected.Id}", new
+        {
+            title = pageTitle,
+            audienceYearGroup = audienceYear,
+            audienceGroupId = GuidOrNull(audienceGroup)
+        }));
+    }
+
+    private async Task PublishAsync(ChangeEventArgs args)
+    {
+        if (Selected is null)
+        {
+            return;
+        }
+
+        var published = args.Value is bool flag && flag;
+        await SendAsync(() => Api.PostAsync<WebsiteEditorDto>($"/api/v1/website/pages/{Selected.Id}/publish", new { isPublished = published }));
+    }
+
+    private async Task SaveContactAsync()
+    {
+        await SendAsync(() => Api.PutAsync<WebsiteEditorDto>("/api/v1/website/contact", new
+        {
+            address,
+            phone,
+            email,
+            publicQueryContact = queryContact,
+            sencoName = senco
+        }));
+    }
+
+    private async Task UseTemplate(string template)
+    {
+        if (Selected is null || model?.CanEdit != true)
+        {
+            return;
+        }
+
+        var before = Selected.Rows.Select(row => row.Id).ToHashSet();
+        if (selectedRowId is Guid rowId)
+        {
+            await SendAsync(() => Api.PutAsync<WebsiteEditorDto>($"/api/v1/website/pages/{Selected.Id}/rows/{rowId}", new { template }));
+            return;
+        }
+
+        await SendAsync(() => Api.PostAsync<WebsiteEditorDto>($"/api/v1/website/pages/{Selected.Id}/rows", new { template }));
+        selectedRowId = Selected?.Rows.Select(row => row.Id).FirstOrDefault(id => !before.Contains(id));
+        if (selectedRowId == Guid.Empty)
+        {
+            selectedRowId = null;
+        }
+    }
+
+    private async Task RemoveRowAsync(Guid rowId)
+    {
+        if (Selected is null)
+        {
+            return;
+        }
+
+        await SendAsync(() => Api.DeleteAsync<WebsiteEditorDto>($"/api/v1/website/pages/{Selected.Id}/rows/{rowId}"));
+        if (selectedRowId == rowId)
+        {
+            selectedRowId = null;
+        }
+    }
+
+    private void MonthChanged(ChangeEventArgs args) => blockMonthText = args.Value?.ToString() ?? "";
+
+    private void BeginInsert(string type)
+    {
+        if (!CanInsert)
+        {
+            return;
+        }
+
+        editingBlockId = null;
+        pendingTool = type;
+        blockText = "";
+        blockHeading = "";
+        blockUrl = "";
+        blockAlt = "";
+        blockHeaders = "Item, Detail";
+        blockYearGroup = "";
+        blockGroupId = "";
+        linkedPageId = "";
+        linkAsSubPage = true;
+        if (type == WebsiteBlockTypes.HorizontalRule)
+        {
+            _ = SaveBlockAsync();
+        }
+    }
+
+    private void BeginEdit(WebsiteBlockDto block)
+    {
+        if (SelectedRow is null)
+        {
+            selectedRowId = Selected?.Rows.FirstOrDefault(row => row.Columns.Any(column => column.Blocks.Any(item => item.Id == block.Id)))?.Id;
+        }
+
+        editingBlockId = block.Id;
+        pendingTool = block.Type;
+        blockText = block.Text ?? "";
+        blockHeading = block.Heading ?? "";
+        blockUrl = block.Url ?? "";
+        blockAlt = block.AltText ?? "";
+        blockHeaders = block.Headers is null ? "" : string.Join(", ", block.Headers);
+        blockYearGroup = block.AudienceYearGroup ?? "";
+        blockGroupId = block.AudienceGroupId?.ToString() ?? "";
+        linkedPageId = block.LinkedPageId?.ToString() ?? "";
+        linkAsSubPage = true;
+        blockDate = block.OnDate;
+        if (block.Year is int year && block.Month is int month)
+        {
+            blockMonthText = $"{year:0000}-{month:00}";
+        }
+    }
+
+    private async Task SaveBlockAsync()
+    {
+        if (Selected is null || selectedRowId is null || pendingTool is null)
+        {
+            return;
+        }
+
+        var body = new
+        {
+            rowId = selectedRowId,
+            columnIndex = int.TryParse(selectedColumnText, out var column) ? column : 0,
+            type = pendingTool,
+            text = blockText,
+            altText = blockAlt,
+            url = blockUrl,
+            heading = blockHeading,
+            headers = SplitHeaders(blockHeaders),
+            tableRows = SplitHeaders(blockHeaders).Length == 0 ? Array.Empty<string[]>() : new[] { SplitHeaders(blockHeaders).Select(_ => "").ToArray() },
+            linkedPageId = GuidOrNull(linkedPageId),
+            onDate = blockDate,
+            year = MonthYear(blockMonthText).Year,
+            month = MonthYear(blockMonthText).Month,
+            audienceYearGroup = blockYearGroup,
+            audienceGroupId = GuidOrNull(blockGroupId),
+            linkAsSubPage
+        };
+
+        if (editingBlockId is Guid blockId)
+        {
+            await SendAsync(() => Api.PutAsync<WebsiteEditorDto>($"/api/v1/website/pages/{Selected.Id}/blocks/{blockId}", body));
+        }
+        else
+        {
+            await SendAsync(() => Api.PostAsync<WebsiteEditorDto>($"/api/v1/website/pages/{Selected.Id}/blocks", body));
+        }
+
+        if (string.IsNullOrEmpty(errorMessage))
+        {
+            pendingTool = null;
+            editingBlockId = null;
+        }
+    }
+
+    private async Task RemoveBlockAsync(Guid blockId)
+    {
+        if (Selected is null)
+        {
+            return;
+        }
+
+        await SendAsync(() => Api.DeleteAsync<WebsiteEditorDto>($"/api/v1/website/pages/{Selected.Id}/blocks/{blockId}"));
+    }
+
+    private string LinkValue(WebsiteComplianceDto item) =>
+        linkDrafts.TryGetValue(item.Id, out var value) ? value : item.ExternalUrl ?? "";
+
+    private async Task SaveLinkAsync(string requirementId, string? url)
+    {
+        linkDrafts[requirementId] = url ?? "";
+        await SendAsync(() => Api.PutAsync<WebsiteEditorDto>($"/api/v1/website/publications/{requirementId}", new { url }));
+    }
+
+    private async Task SendAsync(Func<Task<ApiResult<WebsiteEditorDto>>> call)
+    {
+        busy = true;
+        errorMessage = null;
+        savedMessage = null;
+        var result = await call();
+        busy = false;
+        if (!result.Succeeded || result.Value is null)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"];
+            return;
+        }
+
+        Apply(result.Value);
+        savedMessage = L["WebsiteSaved"];
+    }
+
+    private static (int? Year, int? Month) MonthYear(string? value)
+    {
+        if (value is { Length: >= 7 }
+            && int.TryParse(value[..4], out var year)
+            && int.TryParse(value[5..7], out var month))
+        {
+            return (year, month);
+        }
+
+        return (null, null);
+    }
+
+    private static Guid? GuidOrNull(string? value) =>
+        Guid.TryParse(value, out var id) && id != Guid.Empty ? id : null;
+
+    private static string[] SplitHeaders(string? value) =>
+        string.IsNullOrWhiteSpace(value)
+            ? []
+            : value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
+    private string BlockSummary(WebsiteBlockDto block) =>
+        block.Type switch
+        {
+            WebsiteBlockTypes.Text => block.Text ?? "",
+            WebsiteBlockTypes.Image => block.AltText ?? "",
+            WebsiteBlockTypes.Event => block.Heading ?? "",
+            WebsiteBlockTypes.ParentNotice => block.Heading ?? "",
+            WebsiteBlockTypes.PageLink => model?.Pages.FirstOrDefault(page => page.Id == block.LinkedPageId)?.Title ?? "",
+            WebsiteBlockTypes.Calendar when block.Year is int year && block.Month is int month => $"{month:00}/{year}",
+            _ => ""
+        };
+}

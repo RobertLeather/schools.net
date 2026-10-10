@@ -52,6 +52,7 @@ public sealed class ModuleRegistration : Entity
     public const string PassAnalytics = "pass-analytics";
     public const string PupilProgress = "pupil-progress";
     public const string Exams = "exams";
+    public const string SchoolWebsite = "school-website";
 
     public static IReadOnlyList<ModuleRegistration> SeedBuiltIn(SchoolPhase? phase = null)
     {
@@ -70,7 +71,8 @@ public sealed class ModuleRegistration : Entity
             Create(PassTracker, "PASS Tracker", isEnabled: true),
             Create(PassAnalytics, "PASS Analytics", isEnabled: secondary),
             Create(PupilProgress, "Pupil Progress", isEnabled: secondary),
-            Create(Exams, "Exams", isEnabled: secondary)
+            Create(Exams, "Exams", isEnabled: secondary),
+            Create(SchoolWebsite, "School Website", isEnabled: true)
         ];
     }
 

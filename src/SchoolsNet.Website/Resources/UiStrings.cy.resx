@@ -348,4 +348,81 @@
   <data name="PupilCount" xml:space="preserve"><value>Disgyblion</value></data>
   <data name="SelectCandidate" xml:space="preserve"><value>Disgybl a phwnc</value></data>
   <data name="ProgressStatus" xml:space="preserve"><value>Cynnydd</value></data>
+  <data name="NavWebsite" xml:space="preserve"><value>Gwefan yr ysgol</value></data>
+  <data name="WebsiteEditorTitle" xml:space="preserve"><value>Gwefan yr ysgol</value></data>
+  <data name="WebsitePublicTitle" xml:space="preserve"><value>Gwefan yr ysgol</value></data>
+  <data name="WebsiteHierarchy" xml:space="preserve"><value>Hierarchaeth tudalennau</value></data>
+  <data name="WebsiteNewPage" xml:space="preserve"><value>Tudalen newydd</value></data>
+  <data name="WebsiteDeletePage" xml:space="preserve"><value>Dileu tudalen</value></data>
+  <data name="WebsitePageTitle" xml:space="preserve"><value>Teitl y dudalen</value></data>
+  <data name="WebsiteEditor" xml:space="preserve"><value>Golygydd tudalen</value></data>
+  <data name="WebsiteTemplates" xml:space="preserve"><value>Templedi cynllun</value></data>
+  <data name="WebsiteInsert" xml:space="preserve"><value>Mewnosod cynnwys</value></data>
+  <data name="WebsiteToolText" xml:space="preserve"><value>Testun</value></data>
+  <data name="WebsiteToolImage" xml:space="preserve"><value>Delwedd</value></data>
+  <data name="WebsiteToolTable" xml:space="preserve"><value>Tabl</value></data>
+  <data name="WebsiteToolCalendar" xml:space="preserve"><value>Calendr</value></data>
+  <data name="WebsiteToolEvent" xml:space="preserve"><value>Digwyddiad</value></data>
+  <data name="WebsiteToolPageLink" xml:space="preserve"><value>Cyswllt tudalen</value></data>
+  <data name="WebsiteToolRule" xml:space="preserve"><value>Llinell</value></data>
+  <data name="WebsiteToolNotice" xml:space="preserve"><value>Hysbysiad i rieni</value></data>
+  <data name="WebsiteTemplateSingle" xml:space="preserve"><value>Panel sengl</value></data>
+  <data name="WebsiteTemplate5050" xml:space="preserve"><value>50/50</value></data>
+  <data name="WebsiteTemplate2575" xml:space="preserve"><value>25/75</value></data>
+  <data name="WebsiteTemplate7525" xml:space="preserve"><value>75/25</value></data>
+  <data name="WebsiteTemplateNewspaper" xml:space="preserve"><value>Colofnau papur newydd</value></data>
+  <data name="WebsiteSelectRow" xml:space="preserve"><value>Dewiswch res cynllun i fewnosod cynnwys.</value></data>
+  <data name="WebsiteNoRow" xml:space="preserve"><value>Ychwanegwch dempled cynllun i ddechrau'r dudalen hon.</value></data>
+  <data name="WebsitePublish" xml:space="preserve"><value>Wedi cyhoeddi</value></data>
+  <data name="WebsiteContact" xml:space="preserve"><value>Manylion cyswllt</value></data>
+  <data name="WebsiteAddress" xml:space="preserve"><value>Cyfeiriad post</value></data>
+  <data name="WebsitePhone" xml:space="preserve"><value>Ffôn</value></data>
+  <data name="WebsiteEmail" xml:space="preserve"><value>E-bost</value></data>
+  <data name="WebsiteQueryContact" xml:space="preserve"><value>Cyswllt ymholiadau</value></data>
+  <data name="WebsiteSenco" xml:space="preserve"><value>Cydlynydd AAA</value></data>
+  <data name="WebsiteSchoolName" xml:space="preserve"><value>Ysgol</value></data>
+  <data name="WebsiteUrn" xml:space="preserve"><value>Rhif URN</value></data>
+  <data name="WebsiteCompliance" xml:space="preserve"><value>Gwybodaeth statudol</value></data>
+  <data name="WebsiteComplianceMet" xml:space="preserve"><value>Wedi cyhoeddi</value></data>
+  <data name="WebsiteComplianceMissing" xml:space="preserve"><value>Heb ei gyhoeddi eto</value></data>
+  <data name="WebsiteExternalUrl" xml:space="preserve"><value>Cyswllt allanol</value></data>
+  <data name="WebsiteSave" xml:space="preserve"><value>Cadw</value></data>
+  <data name="WebsiteSaved" xml:space="preserve"><value>Wedi cadw.</value></data>
+  <data name="WebsiteEdit" xml:space="preserve"><value>Golygu</value></data>
+  <data name="WebsiteParentNotices" xml:space="preserve"><value>Hysbysiadau i rieni</value></data>
+  <data name="WebsiteAudienceYear" xml:space="preserve"><value>Grŵp blwyddyn</value></data>
+  <data name="WebsiteAudienceClass" xml:space="preserve"><value>Dosbarth</value></data>
+  <data name="WebsiteKindPage" xml:space="preserve"><value>Tudalen</value></data>
+  <data name="WebsiteKindNotice" xml:space="preserve"><value>Hysbysiad i rieni</value></data>
+  <data name="WebsiteLinkAsSubPage" xml:space="preserve"><value>Cysylltu fel is-dudalen</value></data>
+  <data name="WebsiteAltText" xml:space="preserve"><value>Testun amgen</value></data>
+  <data name="WebsiteImageUrl" xml:space="preserve"><value>Cyfeiriad delwedd</value></data>
+  <data name="WebsiteTableHeaders" xml:space="preserve"><value>Penawdau colofn</value></data>
+  <data name="WebsiteEventDate" xml:space="preserve"><value>Dyddiad</value></data>
+  <data name="WebsiteMonth" xml:space="preserve"><value>Mis</value></data>
+  <data name="WebsiteRemove" xml:space="preserve"><value>Tynnu</value></data>
+  <data name="WebsiteRemoveRow" xml:space="preserve"><value>Tynnu rhes</value></data>
+  <data name="WebsiteStatutoryIntro" xml:space="preserve"><value>Gwybodaeth y mae'n rhaid i'r ysgol hon ei chyhoeddi.</value></data>
+  <data name="WebsiteEmptyPublic" xml:space="preserve"><value>Nid oes cynnwys wedi'i gyhoeddi ar y dudalen hon eto.</value></data>
+  <data name="WebsiteOpenPage" xml:space="preserve"><value>Agor</value></data>
+  <data name="WebsiteColumn" xml:space="preserve"><value>Colofn</value></data>
+  <data name="WebsiteInsertInto" xml:space="preserve"><value>Mewnosod i'r golofn</value></data>
+  <data name="DfeContactDetails" xml:space="preserve"><value>Manylion cyswllt</value></data>
+  <data name="DfeAdmissions" xml:space="preserve"><value>Trefniadau derbyn</value></data>
+  <data name="DfeOfsted" xml:space="preserve"><value>Adroddiadau Estyn</value></data>
+  <data name="DfeResults" xml:space="preserve"><value>Canlyniadau arholiadau ac asesiadau</value></data>
+  <data name="DfePerformanceTables" xml:space="preserve"><value>Tablau perfformiad</value></data>
+  <data name="DfeCurriculum" xml:space="preserve"><value>Cwricwlwm</value></data>
+  <data name="DfeBehaviourPolicy" xml:space="preserve"><value>Polisi ymddygiad</value></data>
+  <data name="DfeComplaints" xml:space="preserve"><value>Gweithdrefn gwynion</value></data>
+  <data name="DfePupilPremium" xml:space="preserve"><value>Premiwm disgyblion</value></data>
+  <data name="DfePeSportPremium" xml:space="preserve"><value>Premiwm AG a chwaraeon</value></data>
+  <data name="DfeSend" xml:space="preserve"><value>Gwybodaeth AAA</value></data>
+  <data name="DfeCareers" xml:space="preserve"><value>Rhaglen gyrfaoedd</value></data>
+  <data name="DfeEquality" xml:space="preserve"><value>Amcanion cydraddoldeb</value></data>
+  <data name="DfeGovernors" xml:space="preserve"><value>Gwybodaeth llywodraethwyr</value></data>
+  <data name="DfeCharging" xml:space="preserve"><value>Codi tâl ac ad-daliadau</value></data>
+  <data name="DfeValuesEthos" xml:space="preserve"><value>Gwerthoedd ac ethos</value></data>
+  <data name="DfeFinancial" xml:space="preserve"><value>Gwybodaeth ariannol</value></data>
+  <data name="DfePaperCopies" xml:space="preserve"><value>Copïau papur</value></data>
 </root>

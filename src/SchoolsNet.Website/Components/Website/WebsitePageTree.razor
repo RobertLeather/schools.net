@@ -1,0 +1,27 @@
+@{
+    var children = Pages.Where(page => page.ParentPageId == ParentId).OrderBy(page => page.SortOrder).ToList();
+}
+@if (children.Count > 0)
+{
+    <ul class="website-tree">
+        @foreach (var node in children)
+        {
+            <li>
+                <button type="button"
+                        class="website-tree__page"
+                        aria-current="@(node.Id == SelectedId ? "page" : null)"
+                        @onclick="() => OnSelect.InvokeAsync(node.Id)">
+                    @node.Title
+                </button>
+                <WebsitePageTree Pages="Pages" ParentId="node.Id" SelectedId="SelectedId" OnSelect="OnSelect" />
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter] public IReadOnlyList<WebsitePageDto> Pages { get; set; } = [];
+    [Parameter] public Guid? ParentId { get; set; }
+    [Parameter] public Guid? SelectedId { get; set; }
+    [Parameter] public EventCallback<Guid> OnSelect { get; set; }
+}
