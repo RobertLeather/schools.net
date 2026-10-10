@@ -1,0 +1,291 @@
+@page "/app/exams"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["ExamsTitle"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["ExamsTitle"]</h1>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage) && !loaded)
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else if (loaded)
+    {
+        @if (!string.IsNullOrEmpty(savedMessage))
+        {
+            <div class="success-banner" role="status">@savedMessage</div>
+        }
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="error-banner" role="alert">@errorMessage</div>
+        }
+
+        <form @onsubmit="LoadAsync" @onsubmit:preventDefault="true">
+            <label>
+                <span>@L["ExamSeries"]</span>
+                <input type="text" @bind="series" aria-label="@L["ExamSeries"]" required />
+            </label>
+            <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["ApplyFilters"]</button>
+        </form>
+
+        @if (CanManage)
+        {
+            <h2>@L["EnterExam"]</h2>
+            <form @onsubmit="EnterAsync" @onsubmit:preventDefault="true">
+                <label>
+                    <span>@L["NavPupils"]</span>
+                    <select @bind="pupilId" aria-label="@L["NavPupils"]" required>
+                        <option value="">—</option>
+                        @foreach (var pupil in examPupils)
+                        {
+                            <option value="@pupil.Id">@pupil.FamilyName, @pupil.GivenName (@pupil.YearGroup)</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    <span>@L["ExamQualification"]</span>
+                    <select @bind="qualification" aria-label="@L["ExamQualification"]">
+                        <option value="gcse">@L["QualificationGcse"]</option>
+                        <option value="a_level">@L["QualificationALevel"]</option>
+                    </select>
+                </label>
+                <label>
+                    <span>@L["Subject"]</span>
+                    <select @bind="subject" aria-label="@L["Subject"]">
+                        @foreach (var item in ProgressSubjects.All)
+                        {
+                            <option value="@item">@L[SecondaryUi.SubjectKey(item)]</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    <span>@L["EntryCode"]</span>
+                    <input type="text" @bind="entryCode" aria-label="@L["EntryCode"]" required maxlength="12" />
+                </label>
+                <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["EnterExam"]</button>
+            </form>
+        }
+
+        <h2>@L["ExamsTitle"]</h2>
+        @if (entries.Count == 0)
+        {
+            <p>@L["NoExamEntries"]</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["ExamsTitle"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["FamilyName"]</th>
+                        <th scope="col">@L["GivenName"]</th>
+                        <th scope="col">@L["YearGroup"]</th>
+                        <th scope="col">@L["ExamQualification"]</th>
+                        <th scope="col">@L["Subject"]</th>
+                        <th scope="col">@L["EntryCode"]</th>
+                        <th scope="col">@L["ExamStatus"]</th>
+                        <th scope="col">@L["ResultGrade"]</th>
+                        @if (CanManage)
+                        {
+                            <th scope="col">@L["RecordResult"]</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in entries)
+                    {
+                        <tr>
+                            <td>@entry.FamilyName</td>
+                            <td>@entry.GivenName</td>
+                            <td>@entry.YearGroup</td>
+                            <td>@L[SecondaryUi.QualificationKey(entry.Qualification)]</td>
+                            <td>@L[SecondaryUi.SubjectKey(entry.Subject)]</td>
+                            <td>@entry.EntryCode</td>
+                            <td>@L[SecondaryUi.ExamStatusKey(entry.Status)]</td>
+                            <td>@SecondaryUi.FormatGrade(entry.ResultGrade)</td>
+                            @if (CanManage)
+                            {
+                                <td>
+                                    @if (entry.Status == ExamEntryStatuses.Entered)
+                                    {
+                                        <label>
+                                            <span class="visually-hidden">@entry.FamilyName @L["ResultGrade"]</span>
+                                            <select aria-label="@($"{entry.FamilyName}: {L["ResultGrade"]}")" @bind="resultGrades[entry.Id]">
+                                                <option value="">—</option>
+                                                @foreach (var grade in SecondaryUi.GradesFor(entry.KeyStage))
+                                                {
+                                                    <option value="@grade">@SecondaryUi.FormatGrade(grade)</option>
+                                                }
+                                            </select>
+                                        </label>
+                                        <button type="button" class="action-btn" disabled="@busy" @onclick="() => ResultAsync(entry)">@L["RecordResult"]</button>
+                                        <button type="button" class="action-btn" disabled="@busy" @onclick="() => WithdrawAsync(entry.Id)">@L["WithdrawEntry"]</button>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+</section>
+
+@code {
+    private List<ExamEntryDto> entries = [];
+    private List<PupilDto> examPupils = [];
+    private Dictionary<Guid, string> resultGrades = [];
+    private string? errorMessage;
+    private string? savedMessage;
+    private bool loading = true;
+    private bool loaded;
+    private bool busy;
+    private string series = "2027-06";
+    private string pupilId = string.Empty;
+    private string qualification = "gcse";
+    private string subject = "maths";
+    private string entryCode = string.Empty;
+
+    private bool CanManage => AccessPolicies.CanManageExams(Session.Roles);
+
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var now = DateTime.UtcNow;
+        var endYear = now.Month >= 9 ? now.Year + 1 : now.Year;
+        series = $"{endYear}-06";
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        loading = !loaded;
+        errorMessage = null;
+        var result = await Api.GetAsync<List<ExamEntryDto>>($"/api/v1/exams/entries?series={Uri.EscapeDataString(series)}");
+        if (!result.Succeeded || result.Value is null)
+        {
+            loaded = false;
+            loading = false;
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        entries = result.Value;
+        foreach (var entry in entries)
+        {
+            if (!resultGrades.ContainsKey(entry.Id))
+            {
+                resultGrades[entry.Id] = string.Empty;
+            }
+        }
+
+        if (CanManage && examPupils.Count == 0)
+        {
+            var pupils = await Api.GetAsync<List<PupilDto>>("/api/v1/pupils");
+            examPupils = (pupils.Value ?? [])
+                .Where(p => SecondaryFramework.KeyStageForYearGroup(p.YearGroup) is SecondaryKeyStages.KeyStage4 or SecondaryKeyStages.KeyStage5)
+                .OrderBy(p => p.YearGroup)
+                .ThenBy(p => p.FamilyName)
+                .ToList();
+        }
+
+        loaded = true;
+        loading = false;
+    }
+
+    private async Task EnterAsync()
+    {
+        if (!Guid.TryParse(pupilId, out var id))
+        {
+            errorMessage = L["ApiError"].Value;
+            return;
+        }
+
+        busy = true;
+        savedMessage = null;
+        errorMessage = null;
+        var result = await Api.PostAsync<ExamEntryDto>("/api/v1/exams/entries", new
+        {
+            pupilId = id,
+            qualification,
+            subject,
+            series,
+            entryCode
+        });
+        busy = false;
+        if (!result.Succeeded)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        entryCode = string.Empty;
+        savedMessage = L["ExamSaved"].Value;
+        await LoadAsync();
+    }
+
+    private async Task ResultAsync(ExamEntryDto entry)
+    {
+        if (!resultGrades.TryGetValue(entry.Id, out var grade) || string.IsNullOrWhiteSpace(grade))
+        {
+            errorMessage = L["ApiError"].Value;
+            return;
+        }
+
+        busy = true;
+        savedMessage = null;
+        errorMessage = null;
+        var result = await Api.PostAsync<ExamEntryDto>("/api/v1/exams/entries/result", new { entryId = entry.Id, grade });
+        busy = false;
+        if (!result.Succeeded)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        savedMessage = L["ExamResultSaved"].Value;
+        await LoadAsync();
+    }
+
+    private async Task WithdrawAsync(Guid id)
+    {
+        busy = true;
+        savedMessage = null;
+        errorMessage = null;
+        var result = await Api.PostAsync<ExamEntryDto>("/api/v1/exams/entries/withdraw", new { entryId = id });
+        busy = false;
+        if (!result.Succeeded)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        savedMessage = L["ExamWithdrawnSaved"].Value;
+        await LoadAsync();
+    }
+}

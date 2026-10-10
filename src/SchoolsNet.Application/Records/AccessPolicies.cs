@@ -2,7 +2,7 @@ using SchoolsNet.Domain.Identity;
 
 namespace SchoolsNet.Application.Records;
 
-/// <summary>Role gates for attendance, behaviour, meals, census, assessments, transfers, and SEC-08.</summary>
+/// <summary>Role gates for attendance, behaviour, meals, census, assessments, transfers, secondary modules, and SEC-08.</summary>
 public static class AccessPolicies
 {
     private static readonly HashSet<string> SchoolStaff = new(StringComparer.OrdinalIgnoreCase)
@@ -86,6 +86,16 @@ public static class AccessPolicies
             || string.Equals(r, RoleNames.SchoolBusinessManager, StringComparison.OrdinalIgnoreCase));
 
     public static bool CanViewMatHome(IEnumerable<string> roles) => CanRunMatReports(roles);
+
+    public static bool CanViewSecondary(IEnumerable<string> roles) => CanViewTracker(roles);
+
+    public static bool CanRecordProgress(IEnumerable<string> roles) => CanUpdateFormativeJudgements(roles);
+
+    public static bool CanManageAnalyticsEvidence(IEnumerable<string> roles) => CanViewSltHome(roles);
+
+    public static bool CanViewExams(IEnumerable<string> roles) => CanViewSecondary(roles);
+
+    public static bool CanManageExams(IEnumerable<string> roles) => CanWorkCensus(roles);
 
     public static string PrimaryRoleView(IEnumerable<string> roles)
     {

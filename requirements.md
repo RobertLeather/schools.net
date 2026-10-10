@@ -106,7 +106,7 @@ Do not introduce a second application language for the website or API. Stick to 
 | **2** | Core MIS — meals & statutory | Meal register/eligibility; School Census & SWF Census collect/validate/submit; statutory assessments; CTF/S2S | Not started |
 | **3** | Core MIS — reporting | Operational and decision-making reports over MIS data | **Done** |
 | **4** | Primary components | PASS Tracker (EYFS–KS2), MIS→Tracker assessment feed, role views (teacher, SBM, SLT, MAT) | **Done** |
-| **5** | Secondary components | PASS Analytics (KS3–5), Pupil Progress; secondary MIS essentials with early adopters | Not started |
+| **5** | Secondary components | PASS Analytics (KS3–5), Pupil Progress; secondary MIS essentials with early adopters | **Done** |
 | **6** | Engagement & operations | School Website (DfE-compliant), Communicate (TheHub), Events, PASS Observe, MAT dashboards | Not started |
 | **Later** | Out of scope | Education App / Parent App; PostgreSQL HA / resilient topology | Out of scope |
 
@@ -316,12 +316,25 @@ MAT leader home returns per-school pupil counts, attendance rate, open incident 
 
 ### 5.12 Secondary components (Phase 5)
 
-| ID | Requirement | Pri | Phase | Acceptance |
-| --- | --- | --- | --- | --- |
-| SECND-01 | PASS Analytics | Must | 5 | Whole-school performance KS3–5: progress, interventions, SEF evidence views |
-| SECND-02 | Pupil Progress | Must | 5 | In-year tracking across subjects and year groups |
-| SECND-03 | Secondary MIS essentials | Should | 5 | Scope “30% schools actually use” with early-adopter schools; backlog and first features delivered under explicit IDs added here |
-| SECND-04 | Early-adopter features | Could | 5 | Priority features agreed with pilot secondaries; behind tenant module flags |
+| ID | Requirement | Pri | Phase | Status | Acceptance |
+| --- | --- | --- | --- | --- | --- |
+| SECND-01 | PASS Analytics | Must | 5 | Done | Whole-school performance KS3–5: progress, interventions, SEF evidence views |
+| SECND-02 | Pupil Progress | Must | 5 | Done | In-year tracking across subjects and year groups |
+| SECND-03 | Secondary MIS essentials | Should | 5 | Done | Scope “30% schools actually use” with early-adopter schools; backlog and first features delivered under explicit IDs added here |
+| SECND-04 | Early-adopter features | Could | 5 | Done | Priority features agreed with pilot secondaries; behind tenant module flags |
+
+PASS Analytics and Pupil Progress are module `pass-analytics` and `pupil-progress`. Both are enabled for secondary and all-through schools and disabled for other phases. Pilot tenant `river` (River Secondary) is the demo secondary. Grades are GCSE 9–1 for KS3–KS4 and A-level A*–U for KS5. Checkpoints are autumn, spring, and summer. A pupil is on track when the current grade meets or beats the target. One grade below is below target; two or more is well below. Whole-school subject lines at or above 75% on track are SEF strengths. Lines below 60% are areas for development. SLT records interventions and SEF statements. Teachers record in-year grades.
+
+Secondary essentials backlog (“the 30% schools actually use”). ESS-01 is delivered for the pilot. ESS-02–ESS-06 stay on the backlog.
+
+| ID | Essential | Status | Module |
+| --- | --- | --- | --- |
+| ESS-01 | Exam entries and results (GCSE and A level) | Delivered | `exams`, enabled for secondary and all-through only |
+| ESS-02 | Detention register | Backlog | — |
+| ESS-03 | KS4/KS5 options choices | Backlog | — |
+| ESS-04 | Cover arrangements | Backlog | — |
+| ESS-05 | Exclusions log | Backlog | — |
+| ESS-06 | Homework set and received | Backlog | — |
 
 ### 5.13 Shared engagement and operations (Phase 6)
 
@@ -390,6 +403,13 @@ POST       /api/v1/returns/census/...
 POST       /api/v1/transfers/ctf/export
 POST       /api/v1/transfers/ctf/import
 GET        /api/v1/reports/...
+GET        /api/v1/modules
+GET        /api/v1/progress
+POST       /api/v1/progress/records
+GET        /api/v1/analytics
+GET/POST   /api/v1/analytics/interventions
+GET/POST   /api/v1/analytics/sef
+GET/POST   /api/v1/exams/entries
 ```
 
 Platform operator:
@@ -498,8 +518,8 @@ Phase 0 remaining foundation work (live OIDC and EF migrations) is on branch `ph
 
 ### Phase 5 — Secondary components
 
-- [ ] PASS Analytics (KS3–5) and Pupil Progress live for pilot tenants
-- [ ] Secondary essentials backlog agreed; first early-adopter features flagged
+- [x] PASS Analytics (KS3–5) and Pupil Progress live for pilot tenants
+- [x] Secondary essentials backlog agreed; first early-adopter features flagged (ESS-01 exams on `river`)
 
 ### Phase 6 — Engagement & operations
 
@@ -571,7 +591,8 @@ Minimum automated coverage for every phase:
 | MAT | Multi-academy trust; group of tenants for oversight |
 | Core MIS | Attendance, records, behaviour, meals, statutory, transfers, reporting |
 | PASS Tracker | Primary assessment/progress tracker (EYFS–KS2) |
-| PASS Analytics | Secondary whole-school performance and SEF evidence |
+| PASS Analytics | Secondary whole-school performance and SEF evidence (KS3–KS5) |
+| Pupil Progress | In-year subject grades against target for KS3–KS5 |
 | Communicate (TheHub) | Email/SMS hub driven by MIS cohorts |
 | CTF | Common Transfer File |
 | S2S | School to School transfer service |
@@ -589,7 +610,7 @@ Minimum automated coverage for every phase:
 - First live IdPs: Entra ID, Google Workspace for Education, AD FS?
 - Exact DfE census year schemas and validation pack source of truth?
 - S2S: direct integration vs export-for-upload in first release?
-- Secondary “30%” essentials: which pilot schools and deadline?
+- Secondary “30%” essentials: scoped as ESS-01–ESS-06. ESS-01 is live for secondary pilots. ESS-02–ESS-06 remain backlog.
 - Parent role: read-only web in Phase 6 vs wait for Parent App?
 - Data residency region for first production cluster?
 - Who owns translation updates for Welsh/Spanish/Bulgarian (internal vs external linguists)?

@@ -1,0 +1,300 @@
+@page "/app/progress"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["ProgressTitle"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["ProgressTitle"]</h1>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage) && board is null)
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else if (board is not null)
+    {
+        @if (!string.IsNullOrEmpty(savedMessage))
+        {
+            <div class="success-banner" role="status">@savedMessage</div>
+        }
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="error-banner" role="alert">@errorMessage</div>
+        }
+
+        <form @onsubmit="LoadAsync" @onsubmit:preventDefault="true">
+            <label>
+                <span>@L["AcademicYear"]</span>
+                <input type="text" @bind="academicYear" aria-label="@L["AcademicYear"]" required />
+            </label>
+            <label>
+                <span>@L["Checkpoint"]</span>
+                <select @bind="checkpoint" aria-label="@L["Checkpoint"]">
+                    <option value="autumn">@L["TermAutumn"]</option>
+                    <option value="spring">@L["TermSpring"]</option>
+                    <option value="summer">@L["TermSummer"]</option>
+                </select>
+            </label>
+            <label>
+                <span>@L["YearGroup"]</span>
+                <select @bind="yearGroup" aria-label="@L["YearGroup"]">
+                    <option value="">@L["AllYearGroups"]</option>
+                    @foreach (var group in SecondaryFramework.YearGroups)
+                    {
+                        <option value="@group">@group</option>
+                    }
+                </select>
+            </label>
+            <label>
+                <span>@L["Subject"]</span>
+                <select @bind="subject" aria-label="@L["Subject"]">
+                    <option value="">@L["AllSubjects"]</option>
+                    @foreach (var item in ProgressSubjects.All)
+                    {
+                        <option value="@item">@L[SecondaryUi.SubjectKey(item)]</option>
+                    }
+                </select>
+            </label>
+            <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["ApplyFilters"]</button>
+        </form>
+
+        <p>@L["InterventionCandidates"]: @board.InterventionPupilCount</p>
+
+        @if (rows.Count == 0)
+        {
+            <p>@L["NoSecondaryPupils"]</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["ProgressTitle"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["FamilyName"]</th>
+                        <th scope="col">@L["GivenName"]</th>
+                        <th scope="col">@L["YearGroup"]</th>
+                        <th scope="col">@L["KeyStage"]</th>
+                        <th scope="col">@L["Subject"]</th>
+                        <th scope="col">@L["CurrentGrade"]</th>
+                        <th scope="col">@L["TargetGrade"]</th>
+                        <th scope="col">@L["Effort"]</th>
+                        <th scope="col">@L["ProgressStatus"]</th>
+                        @if (CanRecord)
+                        {
+                            <th scope="col">@L["SaveProgress"]</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in rows)
+                    {
+                        <tr>
+                            <td>@row.FamilyName</td>
+                            <td>@row.GivenName</td>
+                            <td>@row.YearGroup</td>
+                            <td>@L[SecondaryUi.KeyStageKey(row.KeyStage)]</td>
+                            <td>@L[SecondaryUi.SubjectKey(row.Subject)]</td>
+                            <td>
+                                @if (CanRecord)
+                                {
+                                    <label>
+                                        <span class="visually-hidden">@row.FamilyName @row.GivenName @L["CurrentGrade"]</span>
+                                        <select @bind="row.CurrentGrade" aria-label="@($"{row.FamilyName}, {row.GivenName}: {L["CurrentGrade"]}")">
+                                            <option value="">—</option>
+                                            @foreach (var grade in SecondaryUi.GradesFor(row.KeyStage))
+                                            {
+                                                <option value="@grade">@SecondaryUi.FormatGrade(grade)</option>
+                                            }
+                                        </select>
+                                    </label>
+                                }
+                                else
+                                {
+                                    @SecondaryUi.FormatGrade(row.CurrentGrade)
+                                }
+                            </td>
+                            <td>
+                                @if (CanRecord)
+                                {
+                                    <label>
+                                        <span class="visually-hidden">@row.FamilyName @row.GivenName @L["TargetGrade"]</span>
+                                        <select @bind="row.TargetGrade" aria-label="@($"{row.FamilyName}, {row.GivenName}: {L["TargetGrade"]}")">
+                                            <option value="">—</option>
+                                            @foreach (var grade in SecondaryUi.GradesFor(row.KeyStage))
+                                            {
+                                                <option value="@grade">@SecondaryUi.FormatGrade(grade)</option>
+                                            }
+                                        </select>
+                                    </label>
+                                }
+                                else
+                                {
+                                    @SecondaryUi.FormatGrade(row.TargetGrade)
+                                }
+                            </td>
+                            <td>
+                                @if (CanRecord)
+                                {
+                                    <label>
+                                        <span class="visually-hidden">@row.FamilyName @row.GivenName @L["Effort"]</span>
+                                        <select @bind="row.Effort" aria-label="@($"{row.FamilyName}, {row.GivenName}: {L["Effort"]}")">
+                                            <option value="">—</option>
+                                            <option value="excellent">@L["EffortExcellent"]</option>
+                                            <option value="good">@L["EffortGood"]</option>
+                                            <option value="requires_improvement">@L["EffortRequiresImprovement"]</option>
+                                        </select>
+                                    </label>
+                                }
+                                else
+                                {
+                                    @L[SecondaryUi.EffortKey(row.Effort)]
+                                }
+                            </td>
+                            <td>@(string.IsNullOrEmpty(row.Status) ? "—" : L[SecondaryUi.StatusKey(row.Status)])</td>
+                            @if (CanRecord)
+                            {
+                                <td>
+                                    <button type="button" class="action-btn" disabled="@busy" @onclick="() => SaveAsync(row)">@L["SaveProgress"]</button>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+</section>
+
+@code {
+    private ProgressBoardDto? board;
+    private List<ProgressEditRow> rows = [];
+    private string? errorMessage;
+    private string? savedMessage;
+    private bool loading = true;
+    private bool busy;
+    private string academicYear = "2026/2027";
+    private string checkpoint = "autumn";
+    private string yearGroup = string.Empty;
+    private string subject = "english";
+
+    private bool CanRecord => AccessPolicies.CanRecordProgress(Session.Roles);
+
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var now = DateTime.UtcNow;
+        academicYear = now.Month >= 9 ? $"{now.Year}/{now.Year + 1}" : $"{now.Year - 1}/{now.Year}";
+        checkpoint = now.Month is >= 9 and <= 12 ? "autumn" : now.Month is >= 1 and <= 4 ? "spring" : "summer";
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        loading = board is null;
+        errorMessage = null;
+        var path = $"/api/v1/progress?academicYear={Uri.EscapeDataString(academicYear)}&checkpoint={Uri.EscapeDataString(checkpoint)}";
+        if (!string.IsNullOrWhiteSpace(yearGroup))
+        {
+            path += $"&yearGroup={Uri.EscapeDataString(yearGroup)}";
+        }
+
+        if (!string.IsNullOrWhiteSpace(subject))
+        {
+            path += $"&subject={Uri.EscapeDataString(subject)}";
+        }
+
+        var result = await Api.GetAsync<ProgressBoardDto>(path);
+        loading = false;
+        if (!result.Succeeded || result.Value is null)
+        {
+            board = null;
+            rows = [];
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        board = result.Value;
+        rows = board.Rows.SelectMany(row => row.Cells.Select(cell => new ProgressEditRow
+        {
+            PupilId = row.PupilId,
+            FamilyName = row.FamilyName,
+            GivenName = row.GivenName,
+            YearGroup = row.YearGroup,
+            KeyStage = row.KeyStage,
+            Subject = cell.Subject,
+            CurrentGrade = cell.CurrentGrade ?? string.Empty,
+            TargetGrade = cell.TargetGrade ?? string.Empty,
+            Effort = cell.Effort ?? string.Empty,
+            Status = cell.Status
+        })).ToList();
+    }
+
+    private async Task SaveAsync(ProgressEditRow row)
+    {
+        if (string.IsNullOrWhiteSpace(row.CurrentGrade) || string.IsNullOrWhiteSpace(row.TargetGrade) || string.IsNullOrWhiteSpace(row.Effort))
+        {
+            errorMessage = L["ApiError"].Value;
+            return;
+        }
+
+        busy = true;
+        savedMessage = null;
+        errorMessage = null;
+        var result = await Api.PostAsync<ProgressRecordDto>("/api/v1/progress/records", new
+        {
+            pupilId = row.PupilId,
+            subject = row.Subject,
+            academicYear,
+            checkpoint,
+            currentGrade = row.CurrentGrade,
+            targetGrade = row.TargetGrade,
+            effort = row.Effort
+        });
+        busy = false;
+        if (!result.Succeeded || result.Value is null)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        row.Status = result.Value.Status;
+        savedMessage = L["ProgressSaved"].Value;
+    }
+
+    private sealed class ProgressEditRow
+    {
+        public Guid PupilId { get; set; }
+        public string FamilyName { get; set; } = string.Empty;
+        public string GivenName { get; set; } = string.Empty;
+        public string YearGroup { get; set; } = string.Empty;
+        public string KeyStage { get; set; } = string.Empty;
+        public string Subject { get; set; } = string.Empty;
+        public string CurrentGrade { get; set; } = string.Empty;
+        public string TargetGrade { get; set; } = string.Empty;
+        public string Effort { get; set; } = string.Empty;
+        public string? Status { get; set; }
+    }
+}

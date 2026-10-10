@@ -268,4 +268,84 @@
   <data name="PersistentAbsenceAlert" xml:space="preserve"><value>Ausencia persistente</value></data>
   <data name="OpenIncidentsAlert" xml:space="preserve"><value>Incidentes de conducta abiertos</value></data>
   <data name="NoTrackerClasses" xml:space="preserve"><value>No hay clases EYFS–KS2 para seguir.</value></data>
+  <data name="NavAnalytics" xml:space="preserve"><value>Analítica PASS</value></data>
+  <data name="NavProgress" xml:space="preserve"><value>Progreso del alumnado</value></data>
+  <data name="NavExams" xml:space="preserve"><value>Exámenes</value></data>
+  <data name="AnalyticsTitle" xml:space="preserve"><value>Analítica PASS</value></data>
+  <data name="ProgressTitle" xml:space="preserve"><value>Progreso del alumnado</value></data>
+  <data name="ExamsTitle" xml:space="preserve"><value>Inscripciones de examen</value></data>
+  <data name="KeyStage" xml:space="preserve"><value>Etapa clave</value></data>
+  <data name="Checkpoint" xml:space="preserve"><value>Punto de evaluación</value></data>
+  <data name="ProgressRate" xml:space="preserve"><value>En la trayectoria o por encima</value></data>
+  <data name="OnTrackOrAbove" xml:space="preserve"><value>En la trayectoria o por encima</value></data>
+  <data name="BelowTarget" xml:space="preserve"><value>Un grado por debajo</value></data>
+  <data name="WellBelowTarget" xml:space="preserve"><value>Muy por debajo del objetivo</value></data>
+  <data name="Assessed" xml:space="preserve"><value>Evaluados</value></data>
+  <data name="SubjectEnglish" xml:space="preserve"><value>Inglés</value></data>
+  <data name="SubjectScience" xml:space="preserve"><value>Ciencias</value></data>
+  <data name="SubjectHistory" xml:space="preserve"><value>Historia</value></data>
+  <data name="SubjectGeography" xml:space="preserve"><value>Geografía</value></data>
+  <data name="SubjectComputing" xml:space="preserve"><value>Informática</value></data>
+  <data name="SubjectLanguages" xml:space="preserve"><value>Idiomas</value></data>
+  <data name="CurrentGrade" xml:space="preserve"><value>Nota actual</value></data>
+  <data name="TargetGrade" xml:space="preserve"><value>Nota objetivo</value></data>
+  <data name="Effort" xml:space="preserve"><value>Esfuerzo</value></data>
+  <data name="EffortExcellent" xml:space="preserve"><value>Excelente</value></data>
+  <data name="EffortGood" xml:space="preserve"><value>Bueno</value></data>
+  <data name="EffortRequiresImprovement" xml:space="preserve"><value>Necesita mejorar</value></data>
+  <data name="StatusAhead" xml:space="preserve"><value>Por delante</value></data>
+  <data name="StatusOnTrack" xml:space="preserve"><value>En la trayectoria</value></data>
+  <data name="StatusBelow" xml:space="preserve"><value>Por debajo</value></data>
+  <data name="StatusWellBelow" xml:space="preserve"><value>Muy por debajo</value></data>
+  <data name="SaveProgress" xml:space="preserve"><value>Guardar progreso</value></data>
+  <data name="ProgressSaved" xml:space="preserve"><value>Progreso guardado.</value></data>
+  <data name="InterventionCandidates" xml:space="preserve"><value>Alumnado que necesita intervención</value></data>
+  <data name="OpenIntervention" xml:space="preserve"><value>Abrir intervención</value></data>
+  <data name="CloseIntervention" xml:space="preserve"><value>Cerrar intervención</value></data>
+  <data name="InterventionReason" xml:space="preserve"><value>Motivo</value></data>
+  <data name="InterventionAction" xml:space="preserve"><value>Acción</value></data>
+  <data name="InterventionOpened" xml:space="preserve"><value>Intervención abierta.</value></data>
+  <data name="InterventionClosed" xml:space="preserve"><value>Intervención cerrada.</value></data>
+  <data name="InterventionStatusOpen" xml:space="preserve"><value>Abierta</value></data>
+  <data name="InterventionStatusClosed" xml:space="preserve"><value>Cerrada</value></data>
+  <data name="NoInterventionCandidates" xml:space="preserve"><value>No hay alumnado por debajo del objetivo sin una intervención abierta.</value></data>
+  <data name="NoInterventions" xml:space="preserve"><value>No hay intervenciones abiertas.</value></data>
+  <data name="SefEvidence" xml:space="preserve"><value>Evidencia de autoevaluación</value></data>
+  <data name="SefStrengths" xml:space="preserve"><value>Fortalezas</value></data>
+  <data name="SefDevelopment" xml:space="preserve"><value>Áreas de mejora</value></data>
+  <data name="SefStatement" xml:space="preserve"><value>Declaración de evidencia</value></data>
+  <data name="SefJudgement" xml:space="preserve"><value>Juicio</value></data>
+  <data name="SefStrength" xml:space="preserve"><value>Fortaleza</value></data>
+  <data name="SefAreaForDevelopment" xml:space="preserve"><value>Área de mejora</value></data>
+  <data name="SefRecorded" xml:space="preserve"><value>Evidencia registrada</value></data>
+  <data name="RecordSef" xml:space="preserve"><value>Registrar evidencia de autoevaluación</value></data>
+  <data name="SefSaved" xml:space="preserve"><value>Evidencia de autoevaluación guardada.</value></data>
+  <data name="SefCount" xml:space="preserve"><value>{0} de {1}</value></data>
+  <data name="NoSecondaryPupils" xml:space="preserve"><value>No hay alumnado de KS3–KS5 para mostrar.</value></data>
+  <data name="AllYearGroups" xml:space="preserve"><value>Todos los cursos</value></data>
+  <data name="AllSubjects" xml:space="preserve"><value>Todas las materias</value></data>
+  <data name="KeyStage3" xml:space="preserve"><value>KS3</value></data>
+  <data name="KeyStage4" xml:space="preserve"><value>KS4</value></data>
+  <data name="KeyStage5" xml:space="preserve"><value>KS5</value></data>
+  <data name="KeyStageAll" xml:space="preserve"><value>Todo el centro</value></data>
+  <data name="ExamQualification" xml:space="preserve"><value>Titulación</value></data>
+  <data name="QualificationGcse" xml:space="preserve"><value>GCSE</value></data>
+  <data name="QualificationALevel" xml:space="preserve"><value>A level</value></data>
+  <data name="ExamSeries" xml:space="preserve"><value>Serie</value></data>
+  <data name="EntryCode" xml:space="preserve"><value>Código de inscripción</value></data>
+  <data name="ExamStatus" xml:space="preserve"><value>Estado</value></data>
+  <data name="ExamEntered" xml:space="preserve"><value>Inscrito</value></data>
+  <data name="ExamWithdrawn" xml:space="preserve"><value>Retirado</value></data>
+  <data name="ExamResulted" xml:space="preserve"><value>Con resultado</value></data>
+  <data name="ResultGrade" xml:space="preserve"><value>Resultado</value></data>
+  <data name="RecordResult" xml:space="preserve"><value>Registrar resultado</value></data>
+  <data name="WithdrawEntry" xml:space="preserve"><value>Retirar</value></data>
+  <data name="EnterExam" xml:space="preserve"><value>Inscribir alumno</value></data>
+  <data name="ExamSaved" xml:space="preserve"><value>Inscripción guardada.</value></data>
+  <data name="ExamResultSaved" xml:space="preserve"><value>Resultado guardado.</value></data>
+  <data name="ExamWithdrawnSaved" xml:space="preserve"><value>Inscripción retirada.</value></data>
+  <data name="NoExamEntries" xml:space="preserve"><value>No hay inscripciones para esta serie.</value></data>
+  <data name="PupilCount" xml:space="preserve"><value>Alumnado</value></data>
+  <data name="SelectCandidate" xml:space="preserve"><value>Alumno y materia</value></data>
+  <data name="ProgressStatus" xml:space="preserve"><value>Progreso</value></data>
 </root>
