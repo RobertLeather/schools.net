@@ -28,7 +28,7 @@ One secure platform for school data and operations:
 1. **Core MIS** — attendance, people records, behaviour, SEND/safeguarding, meals, statutory returns and assessments, reporting, CTF/S2S transfers, SSO and compliance-grade security. Primary use is the first delivery focus; secondary MIS essentials follow with school input.
 2. **Primary-focused components** — PASS Tracker fed by MIS assessment data; role-specific views for teachers, business managers, SLT, and MAT leaders.
 3. **Secondary-focused components** — PASS Analytics, Pupil Progress; remaining secondary MIS essentials defined with early-adopter schools (“the 30% schools actually use”).
-4. **Shared engagement and operations** — DfE-compliant school website, Communicate (TheHub), Events, PASS Observe, MAT dashboards — all linked to MIS data.
+4. **School website and engagement** — DfE-compliant school website per tenant (Phase 6); Communicate (TheHub), Events, PASS Observe, and MAT dashboards (Phase 7). All linked to MIS data.
 5. **Out of this programme** — Education App / Parent App (staff and parent mobile access); hardening PostgreSQL into a more resilient/HA production topology.
 
 The platform is the system of record for school operational and statutory data. Modules share identity, tenancy, pupil/staff IDs, and audit.
@@ -107,10 +107,11 @@ Do not introduce a second application language for the website or API. Stick to 
 | **3** | Core MIS — reporting | Operational and decision-making reports over MIS data | **Done** |
 | **4** | Primary components | PASS Tracker (EYFS–KS2), MIS→Tracker assessment feed, role views (teacher, SBM, SLT, MAT) | **Done** |
 | **5** | Secondary components | PASS Analytics (KS3–5), Pupil Progress; secondary MIS essentials with early adopters | **Done** |
-| **6** | Engagement & operations | School Website (DfE-compliant), Communicate (TheHub), Events, PASS Observe, MAT dashboards | Not started |
+| **6** | School website | DfE-compliant school website per tenant; content managed per tenant and tied to school identity; dedicated three-panel website generator editor | Not started |
+| **7** | Engagement & operations | Communicate (TheHub), Events, PASS Observe, MAT dashboards — the work that remains after the school website is split out of Phase 6 | Not started |
 | **Later** | Out of scope | Education App / Parent App; PostgreSQL HA / resilient topology | Out of scope |
 
-Phase dependencies: 0 → 1 → 2 → 3 for Core MIS. Phase 4 needs Phase 0 people/assessment hooks and benefits from Phase 2 statutory assessments. Phase 5 needs Phase 0–3 data. Phase 6 consumes MIS identity and pupil/parent contacts from Phase 0+.
+Phase dependencies: 0 → 1 → 2 → 3 for Core MIS. Phase 4 needs Phase 0 people/assessment hooks and benefits from Phase 2 statutory assessments. Phase 5 needs Phase 0–3 data. Phase 6 consumes MIS identity and pupil/parent contacts from Phase 0+ and delivers the DfE-compliant school website per tenant. Phase 7 consumes MIS identity, contacts, and groups from Phase 0+ and delivers Communicate, Events, PASS Observe, and MAT dashboards.
 
 ---
 
@@ -336,19 +337,39 @@ Secondary essentials backlog (“the 30% schools actually use”). ESS-01 is del
 | ESS-05 | Exclusions log | Backlog | — |
 | ESS-06 | Homework set and received | Backlog | — |
 
-### 5.13 Shared engagement and operations (Phase 6)
+### 5.13 School website (Phase 6)
 
 | ID | Requirement | Pri | Phase | Acceptance |
 | --- | --- | --- | --- | --- |
 | WEB-01 | School Website | Must | 6 | DfE-compliant school sites; content managed per tenant; tied to school identity |
 | WEB-02 | Parent communication pages | Should | 6 | Site supports parent-facing notices linked to school data where appropriate |
-| COM-01 | Communicate (TheHub) | Must | 6 | Email and SMS from a hub using MIS contacts and groups |
-| COM-02 | MIS-tied audiences | Must | 6 | Select recipients by year, class, cohort, or custom lists from MIS |
-| EVT-01 | Events | Must | 6 | Clubs, trips, parents’ evenings: create, assign pupils, track consents/attendance as designed |
-| OBS-01 | PASS Observe | Must | 6 | Lesson observations linked to improvement priorities |
-| MAT-01 | MAT dashboards | Must | 6 | Trust-level oversight of attendance, behaviour, assessment aggregates across schools |
+| WEB-03 | Website generator editor | Must | 6 | Authoring UI presents a dedicated editor page with the shared top status bar only; below it a three-panel layout for hierarchy, content editing, and layout templates as specified |
 
-### 5.14 Out of scope (do not implement unless asked)
+#### Website generator editor UI (WEB-03)
+
+The school website generator presents the user with a dedicated authoring page. This page contains only the top status bar (heading, language, sign-in/out) from the standard application chrome; the left navigation panel is omitted so the full working area is available for the editor.
+
+Below the top bar the working area is divided into three panels:
+
+- **Left panel — page hierarchy** (≤15% of working-area width): Tree of the site. The main welcome page is the root branch; all other pages branch from it (or from intermediate pages). At the top of the panel are icons/actions to create a new page within the hierarchy. When any page other than the main welcome page is selected, a Delete Page action is available.
+- **Centre panel — page editor** (60% of working-area width): The active page’s content editor. A toolbar at the top offers elements that can be inserted into the page: text blocks, images, tables, calendars, events, links to other pages (which then behave as sub-pages), horizontal rules, and additional content elements as needed. If no target template is selected on the page these icons are ghosted. When the user clicks on a template added to the page they become active. 
+- **Right panel — layout templates** (25% of working-area width): Row-based layout templates. Selecting a template breaks the current content “row” into the corresponding column structure so authors can place content into the defined columns. The options are solid single panel, 50/50 panels, 25/75 panels, 75/25 panels, newspaper style columns.
+
+The three panels together occupy the full working area beneath the top status bar. Content is persisted per tenant and tied to the school identity (WEB-01). Parent-facing notices (WEB-02) can be authored through the same editor and linked to relevant MIS data where appropriate.
+
+### 5.14 Engagement and operations (Phase 7)
+
+Phase 7 executes the engagement and operations work that remains after the DfE-compliant school website is split into Phase 6.
+
+| ID | Requirement | Pri | Phase | Acceptance |
+| --- | --- | --- | --- | --- |
+| COM-01 | Communicate (TheHub) | Must | 7 | Email and SMS from a hub using MIS contacts and groups |
+| COM-02 | MIS-tied audiences | Must | 7 | Select recipients by year, class, cohort, or custom lists from MIS |
+| EVT-01 | Events | Must | 7 | Clubs, trips, parents’ evenings: create, assign pupils, track consents/attendance as designed |
+| OBS-01 | PASS Observe | Must | 7 | Lesson observations linked to improvement priorities |
+| MAT-01 | MAT dashboards | Must | 7 | Trust-level oversight of attendance, behaviour, assessment aggregates across schools |
+
+### 5.15 Out of scope (do not implement unless asked)
 
 | ID | Scope | Notes |
 | --- | --- | --- |
@@ -521,13 +542,19 @@ Phase 0 remaining foundation work (live OIDC and EF migrations) is on branch `ph
 - [x] PASS Analytics (KS3–5) and Pupil Progress live for pilot tenants
 - [x] Secondary essentials backlog agreed; first early-adopter features flagged (ESS-01 exams on `river`)
 
-### Phase 6 — Engagement & operations
+### Phase 6 — School website
 
-- [ ] DfE-compliant School Website per tenant
-- [ ] Communicate email/SMS with MIS audiences
-- [ ] Events (clubs, trips, parents’ evenings)
-- [ ] PASS Observe linked to improvement priorities
-- [ ] MAT dashboards for trust oversight
+- [ ] DfE-compliant School Website per tenant (WEB-01, WEB-02)
+- [ ] Website generator editor UI with hierarchy (≤15%), content editor (60%), and layout templates (25%) panels (WEB-03)
+
+### Phase 7 — Engagement & operations
+
+Remaining Phase 6 work after the school website is split out.
+
+- [ ] Communicate email/SMS with MIS audiences (COM-01, COM-02)
+- [ ] Events (clubs, trips, parents’ evenings) (EVT-01)
+- [ ] PASS Observe linked to improvement priorities (OBS-01)
+- [ ] MAT dashboards for trust oversight (MAT-01)
 
 ---
 
@@ -547,7 +574,9 @@ When asked for a phase, follow this sequence within that phase. Do not start the
 
 **Phase 5:** PASS Analytics → Pupil Progress → workshop-driven secondary essentials behind flags.
 
-**Phase 6:** Website generator/compliance → Communicate hub → Events → PASS Observe → MAT dashboards.
+**Phase 6:** Website generator/compliance — DfE-compliant school website per tenant (content managed per tenant, tied to school identity, parent-facing notices where appropriate). Deliver the dedicated authoring editor (WEB-03): top status bar only, then left hierarchy panel (≤15%, main welcome as root, create/delete page actions), centre page editor (60%, toolbar for text/images/tables/other-pages/hr/etc.), right layout-templates panel (25%, row-based column structures).
+
+**Phase 7:** Communicate hub → Events → PASS Observe → MAT dashboards.
 
 **Stop** before Education/Parent apps or PostgreSQL HA work unless explicitly requested.
 
@@ -611,7 +640,7 @@ Minimum automated coverage for every phase:
 - Exact DfE census year schemas and validation pack source of truth?
 - S2S: direct integration vs export-for-upload in first release?
 - Secondary “30%” essentials: scoped as ESS-01–ESS-06. ESS-01 is live for secondary pilots. ESS-02–ESS-06 remain backlog.
-- Parent role: read-only web in Phase 6 vs wait for Parent App?
+- Parent role: read-only pages on the Phase 6 school website vs wait for Parent App?
 - Data residency region for first production cluster?
 - Who owns translation updates for Welsh/Spanish/Bulgarian (internal vs external linguists)?
 - Next languages after the launch four?
