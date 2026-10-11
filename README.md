@@ -52,6 +52,22 @@ Demo tenants (separate school databases):
 
 `Passw0rd!` is only for **Continue with Sandbox IdP**. The password form uses `ChangeMe!123`. Pass tenant via header `X-Tenant-Slug: oak` or website `?tenant=oak`.
 
+Opening the website (http://localhost:8081, with `?tenant=oak` or `?tenant=river`) is that school's published website — the home page. MIS pages are under `/mis`.
+
+## Sites
+
+The school website and the MIS are separate surfaces. They do not share pages or navigation, and the MIS can be its own site.
+
+| Surface | Path now | Later host |
+| --- | --- | --- |
+| School website (home page) | `/` welcome, `/{slug}` other published pages | `www.{school domain}` |
+| Website authoring | `/edit` (status bar only) | `www.{school domain}` |
+| MIS | `/mis/...` | `mis.{school domain}` |
+
+For now both stay on this host. Move the whole MIS under `/mis` (the current `/app` tree: home, pupils, contacts, staff, attendance, behaviour, meals, returns, assessments, transfers, reports, PASS Tracker, PASS Analytics, Pupil Progress, exams, settings). Serve the published school website at `/` and `/{slug}` instead of `/site`. Keep authoring on the school website at `/edit`, not under `/mis`. Leave the `www.` and `mis.` hostnames for a later update. Sign-in stays at `/login`.
+
+Published pages (`/` and `/{slug}`) are Blazor static pages. Most of the page is solid static markup. Dynamic elements on those pages are filled by JavaScript from the JSON API, and those pages do not open an Interactive Server circuit. The rest of the solution stays dynamic: MIS under `/mis`, authoring at `/edit`, and sign-in.
+
 ### Single sign-on (SEC-03)
 
 Compose starts a sandbox OIDC provider (`idp` on port 8082). Demo tenants are seeded with that IdP. From **Sign in**, choose **Continue with Sandbox IdP**, then at the IdP use:
@@ -89,7 +105,9 @@ The API uses `localhost:5432` (platform DB) and `localhost:6379` (Redis) from `s
 
 ## Website shell
 
-Layout lives in `src/SchoolsNet.Website/Components/Layout/MainLayout.razor`. A fixed top status bar (`header.app-header`) shows the schools.net heading on the left and language plus sign-in/out on the right. Navigation is a left sidebar (`aside#app-sidebar`) with a `nav` landmark (Home, Pupils, Contacts, Staff, Attendance, Behaviour, Meals, Returns, Assessments, Transfers, Reports, PASS Tracker, PASS Analytics, Pupil Progress, Exams, Settings) and a skip link. Links for disabled school modules are hidden.
+The school website is the home page. `/` and `/{slug}` are static Blazor pages: most elements are solid markup, and any dynamic element is loaded with JavaScript from the JSON API. `/edit` is the dynamic authoring screen (status bar only, no MIS sidebar).
+
+The MIS shell stays dynamic and applies under `/mis`. Layout lives in `src/SchoolsNet.Website/Components/Layout/MainLayout.razor`. A fixed top status bar (`header.app-header`) shows the schools.net heading on the left and language plus sign-in/out on the right. Navigation is a left sidebar (`aside#app-sidebar`) with a `nav` landmark (Home, Pupils, Contacts, Staff, Attendance, Behaviour, Meals, Returns, Assessments, Transfers, Reports, PASS Tracker, PASS Analytics, Pupil Progress, Exams, Settings) and a skip link. Links for disabled school modules are hidden.
 
 - **Desktop:** the sidebar shows icon plus label. **Collapse navigation** reduces it to a 4.5rem icon rail; **Expand navigation** restores labels. The preference is stored in `localStorage` under `schoolsnet.navCollapsed`.
 - **Narrow viewports (max-width 720px):** a hamburger in the status bar opens a labelled drawer. The collapse control is hidden so the overlay always shows labels. Sign-in/out is an icon in the status bar.
@@ -148,6 +166,6 @@ podman exec -i schoolsnet-db psql -U schoolsnet school_oak < oak.bak
 
 ## Phase scope
 
-Implement only the phase named in the request. Spec: `requirements.md`. Current branch completes **Phase 6 — School website** (DfE-compliant site per tenant, parent notices linked to class data, and the three-panel authoring editor) on the Phase 0–5 foundation. Module `school-website` is enabled for every school phase. Authoring is `/app/website` (status bar only). The public site is `/site` and `/site/{slug}`. Demo secondary is `river` (`admin@river.schools.local`, `teacher@river.schools.local`, `sbm@river.schools.local`, password `ChangeMe!123`). Oak remains the primary demo (`teacher@oak.schools.local`, `sbm@oak.schools.local`, `admin@oak.schools.local`, `mat@oak.schools.local`). MAT `riverside` groups `oak` and `river`; the MAT home shows counts only. S2S credentials: `docs/runbooks/s2s.md`.
+Implement only the phase named in the request. Spec: `requirements.md`. Current branch completes **Phase 6 — School website** (DfE-compliant site per tenant, parent notices linked to class data, and the three-panel authoring editor) on the Phase 0–5 foundation. Module `school-website` is enabled for every school phase. The published school website is the application home page (`/` and `/{slug}`) and is static Blazor, with JavaScript and the JSON API for dynamic elements. Authoring is the dynamic page `/edit` (status bar only). The MIS stays dynamic under `/mis`. Later hosts are `www.{school domain}` and `mis.{school domain}`. Demo secondary is `river` (`admin@river.schools.local`, `teacher@river.schools.local`, `sbm@river.schools.local`, password `ChangeMe!123`). Oak remains the primary demo (`teacher@oak.schools.local`, `sbm@oak.schools.local`, `admin@oak.schools.local`, `mat@oak.schools.local`). MAT `riverside` groups `oak` and `river`; the MAT home shows counts only. S2S credentials: `docs/runbooks/s2s.md`.
 
 School-schema upgrades: the API applies EF Core migrations to the platform catalog, then to every school database listed in the catalog (`SchemaMigrationHostedService`). New tenants are migrated in `ISchoolDbProvisioner`. Do not use `EnsureCreated` for production upgrades.
