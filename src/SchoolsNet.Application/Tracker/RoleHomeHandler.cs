@@ -216,6 +216,7 @@ public sealed class GetRoleHomeHandler
 
         var links = new List<RoleHomeLinkDto>
         {
+            new("/mis/mat", "NavMat"),
             new("/mis/reports", "NavReports"),
             new("/mis/tracker", "NavTracker")
         };

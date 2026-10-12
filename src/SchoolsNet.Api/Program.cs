@@ -88,6 +88,10 @@ api.MapModuleEndpoints();
 api.MapProgressEndpoints();
 api.MapAnalyticsEndpoints();
 api.MapExamEndpoints();
+api.MapCommunicateEndpoints();
+api.MapEventEndpoints();
+api.MapObserveEndpoints();
+api.MapMatDashboardEndpoints();
 
 app.Run();
 

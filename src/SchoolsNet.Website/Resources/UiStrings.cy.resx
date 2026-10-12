@@ -410,4 +410,93 @@
   <data name="LibraryImageAlt" xml:space="preserve"><value>Llyfrgell ysgol heulog gyda silffoedd llyfrau a byrddau darllen</value></data>
   <data name="FieldImageAlt" xml:space="preserve"><value>Cae chwaraeon yr ysgol gyda goliau pêl-droed</value></data>
   <data name="HallImageAlt" xml:space="preserve"><value>Neuadd gynulliad yr ysgol gyda llwyfan a chadeiriau wedi’u pentyrru</value></data>
+  <data name="NavCommunicate" xml:space="preserve"><value>Cyfathrebu</value></data>
+  <data name="NavEvents" xml:space="preserve"><value>Digwyddiadau</value></data>
+  <data name="NavObserve" xml:space="preserve"><value>PASS Observe</value></data>
+  <data name="NavMat" xml:space="preserve"><value>Dangosfwrdd MAT</value></data>
+  <data name="CommunicateTitle" xml:space="preserve"><value>Cyfathrebu</value></data>
+  <data name="EventsTitle" xml:space="preserve"><value>Digwyddiadau ysgol</value></data>
+  <data name="ObserveTitle" xml:space="preserve"><value>PASS Observe</value></data>
+  <data name="MatDashboardTitle" xml:space="preserve"><value>Dangosfwrdd MAT</value></data>
+  <data name="SendMessage" xml:space="preserve"><value>Anfon neges</value></data>
+  <data name="Channel" xml:space="preserve"><value>Sianel</value></data>
+  <data name="ChannelEmail" xml:space="preserve"><value>E-bost</value></data>
+  <data name="ChannelSms" xml:space="preserve"><value>SMS</value></data>
+  <data name="AudienceType" xml:space="preserve"><value>Cynulleidfa</value></data>
+  <data name="AudienceYear" xml:space="preserve"><value>Grŵp blwyddyn</value></data>
+  <data name="AudienceClass" xml:space="preserve"><value>Dosbarth</value></data>
+  <data name="AudienceCohort" xml:space="preserve"><value>Cohort</value></data>
+  <data name="AudienceCustom" xml:space="preserve"><value>Rhestr bersonol</value></data>
+  <data name="Audience" xml:space="preserve"><value>Derbynwyr</value></data>
+  <data name="MessageSubject" xml:space="preserve"><value>Pwnc</value></data>
+  <data name="MessageBody" xml:space="preserve"><value>Neges</value></data>
+  <data name="PreviewAudience" xml:space="preserve"><value>Rhagolwg derbynwyr</value></data>
+  <data name="ChannelAddress" xml:space="preserve"><value>Cyfeiriad</value></data>
+  <data name="NoChannelAddress" xml:space="preserve"><value>Dim cyfeiriad</value></data>
+  <data name="CreateCustomList" xml:space="preserve"><value>Creu rhestr bersonol</value></data>
+  <data name="ListName" xml:space="preserve"><value>Enw’r rhestr</value></data>
+  <data name="SentMessages" xml:space="preserve"><value>Negeseuon wedi’u hanfon</value></data>
+  <data name="NoMessages" xml:space="preserve"><value>Nid oes negeseuon wedi’u hanfon eto.</value></data>
+  <data name="RecipientCount" xml:space="preserve"><value>Derbynwyr</value></data>
+  <data name="MessageDraft" xml:space="preserve"><value>Drafft</value></data>
+  <data name="MessageQueued" xml:space="preserve"><value>Yn y ciw</value></data>
+  <data name="MessageSent" xml:space="preserve"><value>Wedi’i hanfon</value></data>
+  <data name="MessageFailed" xml:space="preserve"><value>Wedi methu</value></data>
+  <data name="RecipientPending" xml:space="preserve"><value>Yn aros</value></data>
+  <data name="RecipientSkipped" xml:space="preserve"><value>Wedi’i hepgor</value></data>
+  <data name="MessageSaved" xml:space="preserve"><value>Neges wedi’i hanfon.</value></data>
+  <data name="ListSaved" xml:space="preserve"><value>Rhestr bersonol wedi’i chadw.</value></data>
+  <data name="CreateEvent" xml:space="preserve"><value>Creu digwyddiad</value></data>
+  <data name="EventTitle" xml:space="preserve"><value>Teitl y digwyddiad</value></data>
+  <data name="EventType" xml:space="preserve"><value>Math o ddigwyddiad</value></data>
+  <data name="EventTypeClub" xml:space="preserve"><value>Clwb</value></data>
+  <data name="EventTypeTrip" xml:space="preserve"><value>Trip</value></data>
+  <data name="EventTypeParentsEvening" xml:space="preserve"><value>Noson rieni</value></data>
+  <data name="EventStarts" xml:space="preserve"><value>Dechrau</value></data>
+  <data name="EventEnds" xml:space="preserve"><value>Diwedd</value></data>
+  <data name="EventLocation" xml:space="preserve"><value>Lleoliad</value></data>
+  <data name="EventStatusScheduled" xml:space="preserve"><value>Wedi’i drefnu</value></data>
+  <data name="EventStatusCancelled" xml:space="preserve"><value>Wedi’i ganslo</value></data>
+  <data name="EventStatusCompleted" xml:space="preserve"><value>Wedi’i gwblhau</value></data>
+  <data name="AssignPupils" xml:space="preserve"><value>Neilltuo disgybl</value></data>
+  <data name="CancelEvent" xml:space="preserve"><value>Canslo’r digwyddiad</value></data>
+  <data name="NoSchoolEvents" xml:space="preserve"><value>Dim clybiau, tripiau na nosweithiau rhieni eto.</value></data>
+  <data name="NoEventAssignments" xml:space="preserve"><value>Dim disgyblion wedi’u neilltuo eto.</value></data>
+  <data name="Consent" xml:space="preserve"><value>Cydsyniad</value></data>
+  <data name="ConsentPending" xml:space="preserve"><value>Yn aros</value></data>
+  <data name="ConsentGranted" xml:space="preserve"><value>Wedi’i roi</value></data>
+  <data name="ConsentDeclined" xml:space="preserve"><value>Wedi’i wrthod</value></data>
+  <data name="RecordConsent" xml:space="preserve"><value>Cydsyniad a phresenoldeb</value></data>
+  <data name="EventAttendance" xml:space="preserve"><value>Presenoldeb</value></data>
+  <data name="EventAttendanceUnknown" xml:space="preserve"><value>Anhysbys</value></data>
+  <data name="EventAttendancePresent" xml:space="preserve"><value>Yn bresennol</value></data>
+  <data name="EventAttendanceAbsent" xml:space="preserve"><value>Yn absennol</value></data>
+  <data name="EventSaved" xml:space="preserve"><value>Digwyddiad wedi’i gadw.</value></data>
+  <data name="PupilsAssigned" xml:space="preserve"><value>Disgybl wedi’i neilltuo.</value></data>
+  <data name="ConsentSaved" xml:space="preserve"><value>Cydsyniad wedi’i gadw.</value></data>
+  <data name="EventAttendanceSaved" xml:space="preserve"><value>Presenoldeb wedi’i gadw.</value></data>
+  <data name="EventCancelled" xml:space="preserve"><value>Digwyddiad wedi’i ganslo.</value></data>
+  <data name="OpenPriority" xml:space="preserve"><value>Agor blaenoriaeth welliant</value></data>
+  <data name="PriorityTitle" xml:space="preserve"><value>Blaenoriaeth</value></data>
+  <data name="PriorityDescription" xml:space="preserve"><value>Disgrifiad</value></data>
+  <data name="RecordObservation" xml:space="preserve"><value>Cofnodi arsylwad</value></data>
+  <data name="ObservedTeacher" xml:space="preserve"><value>Athro</value></data>
+  <data name="ImprovementPriority" xml:space="preserve"><value>Blaenoriaeth welliant</value></data>
+  <data name="ObservedAt" xml:space="preserve"><value>Arsylwyd am</value></data>
+  <data name="ObserveJudgement" xml:space="preserve"><value>Barn</value></data>
+  <data name="ObserveOutstanding" xml:space="preserve"><value>Rhagorol</value></data>
+  <data name="ObserveGood" xml:space="preserve"><value>Da</value></data>
+  <data name="ObserveRequiresImprovement" xml:space="preserve"><value>Angen gwella</value></data>
+  <data name="ObserveInadequate" xml:space="preserve"><value>Anfoddhaol</value></data>
+  <data name="ObservationNotes" xml:space="preserve"><value>Nodiadau</value></data>
+  <data name="ImprovementPriorities" xml:space="preserve"><value>Blaenoriaethau gwelliant</value></data>
+  <data name="LessonObservations" xml:space="preserve"><value>Arsylwadau gwersi</value></data>
+  <data name="NoPriorities" xml:space="preserve"><value>Dim blaenoriaethau gwelliant eto.</value></data>
+  <data name="NoObservations" xml:space="preserve"><value>Dim arsylwadau gwersi eto.</value></data>
+  <data name="PriorityOpen" xml:space="preserve"><value>Ar agor</value></data>
+  <data name="PriorityClosed" xml:space="preserve"><value>Ar gau</value></data>
+  <data name="PrioritySaved" xml:space="preserve"><value>Blaenoriaeth wedi’i hagor.</value></data>
+  <data name="ObservationSaved" xml:space="preserve"><value>Arsylwad wedi’i gadw.</value></data>
+  <data name="TrustTotals" xml:space="preserve"><value>Cyfansymiau’r ymddiriedolaeth</value></data>
+  <data name="NoTrustSchools" xml:space="preserve"><value>Dim ysgolion yn yr ymddiriedolaeth hon.</value></data>
 </root>

@@ -410,4 +410,93 @@
   <data name="LibraryImageAlt" xml:space="preserve"><value>Слънчева училищна библиотека с рафтове и маси за четене</value></data>
   <data name="FieldImageAlt" xml:space="preserve"><value>Училищно игрище с футболни врати</value></data>
   <data name="HallImageAlt" xml:space="preserve"><value>Училищна зала със сцена и наредени столове</value></data>
+  <data name="NavCommunicate" xml:space="preserve"><value>Комуникация</value></data>
+  <data name="NavEvents" xml:space="preserve"><value>Събития</value></data>
+  <data name="NavObserve" xml:space="preserve"><value>PASS Observe</value></data>
+  <data name="NavMat" xml:space="preserve"><value>Табло MAT</value></data>
+  <data name="CommunicateTitle" xml:space="preserve"><value>Комуникация</value></data>
+  <data name="EventsTitle" xml:space="preserve"><value>Училищни събития</value></data>
+  <data name="ObserveTitle" xml:space="preserve"><value>PASS Observe</value></data>
+  <data name="MatDashboardTitle" xml:space="preserve"><value>Табло MAT</value></data>
+  <data name="SendMessage" xml:space="preserve"><value>Изпрати съобщение</value></data>
+  <data name="Channel" xml:space="preserve"><value>Канал</value></data>
+  <data name="ChannelEmail" xml:space="preserve"><value>Имейл</value></data>
+  <data name="ChannelSms" xml:space="preserve"><value>SMS</value></data>
+  <data name="AudienceType" xml:space="preserve"><value>Аудитория</value></data>
+  <data name="AudienceYear" xml:space="preserve"><value>Година</value></data>
+  <data name="AudienceClass" xml:space="preserve"><value>Клас</value></data>
+  <data name="AudienceCohort" xml:space="preserve"><value>Кохорта</value></data>
+  <data name="AudienceCustom" xml:space="preserve"><value>Списък</value></data>
+  <data name="Audience" xml:space="preserve"><value>Получатели</value></data>
+  <data name="MessageSubject" xml:space="preserve"><value>Тема</value></data>
+  <data name="MessageBody" xml:space="preserve"><value>Съобщение</value></data>
+  <data name="PreviewAudience" xml:space="preserve"><value>Преглед на получатели</value></data>
+  <data name="ChannelAddress" xml:space="preserve"><value>Адрес</value></data>
+  <data name="NoChannelAddress" xml:space="preserve"><value>Няма адрес</value></data>
+  <data name="CreateCustomList" xml:space="preserve"><value>Създай списък</value></data>
+  <data name="ListName" xml:space="preserve"><value>Име на списъка</value></data>
+  <data name="SentMessages" xml:space="preserve"><value>Изпратени съобщения</value></data>
+  <data name="NoMessages" xml:space="preserve"><value>Все още няма изпратени съобщения.</value></data>
+  <data name="RecipientCount" xml:space="preserve"><value>Получатели</value></data>
+  <data name="MessageDraft" xml:space="preserve"><value>Чернова</value></data>
+  <data name="MessageQueued" xml:space="preserve"><value>На опашка</value></data>
+  <data name="MessageSent" xml:space="preserve"><value>Изпратено</value></data>
+  <data name="MessageFailed" xml:space="preserve"><value>Неуспешно</value></data>
+  <data name="RecipientPending" xml:space="preserve"><value>Чакащо</value></data>
+  <data name="RecipientSkipped" xml:space="preserve"><value>Пропуснато</value></data>
+  <data name="MessageSaved" xml:space="preserve"><value>Съобщението е изпратено.</value></data>
+  <data name="ListSaved" xml:space="preserve"><value>Списъкът е запазен.</value></data>
+  <data name="CreateEvent" xml:space="preserve"><value>Създай събитие</value></data>
+  <data name="EventTitle" xml:space="preserve"><value>Заглавие на събитието</value></data>
+  <data name="EventType" xml:space="preserve"><value>Тип събитие</value></data>
+  <data name="EventTypeClub" xml:space="preserve"><value>Клуб</value></data>
+  <data name="EventTypeTrip" xml:space="preserve"><value>Екскурзия</value></data>
+  <data name="EventTypeParentsEvening" xml:space="preserve"><value>Родителска среща</value></data>
+  <data name="EventStarts" xml:space="preserve"><value>Начало</value></data>
+  <data name="EventEnds" xml:space="preserve"><value>Край</value></data>
+  <data name="EventLocation" xml:space="preserve"><value>Място</value></data>
+  <data name="EventStatusScheduled" xml:space="preserve"><value>Планирано</value></data>
+  <data name="EventStatusCancelled" xml:space="preserve"><value>Отменено</value></data>
+  <data name="EventStatusCompleted" xml:space="preserve"><value>Приключено</value></data>
+  <data name="AssignPupils" xml:space="preserve"><value>Назначи ученик</value></data>
+  <data name="CancelEvent" xml:space="preserve"><value>Отмени събитие</value></data>
+  <data name="NoSchoolEvents" xml:space="preserve"><value>Все още няма клубове, екскурзии или родителски срещи.</value></data>
+  <data name="NoEventAssignments" xml:space="preserve"><value>Все още няма назначени ученици.</value></data>
+  <data name="Consent" xml:space="preserve"><value>Съгласие</value></data>
+  <data name="ConsentPending" xml:space="preserve"><value>Чакащо</value></data>
+  <data name="ConsentGranted" xml:space="preserve"><value>Дадено</value></data>
+  <data name="ConsentDeclined" xml:space="preserve"><value>Отказано</value></data>
+  <data name="RecordConsent" xml:space="preserve"><value>Съгласие и присъствие</value></data>
+  <data name="EventAttendance" xml:space="preserve"><value>Присъствие</value></data>
+  <data name="EventAttendanceUnknown" xml:space="preserve"><value>Неизвестно</value></data>
+  <data name="EventAttendancePresent" xml:space="preserve"><value>Присъства</value></data>
+  <data name="EventAttendanceAbsent" xml:space="preserve"><value>Отсъства</value></data>
+  <data name="EventSaved" xml:space="preserve"><value>Събитието е запазено.</value></data>
+  <data name="PupilsAssigned" xml:space="preserve"><value>Ученикът е назначен.</value></data>
+  <data name="ConsentSaved" xml:space="preserve"><value>Съгласието е запазено.</value></data>
+  <data name="EventAttendanceSaved" xml:space="preserve"><value>Присъствието е запазено.</value></data>
+  <data name="EventCancelled" xml:space="preserve"><value>Събитието е отменено.</value></data>
+  <data name="OpenPriority" xml:space="preserve"><value>Отвори приоритет за подобрение</value></data>
+  <data name="PriorityTitle" xml:space="preserve"><value>Приоритет</value></data>
+  <data name="PriorityDescription" xml:space="preserve"><value>Описание</value></data>
+  <data name="RecordObservation" xml:space="preserve"><value>Запиши наблюдение</value></data>
+  <data name="ObservedTeacher" xml:space="preserve"><value>Учител</value></data>
+  <data name="ImprovementPriority" xml:space="preserve"><value>Приоритет за подобрение</value></data>
+  <data name="ObservedAt" xml:space="preserve"><value>Наблюдавано на</value></data>
+  <data name="ObserveJudgement" xml:space="preserve"><value>Оценка</value></data>
+  <data name="ObserveOutstanding" xml:space="preserve"><value>Отлично</value></data>
+  <data name="ObserveGood" xml:space="preserve"><value>Добро</value></data>
+  <data name="ObserveRequiresImprovement" xml:space="preserve"><value>Нуждае се от подобрение</value></data>
+  <data name="ObserveInadequate" xml:space="preserve"><value>Недостатъчно</value></data>
+  <data name="ObservationNotes" xml:space="preserve"><value>Бележки</value></data>
+  <data name="ImprovementPriorities" xml:space="preserve"><value>Приоритети за подобрение</value></data>
+  <data name="LessonObservations" xml:space="preserve"><value>Наблюдения на уроци</value></data>
+  <data name="NoPriorities" xml:space="preserve"><value>Все още няма приоритети за подобрение.</value></data>
+  <data name="NoObservations" xml:space="preserve"><value>Все още няма наблюдения на уроци.</value></data>
+  <data name="PriorityOpen" xml:space="preserve"><value>Отворен</value></data>
+  <data name="PriorityClosed" xml:space="preserve"><value>Затворен</value></data>
+  <data name="PrioritySaved" xml:space="preserve"><value>Приоритетът е отворен.</value></data>
+  <data name="ObservationSaved" xml:space="preserve"><value>Наблюдението е запазено.</value></data>
+  <data name="TrustTotals" xml:space="preserve"><value>Общо за тръста</value></data>
+  <data name="NoTrustSchools" xml:space="preserve"><value>Няма училища в този тръст.</value></data>
 </root>

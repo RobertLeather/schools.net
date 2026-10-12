@@ -1,0 +1,311 @@
+@page "/mis/events"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["EventsTitle"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["EventsTitle"]</h1>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage) && !loaded)
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else if (loaded)
+    {
+        @if (!string.IsNullOrEmpty(savedMessage))
+        {
+            <div class="success-banner" role="status">@savedMessage</div>
+        }
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="error-banner" role="alert">@errorMessage</div>
+        }
+
+        @if (CanManage)
+        {
+            <h2>@L["CreateEvent"]</h2>
+            <form @onsubmit="CreateAsync" @onsubmit:preventDefault="true">
+                <label>
+                    <span>@L["EventTitle"]</span>
+                    <input type="text" @bind="title" aria-label="@L["EventTitle"]" required maxlength="200" />
+                </label>
+                <label>
+                    <span>@L["EventType"]</span>
+                    <select @bind="eventType" aria-label="@L["EventType"]">
+                        <option value="club">@L["EventTypeClub"]</option>
+                        <option value="trip">@L["EventTypeTrip"]</option>
+                        <option value="parents_evening">@L["EventTypeParentsEvening"]</option>
+                    </select>
+                </label>
+                <label>
+                    <span>@L["EventStarts"]</span>
+                    <input type="datetime-local" @bind="startsAt" aria-label="@L["EventStarts"]" required />
+                </label>
+                <label>
+                    <span>@L["EventEnds"]</span>
+                    <input type="datetime-local" @bind="endsAt" aria-label="@L["EventEnds"]" required />
+                </label>
+                <label>
+                    <span>@L["EventLocation"]</span>
+                    <input type="text" @bind="location" aria-label="@L["EventLocation"]" required maxlength="200" />
+                </label>
+                <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["CreateEvent"]</button>
+            </form>
+        }
+
+        <h2>@L["EventsTitle"]</h2>
+        @if (events.Count == 0)
+        {
+            <p>@L["NoSchoolEvents"]</p>
+        }
+        else
+        {
+            @foreach (var schoolEvent in events)
+            {
+                <article>
+                    <h3>@schoolEvent.Title</h3>
+                    <p>
+                        @L[EngagementUi.EventTypeKey(schoolEvent.EventType)]
+                        — @L[EngagementUi.EventStatusKey(schoolEvent.Status)]
+                        — @schoolEvent.Location
+                    </p>
+                    <p>@schoolEvent.StartsAt.LocalDateTime.ToString("g") – @schoolEvent.EndsAt.LocalDateTime.ToString("g")</p>
+                    @if (CanManage && schoolEvent.Status == SchoolEventStatuses.Scheduled)
+                    {
+                        <form @onsubmit="() => AssignAsync(schoolEvent.Id)" @onsubmit:preventDefault="true">
+                            <fieldset>
+                                <legend>@L["AssignPupils"]</legend>
+                                <select aria-label="@L["AssignPupils"]" @bind="assignPupilIds[schoolEvent.Id]">
+                                    <option value="">—</option>
+                                    @foreach (var pupil in pupils)
+                                    {
+                                        <option value="@pupil.Id">@pupil.FamilyName, @pupil.GivenName</option>
+                                    }
+                                </select>
+                            </fieldset>
+                            <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["AssignPupils"]</button>
+                            <button type="button" class="action-btn" disabled="@busy" @onclick="() => CancelAsync(schoolEvent.Id)">@L["CancelEvent"]</button>
+                        </form>
+                    }
+
+                    @if (schoolEvent.Assignments.Count == 0)
+                    {
+                        <p>@L["NoEventAssignments"]</p>
+                    }
+                    else
+                    {
+                        <table class="data-table">
+                            <caption class="visually-hidden">@schoolEvent.Title</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">@L["FamilyName"]</th>
+                                    <th scope="col">@L["GivenName"]</th>
+                                    <th scope="col">@L["Consent"]</th>
+                                    <th scope="col">@L["EventAttendance"]</th>
+                                    @if (CanManage && schoolEvent.Status == SchoolEventStatuses.Scheduled)
+                                    {
+                                        <th scope="col">@L["RecordConsent"]</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var assignment in schoolEvent.Assignments)
+                                {
+                                    <tr>
+                                        <td>@assignment.FamilyName</td>
+                                        <td>@assignment.GivenName</td>
+                                        <td>@L[EngagementUi.ConsentKey(assignment.ConsentStatus)]</td>
+                                        <td>@L[EngagementUi.EventAttendanceKey(assignment.AttendanceStatus)]</td>
+                                        @if (CanManage && schoolEvent.Status == SchoolEventStatuses.Scheduled)
+                                        {
+                                            <td>
+                                                <button type="button" class="action-btn" disabled="@busy" @onclick="() => ConsentAsync(schoolEvent.Id, assignment.PupilId, EventConsentStatuses.Granted)">@L["ConsentGranted"]</button>
+                                                <button type="button" class="action-btn" disabled="@busy" @onclick="() => ConsentAsync(schoolEvent.Id, assignment.PupilId, EventConsentStatuses.Declined)">@L["ConsentDeclined"]</button>
+                                                <button type="button" class="action-btn" disabled="@busy" @onclick="() => AttendanceAsync(schoolEvent.Id, assignment.PupilId, EventAttendanceStatuses.Present)">@L["EventAttendancePresent"]</button>
+                                                <button type="button" class="action-btn" disabled="@busy" @onclick="() => AttendanceAsync(schoolEvent.Id, assignment.PupilId, EventAttendanceStatuses.Absent)">@L["EventAttendanceAbsent"]</button>
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </article>
+            }
+        }
+    }
+</section>
+
+@code {
+    private List<SchoolEventDto> events = [];
+    private List<PupilDto> pupils = [];
+    private Dictionary<Guid, string> assignPupilIds = [];
+    private string? errorMessage;
+    private string? savedMessage;
+    private bool loading = true;
+    private bool loaded;
+    private bool busy;
+    private string title = string.Empty;
+    private string eventType = SchoolEventTypes.Club;
+    private DateTime startsAt = DateTime.Now.AddDays(7).Date.AddHours(15);
+    private DateTime endsAt = DateTime.Now.AddDays(7).Date.AddHours(16);
+    private string location = string.Empty;
+
+    private bool CanManage => AccessPolicies.CanManageEvents(Session.Roles);
+
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        loading = !loaded;
+        errorMessage = null;
+        var result = await Api.GetAsync<List<SchoolEventDto>>("/api/v1/events");
+        if (!result.Succeeded || result.Value is null)
+        {
+            loaded = false;
+            loading = false;
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        events = result.Value;
+        foreach (var schoolEvent in events)
+        {
+            assignPupilIds.TryAdd(schoolEvent.Id, string.Empty);
+        }
+
+        if (CanManage && pupils.Count == 0)
+        {
+            var pupilResult = await Api.GetAsync<List<PupilDto>>("/api/v1/pupils");
+            pupils = pupilResult.Value ?? [];
+        }
+
+        loaded = true;
+        loading = false;
+    }
+
+    private async Task CreateAsync()
+    {
+        busy = true;
+        savedMessage = null;
+        errorMessage = null;
+        var result = await Api.PostAsync<SchoolEventDto>("/api/v1/events", new
+        {
+            title,
+            eventType,
+            startsAt = new DateTimeOffset(DateTime.SpecifyKind(startsAt, DateTimeKind.Local)),
+            endsAt = new DateTimeOffset(DateTime.SpecifyKind(endsAt, DateTimeKind.Local)),
+            location
+        });
+        busy = false;
+        if (!result.Succeeded)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        title = string.Empty;
+        location = string.Empty;
+        savedMessage = L["EventSaved"].Value;
+        await LoadAsync();
+    }
+
+    private async Task AssignAsync(Guid eventId)
+    {
+        if (!assignPupilIds.TryGetValue(eventId, out var raw) || !Guid.TryParse(raw, out var pupilId))
+        {
+            errorMessage = L["ApiError"].Value;
+            return;
+        }
+
+        busy = true;
+        savedMessage = null;
+        errorMessage = null;
+        var result = await Api.PostAsync<SchoolEventDto>("/api/v1/events/assign", new { eventId, pupilIds = new[] { pupilId } });
+        busy = false;
+        if (!result.Succeeded)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        savedMessage = L["PupilsAssigned"].Value;
+        await LoadAsync();
+    }
+
+    private async Task ConsentAsync(Guid eventId, Guid pupilId, string consentStatus)
+    {
+        busy = true;
+        savedMessage = null;
+        errorMessage = null;
+        var result = await Api.PostAsync<SchoolEventDto>("/api/v1/events/consent", new { eventId, pupilId, consentStatus });
+        busy = false;
+        if (!result.Succeeded)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        savedMessage = L["ConsentSaved"].Value;
+        await LoadAsync();
+    }
+
+    private async Task AttendanceAsync(Guid eventId, Guid pupilId, string attendanceStatus)
+    {
+        busy = true;
+        savedMessage = null;
+        errorMessage = null;
+        var result = await Api.PostAsync<SchoolEventDto>("/api/v1/events/attendance", new { eventId, pupilId, attendanceStatus });
+        busy = false;
+        if (!result.Succeeded)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        savedMessage = L["EventAttendanceSaved"].Value;
+        await LoadAsync();
+    }
+
+    private async Task CancelAsync(Guid eventId)
+    {
+        busy = true;
+        savedMessage = null;
+        errorMessage = null;
+        var result = await Api.PostAsync<SchoolEventDto>("/api/v1/events/cancel", new { eventId });
+        busy = false;
+        if (!result.Succeeded)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        savedMessage = L["EventCancelled"].Value;
+        await LoadAsync();
+    }
+}

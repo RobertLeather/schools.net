@@ -4,7 +4,11 @@ using SchoolsNet.Application.Assessments;
 using SchoolsNet.Application.Attendance;
 using SchoolsNet.Application.Auth;
 using SchoolsNet.Application.Behaviour;
+using SchoolsNet.Application.Communicate;
+using SchoolsNet.Application.Events;
 using SchoolsNet.Application.Exams;
+using SchoolsNet.Application.Mat;
+using SchoolsNet.Application.Observe;
 using SchoolsNet.Application.Meals;
 using SchoolsNet.Application.Modules;
 using SchoolsNet.Application.Organisation;
@@ -139,6 +143,27 @@ public static class ServiceCollectionExtensions
         services.AddScoped<EnterExamHandler>();
         services.AddScoped<RecordExamResultHandler>();
         services.AddScoped<WithdrawExamHandler>();
+
+        services.AddScoped<ListCommunicationAudiencesHandler>();
+        services.AddScoped<PreviewAudienceHandler>();
+        services.AddScoped<ListCommunicationMessagesHandler>();
+        services.AddScoped<SendCommunicationHandler>();
+        services.AddScoped<ListCustomListsHandler>();
+        services.AddScoped<CreateCustomListHandler>();
+
+        services.AddScoped<ListSchoolEventsHandler>();
+        services.AddScoped<CreateSchoolEventHandler>();
+        services.AddScoped<AssignEventPupilsHandler>();
+        services.AddScoped<RecordEventConsentHandler>();
+        services.AddScoped<RecordEventAttendanceHandler>();
+        services.AddScoped<CancelSchoolEventHandler>();
+
+        services.AddScoped<ListImprovementPrioritiesHandler>();
+        services.AddScoped<OpenImprovementPriorityHandler>();
+        services.AddScoped<ListLessonObservationsHandler>();
+        services.AddScoped<RecordLessonObservationHandler>();
+
+        services.AddScoped<GetMatDashboardHandler>();
 
         return services;
     }

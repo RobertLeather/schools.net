@@ -1,0 +1,329 @@
+@page "/mis/communicate"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["CommunicateTitle"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["CommunicateTitle"]</h1>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage) && !loaded)
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else if (loaded)
+    {
+        @if (!string.IsNullOrEmpty(savedMessage))
+        {
+            <div class="success-banner" role="status">@savedMessage</div>
+        }
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="error-banner" role="alert">@errorMessage</div>
+        }
+
+        @if (CanSend)
+        {
+            <h2>@L["SendMessage"]</h2>
+            <form @onsubmit="SendAsync" @onsubmit:preventDefault="true">
+                <label>
+                    <span>@L["Channel"]</span>
+                    <select @bind="channel" @bind:after="OnAudienceChangedAsync" aria-label="@L["Channel"]">
+                        <option value="email">@L["ChannelEmail"]</option>
+                        <option value="sms">@L["ChannelSms"]</option>
+                    </select>
+                </label>
+                <label>
+                    <span>@L["AudienceType"]</span>
+                    <select @bind="audienceType" @bind:after="OnAudienceTypeChangedAsync" aria-label="@L["AudienceType"]">
+                        <option value="year">@L["AudienceYear"]</option>
+                        <option value="class">@L["AudienceClass"]</option>
+                        <option value="cohort">@L["AudienceCohort"]</option>
+                        <option value="custom">@L["AudienceCustom"]</option>
+                    </select>
+                </label>
+                <label>
+                    <span>@L["Audience"]</span>
+                    <select @bind="audienceKey" @bind:after="OnAudienceChangedAsync" aria-label="@L["Audience"]" required>
+                        <option value="">—</option>
+                        @foreach (var option in CurrentAudienceOptions)
+                        {
+                            <option value="@option.Key">@option.Label (@option.PupilCount)</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    <span>@L["MessageSubject"]</span>
+                    <input type="text" @bind="subject" aria-label="@L["MessageSubject"]" required maxlength="200" />
+                </label>
+                <label>
+                    <span>@L["MessageBody"]</span>
+                    <textarea @bind="body" aria-label="@L["MessageBody"]" required maxlength="4000" rows="4"></textarea>
+                </label>
+                <button type="button" class="action-btn" disabled="@busy" @onclick="PreviewAsync">@L["PreviewAudience"]</button>
+                <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["SendMessage"]</button>
+            </form>
+
+            <h2>@L["CreateCustomList"]</h2>
+            <form @onsubmit="CreateListAsync" @onsubmit:preventDefault="true">
+                <label>
+                    <span>@L["ListName"]</span>
+                    <input type="text" @bind="listName" aria-label="@L["ListName"]" required maxlength="120" />
+                </label>
+                <fieldset>
+                    <legend>@L["NavPupils"]</legend>
+                    @foreach (var pupil in pupils)
+                    {
+                        <label>
+                            <input type="checkbox" checked="@selectedPupils.Contains(pupil.Id)" @onchange="e => TogglePupil(pupil.Id, e)" />
+                            <span>@pupil.FamilyName, @pupil.GivenName (@pupil.YearGroup)</span>
+                        </label>
+                    }
+                </fieldset>
+                <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["CreateCustomList"]</button>
+            </form>
+        }
+
+        @if (preview.Count > 0)
+        {
+            <h2>@L["PreviewAudience"]</h2>
+            <table class="data-table">
+                <caption class="visually-hidden">@L["PreviewAudience"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["FamilyName"]</th>
+                        <th scope="col">@L["GivenName"]</th>
+                        <th scope="col">@L["ChannelAddress"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var recipient in preview)
+                    {
+                        <tr>
+                            <td>@recipient.FamilyName</td>
+                            <td>@recipient.GivenName</td>
+                            <td>@(recipient.Address ?? L["NoChannelAddress"].Value)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <h2>@L["SentMessages"]</h2>
+        @if (messages.Count == 0)
+        {
+            <p>@L["NoMessages"]</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["SentMessages"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["MessageSubject"]</th>
+                        <th scope="col">@L["Channel"]</th>
+                        <th scope="col">@L["AudienceType"]</th>
+                        <th scope="col">@L["Status"]</th>
+                        <th scope="col">@L["RecipientCount"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var message in messages)
+                    {
+                        <tr>
+                            <td>@message.Subject</td>
+                            <td>@L[EngagementUi.ChannelKey(message.Channel)]</td>
+                            <td>@L[EngagementUi.AudienceTypeKey(message.AudienceType)]</td>
+                            <td>@L[EngagementUi.MessageStatusKey(message.Status)]</td>
+                            <td>@message.SentCount / @message.RecipientCount</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+</section>
+
+@code {
+    private CommunicationAudiencesDto? audiences;
+    private List<CommunicationMessageDto> messages = [];
+    private List<CommunicationRecipientDto> preview = [];
+    private List<PupilDto> pupils = [];
+    private HashSet<Guid> selectedPupils = [];
+    private string? errorMessage;
+    private string? savedMessage;
+    private bool loading = true;
+    private bool loaded;
+    private bool busy;
+    private string channel = "email";
+    private string audienceType = "year";
+    private string audienceKey = string.Empty;
+    private string subject = string.Empty;
+    private string body = string.Empty;
+    private string listName = string.Empty;
+
+    private bool CanSend => AccessPolicies.CanSendCommunicate(Session.Roles);
+
+    private IReadOnlyList<AudienceOptionDto> CurrentAudienceOptions => audienceType switch
+    {
+        "class" => audiences?.Classes ?? [],
+        "cohort" => audiences?.Cohorts ?? [],
+        "custom" => audiences?.CustomLists ?? [],
+        _ => audiences?.Years ?? []
+    };
+
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        loading = !loaded;
+        errorMessage = null;
+        var audienceResult = await Api.GetAsync<CommunicationAudiencesDto>("/api/v1/communicate/audiences");
+        var messageResult = await Api.GetAsync<List<CommunicationMessageDto>>("/api/v1/communicate/messages");
+        if (!audienceResult.Succeeded || audienceResult.Value is null || !messageResult.Succeeded || messageResult.Value is null)
+        {
+            loaded = false;
+            loading = false;
+            errorMessage = audienceResult.ErrorMessage ?? messageResult.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        audiences = audienceResult.Value;
+        messages = messageResult.Value;
+        if (CanSend && pupils.Count == 0)
+        {
+            var pupilResult = await Api.GetAsync<List<PupilDto>>("/api/v1/pupils");
+            pupils = pupilResult.Value ?? [];
+        }
+
+        if (string.IsNullOrEmpty(audienceKey) && CurrentAudienceOptions.Count > 0)
+        {
+            audienceKey = CurrentAudienceOptions[0].Key;
+        }
+
+        loaded = true;
+        loading = false;
+    }
+
+    private async Task OnAudienceTypeChangedAsync()
+    {
+        audienceKey = CurrentAudienceOptions.Count > 0 ? CurrentAudienceOptions[0].Key : string.Empty;
+        preview = [];
+        await Task.CompletedTask;
+    }
+
+    private async Task OnAudienceChangedAsync()
+    {
+        preview = [];
+        await Task.CompletedTask;
+    }
+
+    private async Task PreviewAsync()
+    {
+        if (string.IsNullOrWhiteSpace(audienceKey))
+        {
+            errorMessage = L["ApiError"].Value;
+            return;
+        }
+
+        busy = true;
+        errorMessage = null;
+        var result = await Api.GetAsync<List<CommunicationRecipientDto>>(
+            $"/api/v1/communicate/preview?audienceType={Uri.EscapeDataString(audienceType)}&audienceKey={Uri.EscapeDataString(audienceKey)}&channel={Uri.EscapeDataString(channel)}");
+        busy = false;
+        if (!result.Succeeded || result.Value is null)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        preview = result.Value;
+    }
+
+    private async Task SendAsync()
+    {
+        busy = true;
+        savedMessage = null;
+        errorMessage = null;
+        var result = await Api.PostAsync<CommunicationMessageDto>("/api/v1/communicate/messages", new
+        {
+            channel,
+            subject,
+            body,
+            audienceType,
+            audienceKey
+        });
+        busy = false;
+        if (!result.Succeeded)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        subject = string.Empty;
+        body = string.Empty;
+        preview = [];
+        savedMessage = L["MessageSaved"].Value;
+        await LoadAsync();
+    }
+
+    private void TogglePupil(Guid id, ChangeEventArgs e)
+    {
+        var on = e.Value is true or "on";
+        if (on)
+        {
+            selectedPupils.Add(id);
+        }
+        else
+        {
+            selectedPupils.Remove(id);
+        }
+    }
+
+    private async Task CreateListAsync()
+    {
+        busy = true;
+        savedMessage = null;
+        errorMessage = null;
+        var result = await Api.PostAsync<CustomRecipientListDto>("/api/v1/communicate/lists", new
+        {
+            name = listName,
+            pupilIds = selectedPupils.ToList()
+        });
+        busy = false;
+        if (!result.Succeeded)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        listName = string.Empty;
+        selectedPupils.Clear();
+        savedMessage = L["ListSaved"].Value;
+        await LoadAsync();
+    }
+}

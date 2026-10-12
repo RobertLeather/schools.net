@@ -109,10 +109,11 @@ Do not introduce a second application language for the website or API. Stick to 
 | **3** | Core MIS — reporting | Operational and decision-making reports over MIS data | **Done** |
 | **4** | Primary components | PASS Tracker (EYFS–KS2), MIS→Tracker assessment feed, role views (teacher, SBM, SLT, MAT) | **Done** |
 | **5** | Secondary components | PASS Analytics (KS3–5), Pupil Progress; secondary MIS essentials with early adopters | **Done** |
-| **6** | Engagement & operations | Communicate (TheHub), Events, PASS Observe, MAT dashboards | Not started |
+| **6** | Engagement & operations | Communicate (TheHub), Events, PASS Observe, MAT dashboards | **Done** |
+| **7** | Styling & layout | Shared visual system, consistent MIS page layout, header/sidebar polish, public vs MIS surfaces, responsive pass — no new MIS modules | Not started |
 | **Later** | Out of scope | School website (separate project — `websiterequirements.md`); Education App / Parent App; PostgreSQL HA / resilient topology | Out of scope |
 
-Phase dependencies: 0 → 1 → 2 → 3 for Core MIS. Phase 4 needs Phase 0 people/assessment hooks and benefits from Phase 2 statutory assessments. Phase 5 needs Phase 0–3 data. Phase 6 consumes MIS identity, contacts, and groups from Phase 0+ and delivers Communicate, Events, PASS Observe, and MAT dashboards. The school website is specified in `websiterequirements.md` and is not a phase of this solution.
+Phase dependencies: 0 → 1 → 2 → 3 for Core MIS. Phase 4 needs Phase 0 people/assessment hooks and benefits from Phase 2 statutory assessments. Phase 5 needs Phase 0–3 data. Phase 6 consumes MIS identity, contacts, and groups from Phase 0+ and delivers Communicate, Events, PASS Observe, and MAT dashboards. Phase 7 restyles the website that Phases 0–6 already ship; it does not add Domain aggregates or API modules. The school website is specified in `websiterequirements.md` and is not a phase of this solution.
 
 ---
 
@@ -350,7 +351,27 @@ Secondary essentials backlog (“the 30% schools actually use”). ESS-01 is del
 
 WEB-01–WEB-03 belong to the separate school-website project. Spec: `websiterequirements.md`.
 
-### 5.14 Out of scope (do not implement unless asked)
+### 5.14 Styling and layout (Phase 7)
+
+Phase 7 is a **website-only** polish pass over the MIS and the Demo school public landing. Keep Fluent UI, WCAG 2.2 AAA (A11Y-01–A11Y-04), and launch languages. Do not add Communicate/Events/Observe/MAT features, Domain aggregates, or API endpoints. Do not implement WEB-01–WEB-03.
+
+| ID | Requirement | Pri | Phase | Status | Acceptance |
+| --- | --- | --- | --- | --- | --- |
+| UI-01 | Design tokens | Must | 7 | Open | Shared CSS custom properties cover colour, type scale, space, radius, elevation, and control height. MIS pages consume tokens; one-off hex/px in page CSS is the exception. Contrast of text and UI chrome still meets AAA on targeted pages (A11Y-01). |
+| UI-02 | MIS page frame | Must | 7 | Open | Every `/mis` page uses one shared frame: page title (`h1`), optional supporting text, primary actions, then content. Filters, forms, and tables sit in that frame. New pages do not invent a second layout pattern. |
+| UI-03 | Forms | Must | 7 | Open | Create/edit/filter forms share label, control, help, and error treatment. Labels stay visible (no placeholder-only labels). Controls meet the 44×44px target already used in the shell. Native or Fluent controls are allowed when they meet AAA contrast and keyboard access. |
+| UI-04 | Data tables | Must | 7 | Open | List tables share header, cell, empty-state, and overflow treatment (horizontal scroll or stacked rows on narrow viewports). Captions or visually-hidden captions remain. Row actions stay labelled. |
+| UI-05 | Header and sidebar | Must | 7 | Open | Status bar, brand, language, sign-in/out, and MIS left nav keep current landmarks and behaviour (collapse to icons ≥721px; labelled drawer ≤720px). Visual hierarchy, spacing, and active-item treatment are consistent. Skip link, focus-visible ring, and 44×44px targets remain. |
+| UI-06 | Public vs MIS surfaces | Must | 7 | Open | `/` and `/login` stay header-only. Signed-in `/mis` keeps the left nav. Public Demo school home and MIS app read as two surfaces of one product (shared brand and type, distinct content width and density). `/edit` stays header-only if that route is present. |
+| UI-07 | Density and spacing | Must | 7 | Open | MIS content uses a consistent vertical rhythm from tokens. Page stack, cards/panels, and section headings align. Role home, reports, and MAT dashboard metrics use a shared metric-card or summary-row pattern. |
+| UI-08 | Responsive layout | Must | 7 | Open | Usable from 360px through desktop. Tables, filter rows, and action groups wrap or scroll without clipping the status bar or covering the skip link. Recheck desktop (≥721px) and mobile (≤720px) for every restyled primary flow. |
+| UI-09 | Fluent UI alignment | Should | 7 | Open | Prefer Fluent UI Blazor for buttons, inputs, selects, and dialogs where the control meets AAA contrast and keyboard access. Custom CSS remains for shell layout and the public home. Do not introduce a second component kit. |
+| UI-10 | Status, empty, and error | Must | 7 | Open | Success, error, loading, and empty states share banner/empty patterns with role, colour, and icon+text. Loading still uses `aria-live`. Localise every new string (`en`/`cy`/`es`/`bg`). |
+| UI-11 | Visual regression coverage | Should | 7 | Open | Website unit tests cover layout helpers and public/MIS chrome flags. A11y inventory and axe scans still include restyled routes (A11Y-04). Document any new shared layout component in the page-inventory notes. |
+
+Phase 7 does not change tenant isolation, roles, or module enablement. Tenant slug chip, language switcher, and Demo school brand stay.
+
+### 5.15 Out of scope (do not implement unless asked)
 
 | ID | Scope | Notes |
 | --- | --- | --- |
@@ -430,7 +451,7 @@ GET  /api/v1/platform/tenants
 
 ### Experience
 
-- Reactive SPA; Blazor FluentUI for chrome and forms. Website chrome is a fixed top status bar (Demo school heading, language, sign-in/out). The public homepage at `/` and sign-in at `/login` are header-only. MIS routes add a left navigation panel (icon plus label, collapsible to icons on desktop; labelled drawer on narrow viewports).
+- Reactive SPA; Blazor FluentUI for chrome and forms. Website chrome is a fixed top status bar (Demo school heading, language, sign-in/out). The public homepage at `/` and sign-in at `/login` are header-only. MIS routes add a left navigation panel (icon plus label, collapsible to icons on desktop; labelled drawer on narrow viewports). Phase 7 (UI-01–UI-11) is the styling and layout pass over that chrome and the `/mis` pages.
 - Include third-party JavaScript from **cdnjs** only.
 - Usable from 360px; dates UTC ISO-8601 in storage.
 - **Multi-language:** website and API ship with English, Welsh, Spanish, and Bulgarian; architecture allows additional languages without feature rewrites (see §5.2a).
@@ -528,12 +549,23 @@ Phase 0 remaining foundation work (live OIDC and EF migrations) is on branch `ph
 
 ### Phase 6 — Engagement & operations
 
-- [ ] Communicate email/SMS with MIS audiences (COM-01, COM-02)
-- [ ] Events (clubs, trips, parents’ evenings) (EVT-01)
-- [ ] PASS Observe linked to improvement priorities (OBS-01)
-- [ ] MAT dashboards for trust oversight (MAT-01)
+- [x] Communicate email/SMS with MIS audiences (COM-01, COM-02)
+- [x] Events (clubs, trips, parents’ evenings) (EVT-01)
+- [x] PASS Observe linked to improvement priorities (OBS-01)
+- [x] MAT dashboards for trust oversight (MAT-01)
 
 School website (WEB-01–WEB-03) is out of this solution. Spec: `websiterequirements.md`.
+
+### Phase 7 — Styling & layout
+
+- [ ] Shared design tokens used by MIS pages and shell (UI-01)
+- [ ] Shared MIS page frame on `/mis` routes (UI-02)
+- [ ] Consistent forms, tables, and status/empty/error patterns (UI-03, UI-04, UI-10)
+- [ ] Header/sidebar polish with existing landmarks and collapse/drawer behaviour (UI-05)
+- [ ] Public `/` and `/login` stay header-only; MIS keeps the left nav; two surfaces of one product (UI-06)
+- [ ] Density, metric summaries, and 360px–desktop responsive pass (UI-07, UI-08)
+- [ ] Fluent UI used where it meets AAA; no second component kit (UI-09)
+- [ ] Website unit tests and a11y inventory/scans updated for restyled routes (UI-11, TEST-03, A11Y-04)
 
 ---
 
@@ -554,6 +586,8 @@ When asked for a phase, follow this sequence within that phase. Do not start the
 **Phase 5:** PASS Analytics → Pupil Progress → workshop-driven secondary essentials behind flags.
 
 **Phase 6:** Communicate hub → Events → PASS Observe → MAT dashboards.
+
+**Phase 7:** Design tokens → shared MIS page frame → forms, tables, and banners → header/sidebar polish → public vs MIS surfaces → responsive and a11y re-scan. Website CSS and layout components only; do not add Domain types or API modules.
 
 **Stop** before school website, Education/Parent apps, or PostgreSQL HA work unless explicitly requested. School website spec: `websiterequirements.md`.
 
@@ -607,6 +641,8 @@ Minimum automated coverage for every phase:
 | Domain library | Shared class library of all shared domain objects (entities, VOs, aggregates, events, ports) |
 | DDD | Domain-Driven Design — bounded contexts and domain model drive the design |
 | Fluent UI | UI kit via `Microsoft.FluentUI.AspNetCore.Components` |
+| MIS page frame | Shared Phase 7 layout for `/mis` pages: title, actions, then content |
+| Design tokens | CSS custom properties for colour, type, space, and control size (UI-01) |
 | cdnjs | CDN used for third-party JavaScript packages |
 
 ---

@@ -226,6 +226,86 @@ internal static class RequestGuard
         return null;
     }
 
+    public static async Task<Result?> CommunicateAsync(
+        ICurrentTenant tenant,
+        ICurrentUser user,
+        IModuleRepository modules,
+        CancellationToken cancellationToken)
+    {
+        var ready = Ready(tenant, user);
+        if (ready is not null)
+        {
+            return ready;
+        }
+
+        if (!await modules.IsEnabledAsync(ModuleRegistration.Communicate, cancellationToken))
+        {
+            return Result.Failure(AppErrorCodes.Forbidden, "Communicate module is not enabled.");
+        }
+
+        return null;
+    }
+
+    public static async Task<Result?> EventsAsync(
+        ICurrentTenant tenant,
+        ICurrentUser user,
+        IModuleRepository modules,
+        CancellationToken cancellationToken)
+    {
+        var ready = Ready(tenant, user);
+        if (ready is not null)
+        {
+            return ready;
+        }
+
+        if (!await modules.IsEnabledAsync(ModuleRegistration.Events, cancellationToken))
+        {
+            return Result.Failure(AppErrorCodes.Forbidden, "Events module is not enabled.");
+        }
+
+        return null;
+    }
+
+    public static async Task<Result?> ObserveAsync(
+        ICurrentTenant tenant,
+        ICurrentUser user,
+        IModuleRepository modules,
+        CancellationToken cancellationToken)
+    {
+        var ready = Ready(tenant, user);
+        if (ready is not null)
+        {
+            return ready;
+        }
+
+        if (!await modules.IsEnabledAsync(ModuleRegistration.PassObserve, cancellationToken))
+        {
+            return Result.Failure(AppErrorCodes.Forbidden, "PASS Observe module is not enabled.");
+        }
+
+        return null;
+    }
+
+    public static async Task<Result?> MatDashboardsAsync(
+        ICurrentTenant tenant,
+        ICurrentUser user,
+        IModuleRepository modules,
+        CancellationToken cancellationToken)
+    {
+        var ready = Ready(tenant, user);
+        if (ready is not null)
+        {
+            return ready;
+        }
+
+        if (!await modules.IsEnabledAsync(ModuleRegistration.MatDashboards, cancellationToken))
+        {
+            return Result.Failure(AppErrorCodes.Forbidden, "MAT dashboards module is not enabled.");
+        }
+
+        return null;
+    }
+
     public static Result? Ready(ICurrentTenant tenant, ICurrentUser user)
     {
         if (!tenant.IsResolved)

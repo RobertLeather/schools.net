@@ -40,6 +40,10 @@ const appAaaRoutes = [
   { path: '/mis/analytics', name: 'analytics' },
   { path: '/mis/progress', name: 'progress' },
   { path: '/mis/exams', name: 'exams' },
+  { path: '/mis/communicate', name: 'communicate' },
+  { path: '/mis/events', name: 'events' },
+  { path: '/mis/observe', name: 'observe' },
+  { path: '/mis/mat', name: 'mat-dashboard' },
   { path: '/mis/settings', name: 'settings' },
 ];
 

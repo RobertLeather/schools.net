@@ -150,9 +150,7 @@ podman exec -i schoolsnet-db psql -U schoolsnet school_oak < oak.bak
 
 ## Phase scope
 
-Implement only the phase named in the request. Spec: `requirements.md`. Current branch completes **Phase 5 — Secondary components** (PASS Analytics for KS3–KS5, Pupil Progress, and ESS-01 exam entries) on the Phase 0–4 foundation. Modules `pass-analytics`, `pupil-progress`, and `exams` are enabled for secondary and all-through schools. Demo secondary is `river` (`admin@river.schools.local`, `teacher@river.schools.local`, `sbm@river.schools.local`, password `ChangeMe!123`). Oak remains the primary demo (`teacher@oak.schools.local`, `sbm@oak.schools.local`, `admin@oak.schools.local`, `mat@oak.schools.local`). MAT `riverside` groups `oak` and `river`; the MAT home shows counts only. S2S credentials: `docs/runbooks/s2s.md`.
-
-The next MIS phase is **Phase 6 — Engagement & operations** (Communicate, Events, PASS Observe, MAT dashboards).
+Implement only the phase named in the request. Spec: `requirements.md`. Current branch completes **Phase 6 — Engagement & operations** (Communicate hub with MIS audiences, Events, PASS Observe, MAT dashboards) on the Phase 0–5 foundation. Modules `communicate`, `events`, `pass-observe`, and `mat-dashboards` are enabled for all demo schools. Demo secondary is `river` (`admin@river.schools.local`, `teacher@river.schools.local`, `sbm@river.schools.local`, password `ChangeMe!123`). Oak remains the primary demo (`teacher@oak.schools.local`, `sbm@oak.schools.local`, `admin@oak.schools.local`, `mat@oak.schools.local`). MAT `riverside` groups `oak` and `river`; MAT leaders open `/mis/mat` for trust attendance, behaviour, and assessment aggregates. S2S credentials: `docs/runbooks/s2s.md`.
 
 The DfE-compliant school website is a **separate project**. A Phase 6 prototype in this solution was rolled back because of its complexity. Spec: `websiterequirements.md`. A later epic will stand up that project. If a local PostgreSQL volume applied the rolled-back `Phase6SchoolWebsite` migration, recreate volumes once: `podman compose down -v`.
 

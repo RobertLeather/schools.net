@@ -31,6 +31,13 @@ public sealed class ContactRepository : IContactRepository
         return await Db.Contacts.Where(c => idList.Contains(c.Id)).ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<PupilContactLink>> ListPupilLinksAsync(
+        CancellationToken cancellationToken = default) =>
+        await Db.PupilContactLinks
+            .OrderBy(l => l.PupilId)
+            .ThenBy(l => l.Priority)
+            .ToListAsync(cancellationToken);
+
     public async Task AddAsync(Contact contact, CancellationToken cancellationToken = default)
     {
         Db.Contacts.Add(contact);

@@ -5,6 +5,9 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SchoolsNet.Application.Abstractions;
 using SchoolsNet.Domain.Analytics;
+using SchoolsNet.Domain.Communicate;
+using SchoolsNet.Domain.Events;
+using SchoolsNet.Domain.Observe;
 using SchoolsNet.Domain.Assessments;
 using SchoolsNet.Domain.Attendance;
 using SchoolsNet.Domain.Behaviour;
@@ -181,6 +184,7 @@ public sealed class DemoDataSeeder : IHostedService
         await SeedPhase2Async(db, tenant, admin.Id, cancellationToken);
         await SeedPhase4Async(db, hasher, tenant, admin.Id, cancellationToken);
         await SeedPhase5Async(db, tenant, admin.Id, cancellationToken);
+        await SeedPhase6Async(db, tenant, admin.Id, cancellationToken);
         await EnsureMatLeaderAsync(db, hasher, tenant, cancellationToken);
         await SeedSandboxIdpAsync(db, cancellationToken);
     }
@@ -879,5 +883,129 @@ public sealed class DemoDataSeeder : IHostedService
 
         await db.SaveChangesAsync(cancellationToken);
         _logger.LogInformation("Seeded Phase 5 progress, analytics, and exams for {Slug}.", tenant.Slug.Value);
+    }
+
+    private async Task SeedPhase6Async(
+        SchoolDbContext db,
+        Tenant tenant,
+        Guid adminUserId,
+        CancellationToken cancellationToken)
+    {
+        if (await db.CommunicationMessages.AnyAsync(cancellationToken))
+        {
+            return;
+        }
+
+        var pupils = await db.Pupils.ToListAsync(cancellationToken);
+        if (pupils.Count == 0)
+        {
+            return;
+        }
+
+        var yearGroup = tenant.Slug.Value == "oak" ? "Y3" : "Y10";
+        var yearPupils = pupils.Where(p => string.Equals(p.YearGroup, yearGroup, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (yearPupils.Count == 0)
+        {
+            yearPupils = pupils;
+            yearGroup = pupils[0].YearGroup ?? "Y3";
+        }
+
+        if (!await db.TeachingGroups.AnyAsync(g => g.GroupType == GroupTypes.Year, cancellationToken))
+        {
+            var cohort = TeachingGroup.Create($"{yearGroup} cohort", $"{yearGroup}-COH", GroupTypes.Year, yearGroup);
+            db.TeachingGroups.Add(cohort);
+            foreach (var pupil in yearPupils)
+            {
+                db.GroupMemberships.Add(cohort.AddMember(pupil.Id));
+            }
+        }
+
+        var list = CustomRecipientList.Create(
+            tenant.Slug.Value == "oak" ? "Year 3 families" : "Year 10 families",
+            yearPupils.Select(p => p.Id).ToList(),
+            adminUserId);
+        db.CustomRecipientLists.Add(list);
+        foreach (var member in list.Members)
+        {
+            db.CustomRecipientMembers.Add(member);
+        }
+
+        var links = await db.PupilContactLinks.ToListAsync(cancellationToken);
+        var contacts = await db.Contacts.ToListAsync(cancellationToken);
+        var resolved = CommunicationAudienceResolver.ResolveContacts(
+            yearPupils.Select(p => p.Id).ToList(),
+            links,
+            contacts,
+            CommunicationChannels.Email);
+        if (resolved.Count > 0)
+        {
+            var message = CommunicationMessage.Draft(
+                CommunicationChannels.Email,
+                "Inset day reminder",
+                "School is closed to pupils on Friday.",
+                CommunicationAudienceTypes.Year,
+                yearGroup,
+                adminUserId);
+            message.Queue(resolved.Select(r => new CommunicationRecipientDraft(r.ContactId, r.PupilId, r.Address)).ToList());
+            foreach (var recipient in message.Recipients)
+            {
+                if (recipient.HasAddress)
+                {
+                    recipient.MarkSent();
+                }
+                else
+                {
+                    recipient.MarkSkipped("No address for this channel.");
+                }
+            }
+
+            message.CompleteDispatch();
+            db.CommunicationMessages.Add(message);
+            foreach (var recipient in message.Recipients)
+            {
+                db.CommunicationRecipients.Add(recipient);
+            }
+        }
+
+        var starts = DateTimeOffset.UtcNow.Date.AddDays(14).AddHours(15);
+        var schoolEvent = SchoolEvent.Create(
+            tenant.Slug.Value == "oak" ? "Football club" : "Parents’ evening",
+            tenant.Slug.Value == "oak" ? SchoolEventTypes.Club : SchoolEventTypes.ParentsEvening,
+            starts,
+            starts.AddHours(1),
+            tenant.Slug.Value == "oak" ? "Playing field" : "Hall",
+            adminUserId);
+        schoolEvent.AssignPupils([yearPupils[0].Id]);
+        schoolEvent.RecordConsent(yearPupils[0].Id, EventConsentStatuses.Granted);
+        db.SchoolEvents.Add(schoolEvent);
+        foreach (var assignment in schoolEvent.Assignments)
+        {
+            db.EventAssignments.Add(assignment);
+        }
+
+        var year = TrackerCalendar.CurrentAcademicYear(DateTimeOffset.UtcNow);
+        var priority = ImprovementPriority.Open(
+            "Improve writing outcomes",
+            "Lesson observations focus on modelled writing and feedback.",
+            year,
+            adminUserId);
+        db.ImprovementPriorities.Add(priority);
+
+        var teacher = await db.Staff.OrderBy(s => s.CreatedAt).FirstOrDefaultAsync(cancellationToken);
+        if (teacher is not null)
+        {
+            db.LessonObservations.Add(LessonObservation.Record(
+                teacher.Id,
+                adminUserId,
+                priority.Id,
+                DateTimeOffset.UtcNow.AddDays(-5),
+                tenant.Slug.Value == "oak" ? "Writing" : "English",
+                yearGroup,
+                ObservationJudgements.Good,
+                "Clear learning objective and modelled writing on the board."));
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        _logger.LogInformation("Seeded Phase 6 communicate, events, and observe for {Slug}.", tenant.Slug.Value);
     }
 }

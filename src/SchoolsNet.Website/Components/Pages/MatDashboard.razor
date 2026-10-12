@@ -1,0 +1,134 @@
+@page "/mis/mat"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["MatDashboardTitle"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["MatDashboardTitle"]</h1>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else if (dashboard is not null)
+    {
+        <p>@dashboard.From.ToString("d") – @dashboard.To.ToString("d")</p>
+        <h2>@L["TrustTotals"]</h2>
+        <table class="data-table">
+            <caption class="visually-hidden">@L["TrustTotals"]</caption>
+            <thead>
+                <tr>
+                    <th scope="col">@L["Status"]</th>
+                    <th scope="col">@L["MetricValue"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>@L["TrustSchools"]</td>
+                    <td>@dashboard.SchoolCount</td>
+                </tr>
+                <tr>
+                    <td>@L["PupilCount"]</td>
+                    <td>@dashboard.PupilCount</td>
+                </tr>
+                <tr>
+                    <td>@L["AttendanceRate"]</td>
+                    <td>@dashboard.AttendanceRate.ToString("P1")</td>
+                </tr>
+                <tr>
+                    <td>@L["PersistentAbsence"]</td>
+                    <td>@dashboard.PersistentAbsenceCount</td>
+                </tr>
+                <tr>
+                    <td>@L["OpenIncidents"]</td>
+                    <td>@dashboard.OpenBehaviourIncidents</td>
+                </tr>
+                <tr>
+                    <td>@L["TrackerGapPupils"]</td>
+                    <td>@dashboard.GapPupilCount</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>@L["TrustSchools"]</h2>
+        @if (dashboard.Schools.Count == 0)
+        {
+            <p>@L["NoTrustSchools"]</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["TrustSchools"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["TenantLabel"]</th>
+                        <th scope="col">@L["PupilCount"]</th>
+                        <th scope="col">@L["AttendanceRate"]</th>
+                        <th scope="col">@L["PersistentAbsence"]</th>
+                        <th scope="col">@L["OpenIncidents"]</th>
+                        <th scope="col">@L["FsmEligible"]</th>
+                        <th scope="col">@L["TrackerGapPupils"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var school in dashboard.Schools)
+                    {
+                        <tr>
+                            <td>@school.Name (@school.Slug)</td>
+                            <td>@school.PupilCount</td>
+                            <td>@school.AttendanceRate.ToString("P1")</td>
+                            <td>@school.PersistentAbsenceCount</td>
+                            <td>@school.OpenBehaviourIncidents</td>
+                            <td>@school.FsmEligibleCount</td>
+                            <td>@school.GapPupilCount</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+</section>
+
+@code {
+    private MatDashboardDto? dashboard;
+    private string? errorMessage;
+    private bool loading = true;
+
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login?tenant=oak"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        var result = await Api.GetAsync<MatDashboardDto>("/api/v1/mat/dashboard");
+        loading = false;
+        if (!result.Succeeded || result.Value is null)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        dashboard = result.Value;
+    }
+}

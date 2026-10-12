@@ -5,7 +5,10 @@ using SchoolsNet.Domain.Assessments;
 using SchoolsNet.Domain.Attendance;
 using SchoolsNet.Domain.Audit;
 using SchoolsNet.Domain.Behaviour;
+using SchoolsNet.Domain.Communicate;
+using SchoolsNet.Domain.Events;
 using SchoolsNet.Domain.Exams;
+using SchoolsNet.Domain.Observe;
 using SchoolsNet.Domain.Identity;
 using SchoolsNet.Domain.Meals;
 using SchoolsNet.Domain.Modules;
@@ -109,6 +112,22 @@ public sealed class SchoolDbContext : DbContext
     public DbSet<SefEvidence> SefEvidenceNotes => Set<SefEvidence>();
 
     public DbSet<ExamEntry> ExamEntries => Set<ExamEntry>();
+
+    public DbSet<CommunicationMessage> CommunicationMessages => Set<CommunicationMessage>();
+
+    public DbSet<CommunicationRecipient> CommunicationRecipients => Set<CommunicationRecipient>();
+
+    public DbSet<CustomRecipientList> CustomRecipientLists => Set<CustomRecipientList>();
+
+    public DbSet<CustomRecipientMember> CustomRecipientMembers => Set<CustomRecipientMember>();
+
+    public DbSet<SchoolEvent> SchoolEvents => Set<SchoolEvent>();
+
+    public DbSet<EventAssignment> EventAssignments => Set<EventAssignment>();
+
+    public DbSet<ImprovementPriority> ImprovementPriorities => Set<ImprovementPriority>();
+
+    public DbSet<LessonObservation> LessonObservations => Set<LessonObservation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -868,6 +887,142 @@ public sealed class SchoolDbContext : DbContext
             b.Property(x => x.RecordedAt).IsRequired();
             b.Property(x => x.UpdatedAt).IsRequired();
             b.HasIndex(x => new { x.PupilId, x.Qualification, x.Subject, x.Series }).IsUnique();
+            b.Ignore(x => x.DomainEvents);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<CommunicationMessage>(b =>
+        {
+            b.ToTable("communication_messages");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.Channel).HasMaxLength(16).IsRequired();
+            b.Property(x => x.Subject).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Body).HasMaxLength(4000).IsRequired();
+            b.Property(x => x.AudienceType).HasMaxLength(16).IsRequired();
+            b.Property(x => x.AudienceKey).HasMaxLength(64).IsRequired();
+            b.Property(x => x.Status).HasMaxLength(16).IsRequired();
+            b.Property(x => x.CreatedByUserId).IsRequired();
+            b.Property(x => x.CreatedAt).IsRequired();
+            b.Property(x => x.SentAt);
+            b.HasIndex(x => x.CreatedAt);
+            b.Ignore(x => x.Recipients);
+            b.Ignore(x => x.DomainEvents);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<CommunicationRecipient>(b =>
+        {
+            b.ToTable("communication_recipients");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.MessageId).IsRequired();
+            b.Property(x => x.ContactId).IsRequired();
+            b.Property(x => x.PupilId).IsRequired();
+            b.Property(x => x.Address).HasMaxLength(320).IsRequired();
+            b.Property(x => x.Status).HasMaxLength(16).IsRequired();
+            b.Property(x => x.Detail).HasMaxLength(500);
+            b.HasIndex(x => new { x.MessageId, x.ContactId, x.PupilId }).IsUnique();
+            b.HasOne<CommunicationMessage>().WithMany().HasForeignKey(x => x.MessageId).OnDelete(DeleteBehavior.Cascade);
+            b.Ignore(x => x.HasAddress);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<CustomRecipientList>(b =>
+        {
+            b.ToTable("custom_recipient_lists");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.Name).HasMaxLength(120).IsRequired();
+            b.Property(x => x.CreatedByUserId).IsRequired();
+            b.Property(x => x.CreatedAt).IsRequired();
+            b.Property(x => x.UpdatedAt).IsRequired();
+            b.Ignore(x => x.Members);
+            b.Ignore(x => x.PupilIds);
+            b.Ignore(x => x.DomainEvents);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<CustomRecipientMember>(b =>
+        {
+            b.ToTable("custom_recipient_members");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.ListId).IsRequired();
+            b.Property(x => x.PupilId).IsRequired();
+            b.HasIndex(x => new { x.ListId, x.PupilId }).IsUnique();
+            b.HasOne<CustomRecipientList>().WithMany().HasForeignKey(x => x.ListId).OnDelete(DeleteBehavior.Cascade);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<SchoolEvent>(b =>
+        {
+            b.ToTable("school_events");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.Title).HasMaxLength(200).IsRequired();
+            b.Property(x => x.EventType).HasMaxLength(32).IsRequired();
+            b.Property(x => x.StartsAt).IsRequired();
+            b.Property(x => x.EndsAt).IsRequired();
+            b.Property(x => x.Location).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Status).HasMaxLength(16).IsRequired();
+            b.Property(x => x.CreatedByUserId).IsRequired();
+            b.Property(x => x.CreatedAt).IsRequired();
+            b.Property(x => x.UpdatedAt).IsRequired();
+            b.HasIndex(x => x.StartsAt);
+            b.Ignore(x => x.Assignments);
+            b.Ignore(x => x.DomainEvents);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<EventAssignment>(b =>
+        {
+            b.ToTable("event_assignments");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.EventId).IsRequired();
+            b.Property(x => x.PupilId).IsRequired();
+            b.Property(x => x.ConsentStatus).HasMaxLength(16).IsRequired();
+            b.Property(x => x.AttendanceStatus).HasMaxLength(16).IsRequired();
+            b.Property(x => x.AssignedAt).IsRequired();
+            b.HasIndex(x => new { x.EventId, x.PupilId }).IsUnique();
+            b.HasOne<SchoolEvent>().WithMany().HasForeignKey(x => x.EventId).OnDelete(DeleteBehavior.Cascade);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<ImprovementPriority>(b =>
+        {
+            b.ToTable("improvement_priorities");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.Title).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Description).HasMaxLength(2000).IsRequired();
+            b.Property(x => x.AcademicYear).HasMaxLength(16).IsRequired();
+            b.Property(x => x.Status).HasMaxLength(16).IsRequired();
+            b.Property(x => x.CreatedByUserId).IsRequired();
+            b.Property(x => x.CreatedAt).IsRequired();
+            b.Property(x => x.UpdatedAt).IsRequired();
+            b.HasIndex(x => x.AcademicYear);
+            b.Ignore(x => x.DomainEvents);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<LessonObservation>(b =>
+        {
+            b.ToTable("lesson_observations");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.TeacherStaffId).IsRequired();
+            b.Property(x => x.ObserverUserId).IsRequired();
+            b.Property(x => x.ImprovementPriorityId).IsRequired();
+            b.Property(x => x.ObservedAt).IsRequired();
+            b.Property(x => x.Subject).HasMaxLength(64).IsRequired();
+            b.Property(x => x.YearGroup).HasMaxLength(16).IsRequired();
+            b.Property(x => x.Judgement).HasMaxLength(32).IsRequired();
+            b.Property(x => x.Notes).HasMaxLength(4000).IsRequired();
+            b.Property(x => x.RecordedAt).IsRequired();
+            b.HasIndex(x => x.ImprovementPriorityId);
+            b.HasOne<ImprovementPriority>().WithMany().HasForeignKey(x => x.ImprovementPriorityId).OnDelete(DeleteBehavior.Restrict);
             b.Ignore(x => x.DomainEvents);
             b.UsePropertyAccessMode(PropertyAccessMode.Field);
         });

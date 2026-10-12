@@ -1,0 +1,293 @@
+@page "/mis/observe"
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["ObserveTitle"] — @L["AppTitle"]</PageTitle>
+
+<section class="page-stack">
+    <h1>@L["ObserveTitle"]</h1>
+
+    @if (!Session.IsAuthenticated)
+    {
+        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+    }
+    else if (loading)
+    {
+        <p aria-live="polite">@L["Loading"]</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage) && !loaded)
+    {
+        <div class="error-banner" role="alert">
+            <p>@L["ApiError"]</p>
+            <p>@errorMessage</p>
+        </div>
+    }
+    else if (loaded)
+    {
+        @if (!string.IsNullOrEmpty(savedMessage))
+        {
+            <div class="success-banner" role="status">@savedMessage</div>
+        }
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="error-banner" role="alert">@errorMessage</div>
+        }
+
+        @if (CanRecord)
+        {
+            <h2>@L["OpenPriority"]</h2>
+            <form @onsubmit="OpenPriorityAsync" @onsubmit:preventDefault="true">
+                <label>
+                    <span>@L["PriorityTitle"]</span>
+                    <input type="text" @bind="priorityTitle" aria-label="@L["PriorityTitle"]" required maxlength="200" />
+                </label>
+                <label>
+                    <span>@L["PriorityDescription"]</span>
+                    <textarea @bind="priorityDescription" aria-label="@L["PriorityDescription"]" required maxlength="2000" rows="3"></textarea>
+                </label>
+                <label>
+                    <span>@L["AcademicYear"]</span>
+                    <input type="text" @bind="academicYear" aria-label="@L["AcademicYear"]" required />
+                </label>
+                <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["OpenPriority"]</button>
+            </form>
+
+            <h2>@L["RecordObservation"]</h2>
+            <form @onsubmit="RecordObservationAsync" @onsubmit:preventDefault="true">
+                <label>
+                    <span>@L["ObservedTeacher"]</span>
+                    <select @bind="teacherStaffId" aria-label="@L["ObservedTeacher"]" required>
+                        <option value="">—</option>
+                        @foreach (var member in staff)
+                        {
+                            <option value="@member.Id">@member.FamilyName, @member.GivenName</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    <span>@L["ImprovementPriority"]</span>
+                    <select @bind="priorityId" aria-label="@L["ImprovementPriority"]" required>
+                        <option value="">—</option>
+                        @foreach (var priority in priorities.Where(p => p.Status == ImprovementPriorityStatuses.Open))
+                        {
+                            <option value="@priority.Id">@priority.Title</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    <span>@L["ObservedAt"]</span>
+                    <input type="datetime-local" @bind="observedAt" aria-label="@L["ObservedAt"]" required />
+                </label>
+                <label>
+                    <span>@L["Subject"]</span>
+                    <input type="text" @bind="subject" aria-label="@L["Subject"]" required maxlength="64" />
+                </label>
+                <label>
+                    <span>@L["YearGroup"]</span>
+                    <input type="text" @bind="yearGroup" aria-label="@L["YearGroup"]" required maxlength="16" />
+                </label>
+                <label>
+                    <span>@L["ObserveJudgement"]</span>
+                    <select @bind="judgement" aria-label="@L["ObserveJudgement"]">
+                        <option value="outstanding">@L["ObserveOutstanding"]</option>
+                        <option value="good">@L["ObserveGood"]</option>
+                        <option value="requires_improvement">@L["ObserveRequiresImprovement"]</option>
+                        <option value="inadequate">@L["ObserveInadequate"]</option>
+                    </select>
+                </label>
+                <label>
+                    <span>@L["ObservationNotes"]</span>
+                    <textarea @bind="notes" aria-label="@L["ObservationNotes"]" required maxlength="4000" rows="4"></textarea>
+                </label>
+                <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["RecordObservation"]</button>
+            </form>
+        }
+
+        <h2>@L["ImprovementPriorities"]</h2>
+        @if (priorities.Count == 0)
+        {
+            <p>@L["NoPriorities"]</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["ImprovementPriorities"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["PriorityTitle"]</th>
+                        <th scope="col">@L["AcademicYear"]</th>
+                        <th scope="col">@L["Status"]</th>
+                        <th scope="col">@L["PriorityDescription"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var priority in priorities)
+                    {
+                        <tr>
+                            <td>@priority.Title</td>
+                            <td>@priority.AcademicYear</td>
+                            <td>@L[EngagementUi.PriorityStatusKey(priority.Status)]</td>
+                            <td>@priority.Description</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <h2>@L["LessonObservations"]</h2>
+        @if (observations.Count == 0)
+        {
+            <p>@L["NoObservations"]</p>
+        }
+        else
+        {
+            <table class="data-table">
+                <caption class="visually-hidden">@L["LessonObservations"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["ObservedTeacher"]</th>
+                        <th scope="col">@L["ImprovementPriority"]</th>
+                        <th scope="col">@L["Subject"]</th>
+                        <th scope="col">@L["YearGroup"]</th>
+                        <th scope="col">@L["ObserveJudgement"]</th>
+                        <th scope="col">@L["ObservedAt"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var observation in observations)
+                    {
+                        <tr>
+                            <td>@observation.TeacherFamilyName, @observation.TeacherGivenName</td>
+                            <td>@observation.PriorityTitle</td>
+                            <td>@observation.Subject</td>
+                            <td>@observation.YearGroup</td>
+                            <td>@L[EngagementUi.JudgementKey(observation.Judgement)]</td>
+                            <td>@observation.ObservedAt.LocalDateTime.ToString("g")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+</section>
+
+@code {
+    private List<ImprovementPriorityDto> priorities = [];
+    private List<LessonObservationDto> observations = [];
+    private List<StaffDto> staff = [];
+    private string? errorMessage;
+    private string? savedMessage;
+    private bool loading = true;
+    private bool loaded;
+    private bool busy;
+    private string priorityTitle = string.Empty;
+    private string priorityDescription = string.Empty;
+    private string academicYear = "2026/2027";
+    private string teacherStaffId = string.Empty;
+    private string priorityId = string.Empty;
+    private DateTime observedAt = DateTime.Now.Date.AddHours(10);
+    private string subject = string.Empty;
+    private string yearGroup = string.Empty;
+    private string judgement = ObservationJudgements.Good;
+    private string notes = string.Empty;
+
+    private bool CanRecord => AccessPolicies.CanRecordObserve(Session.Roles);
+
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            loading = false;
+            return;
+        }
+
+        loading = !loaded;
+        errorMessage = null;
+        var priorityResult = await Api.GetAsync<List<ImprovementPriorityDto>>("/api/v1/observe/priorities");
+        var observationResult = await Api.GetAsync<List<LessonObservationDto>>("/api/v1/observe/observations");
+        if (!priorityResult.Succeeded || priorityResult.Value is null || !observationResult.Succeeded || observationResult.Value is null)
+        {
+            loaded = false;
+            loading = false;
+            errorMessage = priorityResult.ErrorMessage ?? observationResult.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        priorities = priorityResult.Value;
+        observations = observationResult.Value;
+        if (CanRecord && staff.Count == 0)
+        {
+            var staffResult = await Api.GetAsync<List<StaffDto>>("/api/v1/staff");
+            staff = staffResult.Value ?? [];
+        }
+
+        loaded = true;
+        loading = false;
+    }
+
+    private async Task OpenPriorityAsync()
+    {
+        busy = true;
+        savedMessage = null;
+        errorMessage = null;
+        var result = await Api.PostAsync<ImprovementPriorityDto>("/api/v1/observe/priorities", new
+        {
+            title = priorityTitle,
+            description = priorityDescription,
+            academicYear
+        });
+        busy = false;
+        if (!result.Succeeded)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        priorityTitle = string.Empty;
+        priorityDescription = string.Empty;
+        savedMessage = L["PrioritySaved"].Value;
+        await LoadAsync();
+    }
+
+    private async Task RecordObservationAsync()
+    {
+        if (!Guid.TryParse(teacherStaffId, out var teacherId) || !Guid.TryParse(priorityId, out var openPriorityId))
+        {
+            errorMessage = L["ApiError"].Value;
+            return;
+        }
+
+        busy = true;
+        savedMessage = null;
+        errorMessage = null;
+        var result = await Api.PostAsync<LessonObservationDto>("/api/v1/observe/observations", new
+        {
+            teacherStaffId = teacherId,
+            improvementPriorityId = openPriorityId,
+            observedAt = new DateTimeOffset(DateTime.SpecifyKind(observedAt, DateTimeKind.Local)),
+            subject,
+            yearGroup,
+            judgement,
+            notes
+        });
+        busy = false;
+        if (!result.Succeeded)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        notes = string.Empty;
+        savedMessage = L["ObservationSaved"].Value;
+        await LoadAsync();
+    }
+}

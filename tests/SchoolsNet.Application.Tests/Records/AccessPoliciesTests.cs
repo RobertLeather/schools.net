@@ -37,6 +37,14 @@ public sealed class AccessPoliciesTests
         Assert.Equal(RoleViews.Sbm, AccessPolicies.PrimaryRoleView([RoleNames.SchoolBusinessManager]));
         Assert.Equal(RoleViews.Mat, AccessPolicies.PrimaryRoleView([RoleNames.MatLeader]));
         Assert.False(AccessPolicies.CanUpdateFormativeJudgements([RoleNames.SchoolBusinessManager]));
+        Assert.True(AccessPolicies.CanViewCommunicate([RoleNames.Teacher]));
+        Assert.False(AccessPolicies.CanSendCommunicate([RoleNames.Teacher]));
+        Assert.True(AccessPolicies.CanSendCommunicate([RoleNames.SchoolBusinessManager]));
+        Assert.True(AccessPolicies.CanManageEvents([RoleNames.Teacher]));
+        Assert.False(AccessPolicies.CanRecordObserve([RoleNames.Teacher]));
+        Assert.True(AccessPolicies.CanRecordObserve([RoleNames.Slt]));
+        Assert.True(AccessPolicies.CanViewMatDashboard([RoleNames.MatLeader]));
+        Assert.False(AccessPolicies.CanViewMatDashboard([RoleNames.Teacher]));
     }
 
     [Fact]

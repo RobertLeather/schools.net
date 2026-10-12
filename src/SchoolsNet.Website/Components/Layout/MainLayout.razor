@@ -224,6 +224,42 @@
                     <span class="app-sidebar-label">@L["NavExams"]</span>
                 </NavLink>
             }
+            @if (ShowModule(ModuleRegistration.Communicate))
+            {
+                <NavLink class="app-nav__link" href="/mis/communicate" title="@L["NavCommunicate"]">
+                    <span class="app-nav__icon" aria-hidden="true">
+                        <FluentIcon Icon="@(Icons.Regular.Size20.Mail)" Color="Color.Custom" CustomColor="currentColor" />
+                    </span>
+                    <span class="app-sidebar-label">@L["NavCommunicate"]</span>
+                </NavLink>
+            }
+            @if (ShowModule(ModuleRegistration.Events))
+            {
+                <NavLink class="app-nav__link" href="/mis/events" title="@L["NavEvents"]">
+                    <span class="app-nav__icon" aria-hidden="true">
+                        <FluentIcon Icon="@(Icons.Regular.Size20.CalendarClock)" Color="Color.Custom" CustomColor="currentColor" />
+                    </span>
+                    <span class="app-sidebar-label">@L["NavEvents"]</span>
+                </NavLink>
+            }
+            @if (ShowModule(ModuleRegistration.PassObserve))
+            {
+                <NavLink class="app-nav__link" href="/mis/observe" title="@L["NavObserve"]">
+                    <span class="app-nav__icon" aria-hidden="true">
+                        <FluentIcon Icon="@(Icons.Regular.Size20.Eye)" Color="Color.Custom" CustomColor="currentColor" />
+                    </span>
+                    <span class="app-sidebar-label">@L["NavObserve"]</span>
+                </NavLink>
+            }
+            @if (ShowModule(ModuleRegistration.MatDashboards) && AccessPolicies.CanViewMatDashboard(Session.Roles))
+            {
+                <NavLink class="app-nav__link" href="/mis/mat" title="@L["NavMat"]">
+                    <span class="app-nav__icon" aria-hidden="true">
+                        <FluentIcon Icon="@(Icons.Regular.Size20.BuildingBank)" Color="Color.Custom" CustomColor="currentColor" />
+                    </span>
+                    <span class="app-sidebar-label">@L["NavMat"]</span>
+                </NavLink>
+            }
             <NavLink class="app-nav__link" href="/mis/settings" title="@L["NavSettings"]">
                 <span class="app-nav__icon" aria-hidden="true">
                     <FluentIcon Icon="@(Icons.Regular.Size20.Settings)" Color="Color.Custom" CustomColor="currentColor" />

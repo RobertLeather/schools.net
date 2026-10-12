@@ -410,4 +410,93 @@
   <data name="LibraryImageAlt" xml:space="preserve"><value>Sunlit school library with bookshelves and reading tables</value></data>
   <data name="FieldImageAlt" xml:space="preserve"><value>School playing field with football goals</value></data>
   <data name="HallImageAlt" xml:space="preserve"><value>School assembly hall with a stage and stacked chairs</value></data>
+  <data name="NavCommunicate" xml:space="preserve"><value>Communicate</value></data>
+  <data name="NavEvents" xml:space="preserve"><value>Events</value></data>
+  <data name="NavObserve" xml:space="preserve"><value>PASS Observe</value></data>
+  <data name="NavMat" xml:space="preserve"><value>MAT dashboard</value></data>
+  <data name="CommunicateTitle" xml:space="preserve"><value>Communicate</value></data>
+  <data name="EventsTitle" xml:space="preserve"><value>School events</value></data>
+  <data name="ObserveTitle" xml:space="preserve"><value>PASS Observe</value></data>
+  <data name="MatDashboardTitle" xml:space="preserve"><value>MAT dashboard</value></data>
+  <data name="SendMessage" xml:space="preserve"><value>Send message</value></data>
+  <data name="Channel" xml:space="preserve"><value>Channel</value></data>
+  <data name="ChannelEmail" xml:space="preserve"><value>Email</value></data>
+  <data name="ChannelSms" xml:space="preserve"><value>SMS</value></data>
+  <data name="AudienceType" xml:space="preserve"><value>Audience</value></data>
+  <data name="AudienceYear" xml:space="preserve"><value>Year group</value></data>
+  <data name="AudienceClass" xml:space="preserve"><value>Class</value></data>
+  <data name="AudienceCohort" xml:space="preserve"><value>Cohort</value></data>
+  <data name="AudienceCustom" xml:space="preserve"><value>Custom list</value></data>
+  <data name="Audience" xml:space="preserve"><value>Recipients</value></data>
+  <data name="MessageSubject" xml:space="preserve"><value>Subject</value></data>
+  <data name="MessageBody" xml:space="preserve"><value>Message</value></data>
+  <data name="PreviewAudience" xml:space="preserve"><value>Preview recipients</value></data>
+  <data name="ChannelAddress" xml:space="preserve"><value>Address</value></data>
+  <data name="NoChannelAddress" xml:space="preserve"><value>No address</value></data>
+  <data name="CreateCustomList" xml:space="preserve"><value>Create custom list</value></data>
+  <data name="ListName" xml:space="preserve"><value>List name</value></data>
+  <data name="SentMessages" xml:space="preserve"><value>Sent messages</value></data>
+  <data name="NoMessages" xml:space="preserve"><value>No messages have been sent yet.</value></data>
+  <data name="RecipientCount" xml:space="preserve"><value>Recipients</value></data>
+  <data name="MessageDraft" xml:space="preserve"><value>Draft</value></data>
+  <data name="MessageQueued" xml:space="preserve"><value>Queued</value></data>
+  <data name="MessageSent" xml:space="preserve"><value>Sent</value></data>
+  <data name="MessageFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="RecipientPending" xml:space="preserve"><value>Pending</value></data>
+  <data name="RecipientSkipped" xml:space="preserve"><value>Skipped</value></data>
+  <data name="MessageSaved" xml:space="preserve"><value>Message sent.</value></data>
+  <data name="ListSaved" xml:space="preserve"><value>Custom list saved.</value></data>
+  <data name="CreateEvent" xml:space="preserve"><value>Create event</value></data>
+  <data name="EventTitle" xml:space="preserve"><value>Event title</value></data>
+  <data name="EventType" xml:space="preserve"><value>Event type</value></data>
+  <data name="EventTypeClub" xml:space="preserve"><value>Club</value></data>
+  <data name="EventTypeTrip" xml:space="preserve"><value>Trip</value></data>
+  <data name="EventTypeParentsEvening" xml:space="preserve"><value>Parents’ evening</value></data>
+  <data name="EventStarts" xml:space="preserve"><value>Starts</value></data>
+  <data name="EventEnds" xml:space="preserve"><value>Ends</value></data>
+  <data name="EventLocation" xml:space="preserve"><value>Location</value></data>
+  <data name="EventStatusScheduled" xml:space="preserve"><value>Scheduled</value></data>
+  <data name="EventStatusCancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="EventStatusCompleted" xml:space="preserve"><value>Completed</value></data>
+  <data name="AssignPupils" xml:space="preserve"><value>Assign pupil</value></data>
+  <data name="CancelEvent" xml:space="preserve"><value>Cancel event</value></data>
+  <data name="NoSchoolEvents" xml:space="preserve"><value>No clubs, trips, or parents’ evenings yet.</value></data>
+  <data name="NoEventAssignments" xml:space="preserve"><value>No pupils assigned yet.</value></data>
+  <data name="Consent" xml:space="preserve"><value>Consent</value></data>
+  <data name="ConsentPending" xml:space="preserve"><value>Pending</value></data>
+  <data name="ConsentGranted" xml:space="preserve"><value>Granted</value></data>
+  <data name="ConsentDeclined" xml:space="preserve"><value>Declined</value></data>
+  <data name="RecordConsent" xml:space="preserve"><value>Consent and attendance</value></data>
+  <data name="EventAttendance" xml:space="preserve"><value>Attendance</value></data>
+  <data name="EventAttendanceUnknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="EventAttendancePresent" xml:space="preserve"><value>Present</value></data>
+  <data name="EventAttendanceAbsent" xml:space="preserve"><value>Absent</value></data>
+  <data name="EventSaved" xml:space="preserve"><value>Event saved.</value></data>
+  <data name="PupilsAssigned" xml:space="preserve"><value>Pupil assigned.</value></data>
+  <data name="ConsentSaved" xml:space="preserve"><value>Consent saved.</value></data>
+  <data name="EventAttendanceSaved" xml:space="preserve"><value>Attendance saved.</value></data>
+  <data name="EventCancelled" xml:space="preserve"><value>Event cancelled.</value></data>
+  <data name="OpenPriority" xml:space="preserve"><value>Open improvement priority</value></data>
+  <data name="PriorityTitle" xml:space="preserve"><value>Priority</value></data>
+  <data name="PriorityDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="RecordObservation" xml:space="preserve"><value>Record observation</value></data>
+  <data name="ObservedTeacher" xml:space="preserve"><value>Teacher</value></data>
+  <data name="ImprovementPriority" xml:space="preserve"><value>Improvement priority</value></data>
+  <data name="ObservedAt" xml:space="preserve"><value>Observed at</value></data>
+  <data name="ObserveJudgement" xml:space="preserve"><value>Judgement</value></data>
+  <data name="ObserveOutstanding" xml:space="preserve"><value>Outstanding</value></data>
+  <data name="ObserveGood" xml:space="preserve"><value>Good</value></data>
+  <data name="ObserveRequiresImprovement" xml:space="preserve"><value>Requires improvement</value></data>
+  <data name="ObserveInadequate" xml:space="preserve"><value>Inadequate</value></data>
+  <data name="ObservationNotes" xml:space="preserve"><value>Notes</value></data>
+  <data name="ImprovementPriorities" xml:space="preserve"><value>Improvement priorities</value></data>
+  <data name="LessonObservations" xml:space="preserve"><value>Lesson observations</value></data>
+  <data name="NoPriorities" xml:space="preserve"><value>No improvement priorities yet.</value></data>
+  <data name="NoObservations" xml:space="preserve"><value>No lesson observations yet.</value></data>
+  <data name="PriorityOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="PriorityClosed" xml:space="preserve"><value>Closed</value></data>
+  <data name="PrioritySaved" xml:space="preserve"><value>Priority opened.</value></data>
+  <data name="ObservationSaved" xml:space="preserve"><value>Observation saved.</value></data>
+  <data name="TrustTotals" xml:space="preserve"><value>Trust totals</value></data>
+  <data name="NoTrustSchools" xml:space="preserve"><value>No schools in this trust.</value></data>
 </root>

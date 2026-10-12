@@ -1,6 +1,6 @@
 # Accessibility page inventory (A11Y-01)
 
-Phase 0–5 MIS website routes and WCAG 2.2 target levels. School-website product routes belong in `websiterequirements.md` (separate project).
+Phase 0–6 MIS website routes and WCAG 2.2 target levels. School-website product routes belong in `websiterequirements.md` (separate project).
 
 | Route | Page | Target | Notes |
 | --- | --- | --- | --- |
@@ -32,16 +32,20 @@ Phase 0–5 MIS website routes and WCAG 2.2 target levels. School-website produc
 | `/mis/analytics` | PASS Analytics | **AAA** | KS3–KS5 progress, interventions, SEF evidence |
 | `/mis/progress` | Pupil Progress | **AAA** | Year, subject, and checkpoint filters; labelled grade selects |
 | `/mis/exams` | Exam entries | **AAA** | Series filter, entry form, result and withdraw actions |
+| `/mis/communicate` | Communicate hub | **AAA** | Audience pickers, preview table, send form, custom lists |
+| `/mis/events` | Events | **AAA** | Create club/trip/parents’ evening; assign, consent, attendance |
+| `/mis/observe` | PASS Observe | **AAA** | Improvement priorities and labelled observation form |
+| `/mis/mat` | MAT dashboard | **AAA** | Trust totals and per-school attendance, behaviour, assessment counts |
 | `/mis/settings` | Settings / language | **AAA** | User language and school-admin default language |
 | `/mis/settings/idp` | IdP config | **AA** | Admin-only denser form (AA floor) |
 | `/not-found` | Not found | **AAA** | Simple message + link back |
 | `/Error` | Error | **AA** | Generic error surface |
 
-**Coverage:** 30 of 32 in-scope pages target AAA → **94%** (A11Y-01).
+**Coverage:** 34 of 36 in-scope pages target AAA → **94%** (A11Y-01).
 
 ## Shared shell (A11Y-04)
 
-Every listed route uses `MainLayout.razor`. Chrome is a fixed top status bar (`header.app-header`) with the Demo school heading and schoolhouse icon, language select, and sign-in/out. The public homepage at `/` and sign-in at `/login` (including `/login/oidc/complete`) are header-only. MIS routes (`/mis` and the rest of this inventory) also show a left sidebar (`aside#app-sidebar`) with skip link and `nav` (Home, Pupils, Contacts, Staff, Attendance, Behaviour, Meals, Returns, Assessments, Transfers, Reports, PASS Tracker, PASS Analytics, Pupil Progress, Exams, Settings). Disabled modules are omitted from the nav.
+Every listed route uses `MainLayout.razor`. Chrome is a fixed top status bar (`header.app-header`) with the Demo school heading and schoolhouse icon, language select, and sign-in/out. The public homepage at `/` and sign-in at `/login` (including `/login/oidc/complete`) are header-only. MIS routes (`/mis` and the rest of this inventory) also show a left sidebar (`aside#app-sidebar`) with skip link and `nav` (Home, Pupils, Contacts, Staff, Attendance, Behaviour, Meals, Returns, Assessments, Transfers, Reports, PASS Tracker, PASS Analytics, Pupil Progress, Exams, Communicate, Events, PASS Observe, MAT dashboard, Settings). Disabled modules are omitted from the nav. MAT dashboard appears for MAT leaders.
 
 - **Desktop:** sidebar shows icon plus label. Collapse reduces the rail to icons (visually-hidden labels keep accessible names; collapse control uses `aria-expanded`). Expand restores labels. Preference: `localStorage` key `schoolsnet.navCollapsed`. Language and sign-in stay in the status bar.
 - **≤720px:** hamburger in the status bar opens a labelled drawer; collapse control is hidden. Sign-in/out is icon-only in the status bar (accessible name retained).
