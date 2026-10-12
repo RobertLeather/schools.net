@@ -87,13 +87,13 @@ public sealed class StartOidcLoginHandler
     {
         if (string.IsNullOrWhiteSpace(returnPath))
         {
-            return "/app";
+            return "/mis";
         }
 
         var trimmed = returnPath.Trim();
         if (!trimmed.StartsWith('/') || trimmed.StartsWith("//") || trimmed.Contains('\\'))
         {
-            return "/app";
+            return "/mis";
         }
 
         return trimmed;

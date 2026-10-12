@@ -348,4 +348,66 @@
   <data name="PupilCount" xml:space="preserve"><value>Alumnado</value></data>
   <data name="SelectCandidate" xml:space="preserve"><value>Alumno y materia</value></data>
   <data name="ProgressStatus" xml:space="preserve"><value>Progreso</value></data>
+  <data name="SchoolName" xml:space="preserve"><value>Escuela Demo</value></data>
+  <data name="SchoolTagline" xml:space="preserve"><value>Pertenecer, aprender y triunfar juntos</value></data>
+  <data name="MottoCare" xml:space="preserve"><value>Cuidar</value></data>
+  <data name="MottoLearn" xml:space="preserve"><value>Aprender</value></data>
+  <data name="MottoAchieve" xml:space="preserve"><value>Lograr</value></data>
+  <data name="NoticeTitle" xml:space="preserve"><value>Aviso del centro</value></data>
+  <data name="NoticeBody" xml:space="preserve"><value>Jornada de formación el viernes. El centro permanece cerrado al alumnado. El servicio extraescolar también está cerrado.</value></data>
+  <data name="DismissNotice" xml:space="preserve"><value>Cerrar aviso</value></data>
+  <data name="QuickLinks" xml:space="preserve"><value>Enlaces rápidos</value></data>
+  <data name="QuickLetters" xml:space="preserve"><value>Cartas</value></data>
+  <data name="QuickTermDates" xml:space="preserve"><value>Fechas del trimestre</value></data>
+  <data name="QuickDiary" xml:space="preserve"><value>Agenda</value></data>
+  <data name="QuickContact" xml:space="preserve"><value>Contacto</value></data>
+  <data name="WelcomeHeading" xml:space="preserve"><value>Bienvenida de la dirección</value></data>
+  <data name="WelcomeLead" xml:space="preserve"><value>Bienvenido a Escuela Demo, una comunidad donde cada niño pertenece, aprende y triunfa junto a los demás.</value></data>
+  <data name="WelcomeBody" xml:space="preserve"><value>Somos un centro de primaria de dos líneas con escuela infantil. El personal, las familias y el consejo trabajan juntos para que el alumnado salga preparado para la siguiente etapa.</value></data>
+  <data name="HeadName" xml:space="preserve"><value>A. Patel</value></data>
+  <data name="HeadRole" xml:space="preserve"><value>Directora</value></data>
+  <data name="LatestNews" xml:space="preserve"><value>Últimas noticias</value></data>
+  <data name="NewsFilterLabel" xml:space="preserve"><value>Filtrar noticias</value></data>
+  <data name="NewsAll" xml:space="preserve"><value>Todas</value></data>
+  <data name="NewsLetters" xml:space="preserve"><value>Cartas</value></data>
+  <data name="NewsEvents" xml:space="preserve"><value>Eventos</value></data>
+  <data name="NewsCelebrations" xml:space="preserve"><value>Celebraciones</value></data>
+  <data name="News1Title" xml:space="preserve"><value>Las cartas del otoño ya están en línea</value></data>
+  <data name="News1Summary" xml:space="preserve"><value>Las cartas de clase, las autorizaciones y el horario de clubes están en la sección de cartas.</value></data>
+  <data name="News2Title" xml:space="preserve"><value>El acto de la cosecha llena el salón</value></data>
+  <data name="News2Summary" xml:space="preserve"><value>Las familias nos acompañaron con canciones, lecturas y donativos para el banco de alimentos.</value></data>
+  <data name="News3Title" xml:space="preserve"><value>Jornada de puertas abiertas para familias</value></data>
+  <data name="News3Summary" xml:space="preserve"><value>Recorra el centro, conozca al profesorado y escuche a nuestro alumnado embajador.</value></data>
+  <data name="News4Title" xml:space="preserve"><value>Calendario deportivo publicado</value></data>
+  <data name="News4Summary" xml:space="preserve"><value>Las fechas de fútbol, netball y campo a través de este trimestre están en la agenda.</value></data>
+  <data name="NoMatchingNews" xml:space="preserve"><value>Aún no hay noticias en esta categoría.</value></data>
+  <data name="SchoolEvents" xml:space="preserve"><value>Eventos del centro</value></data>
+  <data name="EventOpenEvening" xml:space="preserve"><value>Puertas abiertas</value></data>
+  <data name="EventParentsEvening" xml:space="preserve"><value>Reunión de familias</value></data>
+  <data name="EventSportsDay" xml:space="preserve"><value>Jornada deportiva</value></data>
+  <data name="EventMusicConcert" xml:space="preserve"><value>Concierto de primavera</value></data>
+  <data name="EventToday" xml:space="preserve"><value>Hoy</value></data>
+  <data name="EventTomorrow" xml:space="preserve"><value>Mañana</value></data>
+  <data name="EventInDays" xml:space="preserve"><value>En {0} días</value></data>
+  <data name="RecommendedLinks" xml:space="preserve"><value>Enlaces recomendados</value></data>
+  <data name="LinkOfsted" xml:space="preserve"><value>Informe Ofsted</value></data>
+  <data name="LinkPolicies" xml:space="preserve"><value>Políticas</value></data>
+  <data name="LinkCalendar" xml:space="preserve"><value>Calendario escolar</value></data>
+  <data name="LinkProspectus" xml:space="preserve"><value>Folleto</value></data>
+  <data name="LinkSafeguarding" xml:space="preserve"><value>Protección</value></data>
+  <data name="GetInTouch" xml:space="preserve"><value>Contacto</value></data>
+  <data name="SchoolAddress" xml:space="preserve"><value>Escuela Demo, High Street, Example Town, M28 1AA</value></data>
+  <data name="SchoolPhone" xml:space="preserve"><value>0161 000 0000</value></data>
+  <data name="SchoolEmail" xml:space="preserve"><value>office@demoschool.example</value></data>
+  <data name="SchoolHours" xml:space="preserve"><value>Horario de secretaría: 8:00–16:30, de lunes a viernes</value></data>
+  <data name="TermDatesHeading" xml:space="preserve"><value>Fechas del trimestre</value></data>
+  <data name="TermStarts" xml:space="preserve"><value>Inicio</value></data>
+  <data name="TermEnds" xml:space="preserve"><value>Fin</value></data>
+  <data name="FooterSafeguarding" xml:space="preserve"><value>Si tiene una preocupación de protección, contacte con secretaría o con el coordinador de salvaguarda.</value></data>
+  <data name="FooterPrivacy" xml:space="preserve"><value>Privacidad</value></data>
+  <data name="FooterAccessibility" xml:space="preserve"><value>Accesibilidad</value></data>
+  <data name="HeroImageAlt" xml:space="preserve"><value>Edificio de ladrillo rojo de Escuela Demo y patio vacío</value></data>
+  <data name="LibraryImageAlt" xml:space="preserve"><value>Biblioteca escolar soleada con estanterías y mesas de lectura</value></data>
+  <data name="FieldImageAlt" xml:space="preserve"><value>Campo de deportes del centro con porterías de fútbol</value></data>
+  <data name="HallImageAlt" xml:space="preserve"><value>Salón de actos del centro con escenario y sillas apiladas</value></data>
 </root>

@@ -1,4 +1,4 @@
-@page "/app/reports"
+@page "/mis/reports"
 @inject IStringLocalizer<UiStrings> L
 @inject ApiClient Api
 @inject SessionState Session
@@ -45,7 +45,7 @@
                             <td>@L[ReportUi.TitleKey(report.Id)]</td>
                             <td>@L[ReportUi.CategoryKey(report.Category)]</td>
                             <td>
-                                <a href="@($"/app/reports/{report.Id}")">@L["RunReport"]</a>
+                                <a href="@($"/mis/reports/{report.Id}")">@L["RunReport"]</a>
                             </td>
                         </tr>
                     }

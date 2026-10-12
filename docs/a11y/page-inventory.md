@@ -1,39 +1,39 @@
 # Accessibility page inventory (A11Y-01)
 
-Phase 0–5 website routes and WCAG 2.2 target levels.
+Phase 0–5 MIS website routes and WCAG 2.2 target levels. School-website product routes belong in `websiterequirements.md` (separate project).
 
 | Route | Page | Target | Notes |
 | --- | --- | --- | --- |
-| `/` | Home / landing | **AAA** | Skip link, fixed status bar, left sidebar landmark, language switcher |
-| `/login` | Login | **AAA** | Labels, error text, focus order; SSO links; same shell |
-| `/login/oidc/complete` | OIDC complete | **AAA** | Transient SSO callback; error text if session missing |
-| `/app` | App shell home | **AAA** | Status bar and left nav landmarks, heading hierarchy |
-| `/app/pupils` | Pupil list | **AAA** | Table headers, filter labels |
-| `/app/pupils/{id}` | Pupil detail | **AAA** | Form labels, role-filtered fields, contact link workflow |
-| `/app/contacts` | Contact list | **AAA** | Table headers, create-contact labels |
-| `/app/staff` | Staff list | **AAA** | Same patterns as pupils |
-| `/app/staff/{id}` | Staff detail | **AAA** | Employment fields, link-user form |
-| `/app/attendance` | Attendance registers | **AAA** | Group picker, date/session labels, register table |
-| `/app/attendance/registers/{id}` | Take / amend register | **AAA** | Mark selects labelled per pupil, save/reopen |
-| `/app/attendance/trends` | Attendance trends | **AAA** | Date filters, rate and intervention tables |
-| `/app/behaviour` | Behaviour incidents | **AAA** | Incident list and log form labels |
-| `/app/behaviour/{id}` | Incident detail | **AAA** | Timeline, outcomes, SEND context when authorised |
-| `/app/meals` | Meal registers and eligibility | **AAA** | Open register, eligibility form labels, tables |
-| `/app/meals/registers/{id}` | Take meal register | **AAA** | Choice selects labelled per pupil |
-| `/app/meals/reports` | Meal counts | **AAA** | Date filters, counts by choice and eligibility |
-| `/app/returns` | Census / SWF list | **AAA** | Create-return labels, table headers |
-| `/app/returns/{id}` | Census workspace | **AAA** | Collect/validate/submit, override labels, issues |
-| `/app/assessments` | Statutory assessments | **AAA** | Record-result labels, submission table |
-| `/app/transfers` | CTF / S2S | **AAA** | Export pupil checkboxes, import XML, conflict actions |
-| `/app/reports` | Report catalog | **AAA** | Operational and decision report list, recent runs |
-| `/app/reports/{reportId}` | Run / export report | **AAA** | Date filters, result tables, CSV/PDF export |
-| `/app/tracker` | PASS Tracker classes and gaps | **AAA** | Class list, gap table, MIS feed action |
-| `/app/tracker/{groupId}` | Class tracker | **AAA** | Term filters, labelled per-pupil subject selects |
-| `/app/analytics` | PASS Analytics | **AAA** | KS3–KS5 progress, interventions, SEF evidence |
-| `/app/progress` | Pupil Progress | **AAA** | Year, subject, and checkpoint filters; labelled grade selects |
-| `/app/exams` | Exam entries | **AAA** | Series filter, entry form, result and withdraw actions |
-| `/app/settings` | Settings / language | **AAA** | User language and school-admin default language |
-| `/app/settings/idp` | IdP config | **AA** | Admin-only denser form (AA floor) |
+| `/` | Demo school home | **AAA** | Header-only chrome (no left sidebar); skip link; language; sign-in; dismissible notice; news filter; events |
+| `/login` | Login | **AAA** | Header-only chrome (no left sidebar); labels, error text, focus order; SSO links |
+| `/login/oidc/complete` | OIDC complete | **AAA** | Header-only chrome; transient SSO callback; error text if session missing |
+| `/mis` | MIS home | **AAA** | Status bar and left nav landmarks, heading hierarchy |
+| `/mis/pupils` | Pupil list | **AAA** | Table headers, filter labels |
+| `/mis/pupils/{id}` | Pupil detail | **AAA** | Form labels, role-filtered fields, contact link workflow |
+| `/mis/contacts` | Contact list | **AAA** | Table headers, create-contact labels |
+| `/mis/staff` | Staff list | **AAA** | Same patterns as pupils |
+| `/mis/staff/{id}` | Staff detail | **AAA** | Employment fields, link-user form |
+| `/mis/attendance` | Attendance registers | **AAA** | Group picker, date/session labels, register table |
+| `/mis/attendance/registers/{id}` | Take / amend register | **AAA** | Mark selects labelled per pupil, save/reopen |
+| `/mis/attendance/trends` | Attendance trends | **AAA** | Date filters, rate and intervention tables |
+| `/mis/behaviour` | Behaviour incidents | **AAA** | Incident list and log form labels |
+| `/mis/behaviour/{id}` | Incident detail | **AAA** | Timeline, outcomes, SEND context when authorised |
+| `/mis/meals` | Meal registers and eligibility | **AAA** | Open register, eligibility form labels, tables |
+| `/mis/meals/registers/{id}` | Take meal register | **AAA** | Choice selects labelled per pupil |
+| `/mis/meals/reports` | Meal counts | **AAA** | Date filters, counts by choice and eligibility |
+| `/mis/returns` | Census / SWF list | **AAA** | Create-return labels, table headers |
+| `/mis/returns/{id}` | Census workspace | **AAA** | Collect/validate/submit, override labels, issues |
+| `/mis/assessments` | Statutory assessments | **AAA** | Record-result labels, submission table |
+| `/mis/transfers` | CTF / S2S | **AAA** | Export pupil checkboxes, import XML, conflict actions |
+| `/mis/reports` | Report catalog | **AAA** | Operational and decision report list, recent runs |
+| `/mis/reports/{reportId}` | Run / export report | **AAA** | Date filters, result tables, CSV/PDF export |
+| `/mis/tracker` | PASS Tracker classes and gaps | **AAA** | Class list, gap table, MIS feed action |
+| `/mis/tracker/{groupId}` | Class tracker | **AAA** | Term filters, labelled per-pupil subject selects |
+| `/mis/analytics` | PASS Analytics | **AAA** | KS3–KS5 progress, interventions, SEF evidence |
+| `/mis/progress` | Pupil Progress | **AAA** | Year, subject, and checkpoint filters; labelled grade selects |
+| `/mis/exams` | Exam entries | **AAA** | Series filter, entry form, result and withdraw actions |
+| `/mis/settings` | Settings / language | **AAA** | User language and school-admin default language |
+| `/mis/settings/idp` | IdP config | **AA** | Admin-only denser form (AA floor) |
 | `/not-found` | Not found | **AAA** | Simple message + link back |
 | `/Error` | Error | **AA** | Generic error surface |
 
@@ -41,7 +41,7 @@ Phase 0–5 website routes and WCAG 2.2 target levels.
 
 ## Shared shell (A11Y-04)
 
-Every listed route uses `MainLayout.razor`. Chrome is a fixed top status bar (`header.app-header`) with the schools.net heading, language select, and sign-in/out, plus a left sidebar (`aside#app-sidebar`) with skip link and `nav` (Home, Pupils, Contacts, Staff, Attendance, Behaviour, Meals, Returns, Assessments, Transfers, Reports, PASS Tracker, PASS Analytics, Pupil Progress, Exams, Settings). Disabled modules are omitted from the nav.
+Every listed route uses `MainLayout.razor`. Chrome is a fixed top status bar (`header.app-header`) with the Demo school heading and schoolhouse icon, language select, and sign-in/out. The public homepage at `/` and sign-in at `/login` (including `/login/oidc/complete`) are header-only. MIS routes (`/mis` and the rest of this inventory) also show a left sidebar (`aside#app-sidebar`) with skip link and `nav` (Home, Pupils, Contacts, Staff, Attendance, Behaviour, Meals, Returns, Assessments, Transfers, Reports, PASS Tracker, PASS Analytics, Pupil Progress, Exams, Settings). Disabled modules are omitted from the nav.
 
 - **Desktop:** sidebar shows icon plus label. Collapse reduces the rail to icons (visually-hidden labels keep accessible names; collapse control uses `aria-expanded`). Expand restores labels. Preference: `localStorage` key `schoolsnet.navCollapsed`. Language and sign-in stay in the status bar.
 - **≤720px:** hamburger in the status bar opens a labelled drawer; collapse control is hidden. Sign-in/out is icon-only in the status bar (accessible name retained).

@@ -1,4 +1,4 @@
-@page "/app/staff"
+@page "/mis/staff"
 @inject IStringLocalizer<UiStrings> L
 @inject ApiClient Api
 @inject SessionState Session
@@ -44,7 +44,7 @@
                 @foreach (var member in staff)
                 {
                     <tr>
-                        <td><a href="@($"/app/staff/{member.Id}")">@member.GivenName</a></td>
+                        <td><a href="@($"/mis/staff/{member.Id}")">@member.GivenName</a></td>
                         <td>@member.FamilyName</td>
                         <td>@(member.Email ?? "—")</td>
                         <td>@member.EmploymentStatus</td>

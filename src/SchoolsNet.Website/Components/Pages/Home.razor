@@ -1,31 +1,298 @@
 @page "/"
+@using System.Globalization
 @inject IStringLocalizer<UiStrings> L
-@inject SessionState Session
+@inject LanguageService Language
 
-<PageTitle>@L["NavHome"] — @L["AppTitle"]</PageTitle>
+<PageTitle>@L["SchoolName"]</PageTitle>
 
-<section class="page-stack">
-    <h1>@L["Welcome"]</h1>
-    <p>@L["TenantHint"]</p>
-    <p class="muted">@L["DemoTenants"]</p>
-
-    @if (!string.IsNullOrEmpty(Session.TenantSlug))
+<article class="school-home">
+    @if (noticeVisible)
     {
-        <p>
-            <strong>@L["TenantLabel"]:</strong> @Session.TenantSlug
-        </p>
+        <div class="school-notice" role="status">
+            <div class="school-home__inner school-notice__row">
+                <p>
+                    <strong>@L["NoticeTitle"]:</strong>
+                    @L["NoticeBody"]
+                </p>
+                <button type="button" class="school-notice__dismiss" @onclick="DismissNotice">
+                    @L["DismissNotice"]
+                </button>
+            </div>
+        </div>
     }
 
-    <div class="demo-links">
-        <a class="action-btn" href="/t/oak">oak</a>
-        <a class="action-btn" href="/t/river">river</a>
-        <a class="action-btn action-btn--primary" href="@LoginHref">@L["NavLogin"]</a>
-    </div>
-</section>
+    <section class="school-hero" aria-labelledby="school-hero-heading">
+        <img class="school-hero__image" src="/images/demo-school/hero.jpg" alt="@L["HeroImageAlt"]" width="1920" height="1080" />
+        <div class="school-hero__overlay">
+            <div class="school-home__inner">
+                <p class="school-hero__kicker">@L["SchoolName"]</p>
+                <h1 id="school-hero-heading">@L["SchoolTagline"]</h1>
+            </div>
+        </div>
+    </section>
+
+    <ul class="school-motto" aria-label="@L["SchoolTagline"]">
+        <li>@L["MottoCare"]</li>
+        <li>@L["MottoLearn"]</li>
+        <li>@L["MottoAchieve"]</li>
+    </ul>
+
+    <nav class="school-quick" aria-label="@L["QuickLinks"]">
+        <div class="school-home__inner school-quick__grid">
+            <a class="school-tile" href="#news" @onclick="@(() => SetNewsFilter("letters"))" @onclick:preventDefault="false">
+                <span class="school-tile__icon" aria-hidden="true">
+                    <FluentIcon Icon="@(Icons.Regular.Size24.Mail)" Color="Color.Custom" CustomColor="currentColor" />
+                </span>
+                <span>@L["QuickLetters"]</span>
+            </a>
+            <a class="school-tile" href="#term-dates">
+                <span class="school-tile__icon" aria-hidden="true">
+                    <FluentIcon Icon="@(Icons.Regular.Size24.CalendarLtr)" Color="Color.Custom" CustomColor="currentColor" />
+                </span>
+                <span>@L["QuickTermDates"]</span>
+            </a>
+            <a class="school-tile" href="#events">
+                <span class="school-tile__icon" aria-hidden="true">
+                    <FluentIcon Icon="@(Icons.Regular.Size24.CalendarClock)" Color="Color.Custom" CustomColor="currentColor" />
+                </span>
+                <span>@L["QuickDiary"]</span>
+            </a>
+            <a class="school-tile" href="#contact">
+                <span class="school-tile__icon" aria-hidden="true">
+                    <FluentIcon Icon="@(Icons.Regular.Size24.Call)" Color="Color.Custom" CustomColor="currentColor" />
+                </span>
+                <span>@L["QuickContact"]</span>
+            </a>
+        </div>
+    </nav>
+
+    <section class="school-welcome school-home__section" aria-labelledby="welcome-heading">
+        <div class="school-home__inner school-welcome__grid">
+            <div>
+                <h2 id="welcome-heading">@L["WelcomeHeading"]</h2>
+                <p class="school-lead">@L["WelcomeLead"]</p>
+                <p>@L["WelcomeBody"]</p>
+                <p class="school-signoff">
+                    <strong>@L["HeadName"]</strong>
+                    <span>@L["HeadRole"]</span>
+                </p>
+            </div>
+            <figure class="school-welcome__figure">
+                <img src="/images/demo-school/library.jpg" alt="@L["LibraryImageAlt"]" width="1280" height="720" />
+            </figure>
+        </div>
+    </section>
+
+    <section class="school-news school-home__section" id="news" aria-labelledby="news-heading">
+        <div class="school-home__inner">
+            <div class="school-section-head">
+                <h2 id="news-heading">@L["LatestNews"]</h2>
+                <div class="school-filters" role="group" aria-label="@L["NewsFilterLabel"]">
+                    @foreach (var filter in NewsFilters)
+                    {
+                        <button type="button"
+                                class="school-filter @(newsFilter == filter ? "school-filter--active" : null)"
+                                aria-pressed="@(newsFilter == filter)"
+                                @onclick="@(() => SetNewsFilter(filter))">
+                            @L[NewsFilterKey(filter)]
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <div class="school-news__grid" aria-live="polite">
+                @if (!VisibleNews.Any())
+                {
+                    <p>@L["NoMatchingNews"]</p>
+                }
+                else
+                {
+                    @foreach (var item in VisibleNews)
+                    {
+                        <article class="school-card">
+                            <img src="@($"/images/demo-school/{item.Image}")" alt="@L[item.AltKey]" width="640" height="360" />
+                            <div class="school-card__body">
+                                <p class="school-card__meta">
+                                    <span class="school-card__category">@L[NewsFilterKey(item.Category)]</span>
+                                    <time datetime="@item.Published.ToString("yyyy-MM-dd")">@FormatDate(item.Published)</time>
+                                </p>
+                                <h3>@L[item.TitleKey]</h3>
+                                <p>@L[item.SummaryKey]</p>
+                            </div>
+                        </article>
+                    }
+                }
+            </div>
+        </div>
+    </section>
+
+    <section class="school-split school-home__section" aria-labelledby="events-heading">
+        <div class="school-home__inner school-split__grid">
+            <div id="events">
+                <h2 id="events-heading">@L["SchoolEvents"]</h2>
+                <ol class="school-events">
+                    @foreach (var ev in UpcomingEvents)
+                    {
+                        <li>
+                            <time class="school-events__date" datetime="@ev.When.ToString("yyyy-MM-dd")">
+                                <span class="school-events__day">@ev.When.Day</span>
+                                <span class="school-events__month">@ev.When.ToString("MMM", Culture)</span>
+                            </time>
+                            <div>
+                                <h3>@L[ev.TitleKey]</h3>
+                                <p>@RelativeEvent(ev.DaysFromNow) · @ev.Time</p>
+                            </div>
+                        </li>
+                    }
+                </ol>
+            </div>
+            <div>
+                <h2>@L["RecommendedLinks"]</h2>
+                <ul class="school-links">
+                    <li><a href="#news">@L["LinkOfsted"]</a></li>
+                    <li><a href="#term-dates">@L["LinkPolicies"]</a></li>
+                    <li><a href="#events">@L["LinkCalendar"]</a></li>
+                    <li><a href="#welcome-heading">@L["LinkProspectus"]</a></li>
+                    <li><a href="#contact">@L["LinkSafeguarding"]</a></li>
+                </ul>
+                <figure class="school-inset">
+                    <img src="/images/demo-school/field.jpg" alt="@L["FieldImageAlt"]" width="1280" height="720" />
+                </figure>
+            </div>
+        </div>
+    </section>
+
+    <section class="school-home__section" id="term-dates" aria-labelledby="term-heading">
+        <div class="school-home__inner">
+            <h2 id="term-heading">@L["TermDatesHeading"]</h2>
+            <table class="school-terms">
+                <caption class="visually-hidden">@L["TermDatesHeading"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L["TermDatesHeading"]</th>
+                        <th scope="col">@L["TermStarts"]</th>
+                        <th scope="col">@L["TermEnds"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">@L["TermAutumn"]</th>
+                        <td>@FormatDate(AutumnStart)</td>
+                        <td>@FormatDate(AutumnEnd)</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">@L["TermSpring"]</th>
+                        <td>@FormatDate(SpringStart)</td>
+                        <td>@FormatDate(SpringEnd)</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">@L["TermSummer"]</th>
+                        <td>@FormatDate(SummerStart)</td>
+                        <td>@FormatDate(SummerEnd)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <footer class="school-footer" id="contact">
+        <div class="school-home__inner school-footer__grid">
+            <div>
+                <h2>@L["GetInTouch"]</h2>
+                <address>
+                    <p>@L["SchoolAddress"]</p>
+                    <p>
+                        <a href="tel:+441610000000">@L["SchoolPhone"]</a>
+                    </p>
+                    <p>
+                        <a href="mailto:office@demoschool.example">@L["SchoolEmail"]</a>
+                    </p>
+                    <p>@L["SchoolHours"]</p>
+                </address>
+            </div>
+            <div>
+                <h2>@L["LinkSafeguarding"]</h2>
+                <p>@L["FooterSafeguarding"]</p>
+            </div>
+            <figure class="school-footer__figure">
+                <img src="/images/demo-school/hall.jpg" alt="@L["HallImageAlt"]" width="1280" height="720" />
+            </figure>
+        </div>
+        <p class="school-footer__legal">@L["SchoolName"] · @L["FooterPrivacy"] · @L["FooterAccessibility"]</p>
+    </footer>
+</article>
 
 @code {
-    private string LoginHref =>
-        string.IsNullOrEmpty(Session.TenantSlug)
-            ? "/login?tenant=oak"
-            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+    private static readonly string[] NewsFilters = ["all", "letters", "events", "celebrations"];
+
+    private bool noticeVisible = true;
+    private string newsFilter = "all";
+
+    private CultureInfo Culture => CultureInfo.GetCultureInfo(Language.Current);
+
+    private int AcademicYearStart
+    {
+        get
+        {
+            var today = DateTime.Today;
+            return today.Month >= 9 ? today.Year : today.Year - 1;
+        }
+    }
+
+    private DateOnly AutumnStart => new(AcademicYearStart, 9, 2);
+    private DateOnly AutumnEnd => new(AcademicYearStart, 12, 18);
+    private DateOnly SpringStart => new(AcademicYearStart + 1, 1, 6);
+    private DateOnly SpringEnd => new(AcademicYearStart + 1, 3, 27);
+    private DateOnly SummerStart => new(AcademicYearStart + 1, 4, 13);
+    private DateOnly SummerEnd => new(AcademicYearStart + 1, 7, 17);
+
+    private IReadOnlyList<NewsItem> News =>
+    [
+        new("letters", "News1Title", "News1Summary", 3, "library.jpg", "LibraryImageAlt"),
+        new("celebrations", "News2Title", "News2Summary", 8, "hall.jpg", "HallImageAlt"),
+        new("events", "News3Title", "News3Summary", 1, "hero.jpg", "HeroImageAlt"),
+        new("events", "News4Title", "News4Summary", 5, "field.jpg", "FieldImageAlt")
+    ];
+
+    private IReadOnlyList<EventItem> UpcomingEvents =>
+    [
+        new("EventOpenEvening", 9, "18:00"),
+        new("EventParentsEvening", 16, "16:00"),
+        new("EventSportsDay", 28, "09:30"),
+        new("EventMusicConcert", 42, "18:30")
+    ];
+
+    private IEnumerable<NewsItem> VisibleNews =>
+        newsFilter == "all" ? News : News.Where(item => item.Category == newsFilter);
+
+    private void DismissNotice() => noticeVisible = false;
+
+    private void SetNewsFilter(string filter) => newsFilter = filter;
+
+    private static string NewsFilterKey(string filter) => filter switch
+    {
+        "letters" => "NewsLetters",
+        "events" => "NewsEvents",
+        "celebrations" => "NewsCelebrations",
+        _ => "NewsAll"
+    };
+
+    private string FormatDate(DateOnly date) => date.ToString("d MMM yyyy", Culture);
+
+    private string RelativeEvent(int days) => days switch
+    {
+        0 => L["EventToday"].Value,
+        1 => L["EventTomorrow"].Value,
+        _ => string.Format(Culture, L["EventInDays"].Value, days)
+    };
+
+    private sealed record NewsItem(string Category, string TitleKey, string SummaryKey, int DaysAgo, string Image, string AltKey)
+    {
+        public DateOnly Published => DateOnly.FromDateTime(DateTime.Today.AddDays(-DaysAgo));
+    }
+
+    private sealed record EventItem(string TitleKey, int DaysFromNow, string Time)
+    {
+        public DateOnly When => DateOnly.FromDateTime(DateTime.Today.AddDays(DaysFromNow));
+    }
 }

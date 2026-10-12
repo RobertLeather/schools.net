@@ -1,4 +1,4 @@
-@page "/app/tracker"
+@page "/mis/tracker"
 @inject IStringLocalizer<UiStrings> L
 @inject ApiClient Api
 @inject SessionState Session
@@ -32,7 +32,7 @@
         }
 
         <p>
-            <FluentAnchorButton Appearance="ButtonAppearance.Outline" Href="/app/tracker/all">@L["AllPrimaryPupils"]</FluentAnchorButton>
+            <FluentAnchorButton Appearance="ButtonAppearance.Outline" Href="/mis/tracker/all">@L["AllPrimaryPupils"]</FluentAnchorButton>
             <button type="button" class="action-btn" disabled="@busy" @onclick="IngestAsync">@L["IngestAssessments"]</button>
         </p>
 
@@ -88,7 +88,7 @@
                             <td>@group.YearGroup</td>
                             <td>@group.MemberCount</td>
                             <td>
-                                <a href="@($"/app/tracker/{group.Id}")">@L["OpenClassTracker"]</a>
+                                <a href="@($"/mis/tracker/{group.Id}")">@L["OpenClassTracker"]</a>
                             </td>
                         </tr>
                     }

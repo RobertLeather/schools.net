@@ -1,4 +1,4 @@
-@page "/app/returns"
+@page "/mis/returns"
 @inject IStringLocalizer<UiStrings> L
 @inject ApiClient Api
 @inject SessionState Session
@@ -73,7 +73,7 @@
                             <td>@item.AcademicYear</td>
                             <td>@LocaleFormatter.FormatDate(item.CensusDate, Session.Language)</td>
                             <td>@item.Status</td>
-                            <td><a href="@($"/app/returns/{item.Id}")">@L["OpenReturn"]</a></td>
+                            <td><a href="@($"/mis/returns/{item.Id}")">@L["OpenReturn"]</a></td>
                         </tr>
                     }
                 </tbody>
@@ -136,7 +136,7 @@
                 return;
             }
 
-            Navigation.NavigateTo($"/app/returns/{created.Value.Id}");
+            Navigation.NavigateTo($"/mis/returns/{created.Value.Id}");
         }
         finally
         {

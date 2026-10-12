@@ -1,4 +1,4 @@
-@page "/app/behaviour"
+@page "/mis/behaviour"
 @inject IStringLocalizer<UiStrings> L
 @inject ApiClient Api
 @inject SessionState Session
@@ -79,7 +79,7 @@
                     @foreach (var incident in incidents)
                     {
                         <tr>
-                            <td><a href="@($"/app/behaviour/{incident.Id}")">@LocaleFormatter.FormatDate(DateOnly.FromDateTime(incident.OccurredAt.UtcDateTime), Session.Language)</a></td>
+                            <td><a href="@($"/mis/behaviour/{incident.Id}")">@LocaleFormatter.FormatDate(DateOnly.FromDateTime(incident.OccurredAt.UtcDateTime), Session.Language)</a></td>
                             <td>@incident.Category</td>
                             <td>@incident.Location</td>
                             <td>@incident.Status</td>
@@ -172,7 +172,7 @@
                 return;
             }
 
-            Navigation.NavigateTo($"/app/behaviour/{created.Value.Id}");
+            Navigation.NavigateTo($"/mis/behaviour/{created.Value.Id}");
         }
         finally
         {

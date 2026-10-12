@@ -1,4 +1,4 @@
-@page "/app/pupils/{Id:guid}"
+@page "/mis/pupils/{Id:guid}"
 @inject IStringLocalizer<UiStrings> L
 @inject ApiClient Api
 @inject SessionState Session
@@ -8,7 +8,7 @@
 <section class="page-stack">
     <h1>@L["PupilDetail"]</h1>
     <p>
-        <FluentLink Href="/app/pupils">@L["BackToList"]</FluentLink>
+        <FluentLink Href="/mis/pupils">@L["BackToList"]</FluentLink>
     </p>
 
     @if (!Session.IsAuthenticated)
@@ -229,7 +229,7 @@
                         @foreach (var item in timeline.Incidents)
                         {
                             <tr>
-                                <td><a href="@($"/app/behaviour/{item.Id}")">@LocaleFormatter.FormatDate(DateOnly.FromDateTime(item.OccurredAt.UtcDateTime), Session.Language)</a></td>
+                                <td><a href="@($"/mis/behaviour/{item.Id}")">@LocaleFormatter.FormatDate(DateOnly.FromDateTime(item.OccurredAt.UtcDateTime), Session.Language)</a></td>
                                 <td>@item.Category</td>
                                 <td>@item.Status</td>
                                 <td>@item.Location</td>

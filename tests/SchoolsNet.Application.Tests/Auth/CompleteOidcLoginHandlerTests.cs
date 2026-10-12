@@ -49,7 +49,7 @@ public sealed class CompleteOidcLoginHandlerTests
             "verifier",
             "nonce-1",
             "http://localhost:8080/api/v1/auth/oidc/callback",
-            "/app",
+            "/mis",
             DateTimeOffset.UtcNow.AddMinutes(5));
 
         var states = new Mock<IOidcLoginStateStore>();
@@ -101,7 +101,7 @@ public sealed class CompleteOidcLoginHandlerTests
         Assert.True(result.Succeeded);
         Assert.Equal("sess-oidc", result.Value!.Session.SessionId);
         Assert.Equal("oak", result.Value.TenantSlug);
-        Assert.Equal("/app", result.Value.ReturnPath);
+        Assert.Equal("/mis", result.Value.ReturnPath);
         users.Verify(u => u.AddAsync(It.IsAny<UserAccount>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -123,7 +123,7 @@ public sealed class CompleteOidcLoginHandlerTests
             "verifier",
             "nonce-2",
             "http://localhost:8080/api/v1/auth/oidc/callback",
-            "/app",
+            "/mis",
             DateTimeOffset.UtcNow.AddMinutes(5));
 
         var states = new Mock<IOidcLoginStateStore>();

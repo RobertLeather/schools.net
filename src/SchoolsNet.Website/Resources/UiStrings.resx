@@ -348,4 +348,66 @@
   <data name="PupilCount" xml:space="preserve"><value>Pupils</value></data>
   <data name="SelectCandidate" xml:space="preserve"><value>Pupil and subject</value></data>
   <data name="ProgressStatus" xml:space="preserve"><value>Progress</value></data>
+  <data name="SchoolName" xml:space="preserve"><value>Demo school</value></data>
+  <data name="SchoolTagline" xml:space="preserve"><value>Belonging, Learning, Succeeding Together</value></data>
+  <data name="MottoCare" xml:space="preserve"><value>Care</value></data>
+  <data name="MottoLearn" xml:space="preserve"><value>Learn</value></data>
+  <data name="MottoAchieve" xml:space="preserve"><value>Achieve</value></data>
+  <data name="NoticeTitle" xml:space="preserve"><value>School notice</value></data>
+  <data name="NoticeBody" xml:space="preserve"><value>Inset day on Friday. The school is closed to pupils. Wraparound care is also closed.</value></data>
+  <data name="DismissNotice" xml:space="preserve"><value>Dismiss notice</value></data>
+  <data name="QuickLinks" xml:space="preserve"><value>Quick links</value></data>
+  <data name="QuickLetters" xml:space="preserve"><value>Letters</value></data>
+  <data name="QuickTermDates" xml:space="preserve"><value>Term dates</value></data>
+  <data name="QuickDiary" xml:space="preserve"><value>Dates for diary</value></data>
+  <data name="QuickContact" xml:space="preserve"><value>Get in touch</value></data>
+  <data name="WelcomeHeading" xml:space="preserve"><value>Welcome from the Headteacher</value></data>
+  <data name="WelcomeLead" xml:space="preserve"><value>Welcome to Demo school, a community where every child belongs, learns, and succeeds together.</value></data>
+  <data name="WelcomeBody" xml:space="preserve"><value>We are a two-form-entry primary school with a nursery. Staff, families, and governors work together so pupils leave us ready for the next stage of their education.</value></data>
+  <data name="HeadName" xml:space="preserve"><value>A. Patel</value></data>
+  <data name="HeadRole" xml:space="preserve"><value>Headteacher</value></data>
+  <data name="LatestNews" xml:space="preserve"><value>Latest news</value></data>
+  <data name="NewsFilterLabel" xml:space="preserve"><value>Filter news</value></data>
+  <data name="NewsAll" xml:space="preserve"><value>All</value></data>
+  <data name="NewsLetters" xml:space="preserve"><value>Letters</value></data>
+  <data name="NewsEvents" xml:space="preserve"><value>Events</value></data>
+  <data name="NewsCelebrations" xml:space="preserve"><value>Celebrations</value></data>
+  <data name="News1Title" xml:space="preserve"><value>Autumn letters are now online</value></data>
+  <data name="News1Summary" xml:space="preserve"><value>Class letters, permission slips, and the new clubs timetable are in the letters section.</value></data>
+  <data name="News2Title" xml:space="preserve"><value>Harvest assembly fills the hall</value></data>
+  <data name="News2Summary" xml:space="preserve"><value>Families joined us for songs, readings, and gifts for the local food bank.</value></data>
+  <data name="News3Title" xml:space="preserve"><value>Open evening for prospective families</value></data>
+  <data name="News3Summary" xml:space="preserve"><value>Tour the school, meet staff, and hear from our pupil ambassadors.</value></data>
+  <data name="News4Title" xml:space="preserve"><value>Sports fixtures published</value></data>
+  <data name="News4Summary" xml:space="preserve"><value>Football, netball, and cross-country dates for this half term are on the diary.</value></data>
+  <data name="NoMatchingNews" xml:space="preserve"><value>No news in this category yet.</value></data>
+  <data name="SchoolEvents" xml:space="preserve"><value>School events</value></data>
+  <data name="EventOpenEvening" xml:space="preserve"><value>Open evening</value></data>
+  <data name="EventParentsEvening" xml:space="preserve"><value>Parents’ evening</value></data>
+  <data name="EventSportsDay" xml:space="preserve"><value>Sports day</value></data>
+  <data name="EventMusicConcert" xml:space="preserve"><value>Spring concert</value></data>
+  <data name="EventToday" xml:space="preserve"><value>Today</value></data>
+  <data name="EventTomorrow" xml:space="preserve"><value>Tomorrow</value></data>
+  <data name="EventInDays" xml:space="preserve"><value>In {0} days</value></data>
+  <data name="RecommendedLinks" xml:space="preserve"><value>Recommended links</value></data>
+  <data name="LinkOfsted" xml:space="preserve"><value>Ofsted report</value></data>
+  <data name="LinkPolicies" xml:space="preserve"><value>Policies</value></data>
+  <data name="LinkCalendar" xml:space="preserve"><value>School calendar</value></data>
+  <data name="LinkProspectus" xml:space="preserve"><value>Prospectus</value></data>
+  <data name="LinkSafeguarding" xml:space="preserve"><value>Safeguarding</value></data>
+  <data name="GetInTouch" xml:space="preserve"><value>Get in touch</value></data>
+  <data name="SchoolAddress" xml:space="preserve"><value>Demo school, High Street, Example Town, M28 1AA</value></data>
+  <data name="SchoolPhone" xml:space="preserve"><value>0161 000 0000</value></data>
+  <data name="SchoolEmail" xml:space="preserve"><value>office@demoschool.example</value></data>
+  <data name="SchoolHours" xml:space="preserve"><value>Office hours: 8:00–16:30, Monday to Friday</value></data>
+  <data name="TermDatesHeading" xml:space="preserve"><value>Term dates</value></data>
+  <data name="TermStarts" xml:space="preserve"><value>Starts</value></data>
+  <data name="TermEnds" xml:space="preserve"><value>Ends</value></data>
+  <data name="FooterSafeguarding" xml:space="preserve"><value>If you have a safeguarding concern, contact the school office or the designated safeguarding lead.</value></data>
+  <data name="FooterPrivacy" xml:space="preserve"><value>Privacy</value></data>
+  <data name="FooterAccessibility" xml:space="preserve"><value>Accessibility</value></data>
+  <data name="HeroImageAlt" xml:space="preserve"><value>Red-brick Demo school building and empty playground</value></data>
+  <data name="LibraryImageAlt" xml:space="preserve"><value>Sunlit school library with bookshelves and reading tables</value></data>
+  <data name="FieldImageAlt" xml:space="preserve"><value>School playing field with football goals</value></data>
+  <data name="HallImageAlt" xml:space="preserve"><value>School assembly hall with a stage and stacked chairs</value></data>
 </root>

@@ -29,7 +29,7 @@ public static class WebsiteSessionCookies
         var path =
             $"{PersistPathBase}?sid={Uri.EscapeDataString(sessionId)}"
             + $"&tenant={Uri.EscapeDataString(tenantSlug)}"
-            + $"&redirectUri={Uri.EscapeDataString(SafeLocalPath(redirectUri, "/app"))}";
+            + $"&redirectUri={Uri.EscapeDataString(SafeLocalPath(redirectUri, "/mis"))}";
 
         if (!string.IsNullOrWhiteSpace(culture))
         {

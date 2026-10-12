@@ -348,4 +348,66 @@
   <data name="PupilCount" xml:space="preserve"><value>Disgyblion</value></data>
   <data name="SelectCandidate" xml:space="preserve"><value>Disgybl a phwnc</value></data>
   <data name="ProgressStatus" xml:space="preserve"><value>Cynnydd</value></data>
+  <data name="SchoolName" xml:space="preserve"><value>Ysgol Demo</value></data>
+  <data name="SchoolTagline" xml:space="preserve"><value>Perthyn, Dysgu, Llwyddo Gyda’n Gilydd</value></data>
+  <data name="MottoCare" xml:space="preserve"><value>Gofalu</value></data>
+  <data name="MottoLearn" xml:space="preserve"><value>Dysgu</value></data>
+  <data name="MottoAchieve" xml:space="preserve"><value>Cyflawni</value></data>
+  <data name="NoticeTitle" xml:space="preserve"><value>Hysbysiad ysgol</value></data>
+  <data name="NoticeBody" xml:space="preserve"><value>Diwrnod mewnosod ddydd Gwener. Mae’r ysgol ar gau i ddisgyblion. Mae gofal y tu allan i oriau ysgol ar gau hefyd.</value></data>
+  <data name="DismissNotice" xml:space="preserve"><value>Cau’r hysbysiad</value></data>
+  <data name="QuickLinks" xml:space="preserve"><value>Dolenni cyflym</value></data>
+  <data name="QuickLetters" xml:space="preserve"><value>Llythyrau</value></data>
+  <data name="QuickTermDates" xml:space="preserve"><value>Dyddiadau tymor</value></data>
+  <data name="QuickDiary" xml:space="preserve"><value>Dyddiadau’r dyddiadur</value></data>
+  <data name="QuickContact" xml:space="preserve"><value>Cysylltwch</value></data>
+  <data name="WelcomeHeading" xml:space="preserve"><value>Croeso gan y Pennaeth</value></data>
+  <data name="WelcomeLead" xml:space="preserve"><value>Croeso i Ysgol Demo, cymuned lle mae pob plentyn yn perthyn, yn dysgu, ac yn llwyddo gyda’i gilydd.</value></data>
+  <data name="WelcomeBody" xml:space="preserve"><value>Rydym yn ysgol gynradd dwy ffrwd gyda meithrinfa. Mae staff, teuluoedd a llywodraethwyr yn gweithio gyda’n gilydd fel bod disgyblion yn ein gadael yn barod ar gyfer y cam nesaf.</value></data>
+  <data name="HeadName" xml:space="preserve"><value>A. Patel</value></data>
+  <data name="HeadRole" xml:space="preserve"><value>Pennaeth</value></data>
+  <data name="LatestNews" xml:space="preserve"><value>Newyddion diweddaraf</value></data>
+  <data name="NewsFilterLabel" xml:space="preserve"><value>Hidlo newyddion</value></data>
+  <data name="NewsAll" xml:space="preserve"><value>Y cyfan</value></data>
+  <data name="NewsLetters" xml:space="preserve"><value>Llythyrau</value></data>
+  <data name="NewsEvents" xml:space="preserve"><value>Digwyddiadau</value></data>
+  <data name="NewsCelebrations" xml:space="preserve"><value>Dathliadau</value></data>
+  <data name="News1Title" xml:space="preserve"><value>Mae llythyrau’r hydref ar-lein</value></data>
+  <data name="News1Summary" xml:space="preserve"><value>Mae llythyrau dosbarth, slipiau caniatâd, ac amserlen y clybiau newydd yn yr adran lythyrau.</value></data>
+  <data name="News2Title" xml:space="preserve"><value>Cynulliad y cynhaeaf yn llenwi’r neuadd</value></data>
+  <data name="News2Summary" xml:space="preserve"><value>Ymunodd teuluoedd â ni ar gyfer caneuon, darlleniadau, a rhoddion i’r banc bwyd lleol.</value></data>
+  <data name="News3Title" xml:space="preserve"><value>Noson agored i deuluoedd darpar</value></data>
+  <data name="News3Summary" xml:space="preserve"><value>Dewch i weld yr ysgol, cwrdd â staff, a chlywed gan ein llysgenhadon disgyblion.</value></data>
+  <data name="News4Title" xml:space="preserve"><value>Gemau chwaraeon wedi’u cyhoeddi</value></data>
+  <data name="News4Summary" xml:space="preserve"><value>Mae dyddiadau pêl-droed, pêl-rwyd a chros-gwlad yr hanner tymor hwn ar y dyddiadur.</value></data>
+  <data name="NoMatchingNews" xml:space="preserve"><value>Dim newyddion yn y categori hwn eto.</value></data>
+  <data name="SchoolEvents" xml:space="preserve"><value>Digwyddiadau’r ysgol</value></data>
+  <data name="EventOpenEvening" xml:space="preserve"><value>Noson agored</value></data>
+  <data name="EventParentsEvening" xml:space="preserve"><value>Noson rieni</value></data>
+  <data name="EventSportsDay" xml:space="preserve"><value>Diwrnod chwaraeon</value></data>
+  <data name="EventMusicConcert" xml:space="preserve"><value>Cyngerdd y gwanwyn</value></data>
+  <data name="EventToday" xml:space="preserve"><value>Heddiw</value></data>
+  <data name="EventTomorrow" xml:space="preserve"><value>Yfory</value></data>
+  <data name="EventInDays" xml:space="preserve"><value>Ymhen {0} diwrnod</value></data>
+  <data name="RecommendedLinks" xml:space="preserve"><value>Dolenni argymelledig</value></data>
+  <data name="LinkOfsted" xml:space="preserve"><value>Adroddiad Ofsted</value></data>
+  <data name="LinkPolicies" xml:space="preserve"><value>Polisïau</value></data>
+  <data name="LinkCalendar" xml:space="preserve"><value>Calendr yr ysgol</value></data>
+  <data name="LinkProspectus" xml:space="preserve"><value>Prospectws</value></data>
+  <data name="LinkSafeguarding" xml:space="preserve"><value>Diogelu</value></data>
+  <data name="GetInTouch" xml:space="preserve"><value>Cysylltwch</value></data>
+  <data name="SchoolAddress" xml:space="preserve"><value>Ysgol Demo, High Street, Example Town, M28 1AA</value></data>
+  <data name="SchoolPhone" xml:space="preserve"><value>0161 000 0000</value></data>
+  <data name="SchoolEmail" xml:space="preserve"><value>office@demoschool.example</value></data>
+  <data name="SchoolHours" xml:space="preserve"><value>Oriau’r swyddfa: 8:00–16:30, dydd Llun i ddydd Gwener</value></data>
+  <data name="TermDatesHeading" xml:space="preserve"><value>Dyddiadau tymor</value></data>
+  <data name="TermStarts" xml:space="preserve"><value>Dechrau</value></data>
+  <data name="TermEnds" xml:space="preserve"><value>Diwedd</value></data>
+  <data name="FooterSafeguarding" xml:space="preserve"><value>Os oes gennych bryder diogelu, cysylltwch â swyddfa’r ysgol neu’r arweinydd diogelu dynodedig.</value></data>
+  <data name="FooterPrivacy" xml:space="preserve"><value>Preifatrwydd</value></data>
+  <data name="FooterAccessibility" xml:space="preserve"><value>Hygyrchedd</value></data>
+  <data name="HeroImageAlt" xml:space="preserve"><value>Adeilad brics coch Ysgol Demo a iard wag</value></data>
+  <data name="LibraryImageAlt" xml:space="preserve"><value>Llyfrgell ysgol heulog gyda silffoedd llyfrau a byrddau darllen</value></data>
+  <data name="FieldImageAlt" xml:space="preserve"><value>Cae chwaraeon yr ysgol gyda goliau pêl-droed</value></data>
+  <data name="HallImageAlt" xml:space="preserve"><value>Neuadd gynulliad yr ysgol gyda llwyfan a chadeiriau wedi’u pentyrru</value></data>
 </root>

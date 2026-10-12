@@ -84,11 +84,11 @@ public sealed class GetRoleHomeHandler
         var (grid, openIncidents) = await LoadSchoolSignalsAsync(cancellationToken);
         var links = new List<RoleHomeLinkDto>
         {
-            new("/app/attendance", "NavAttendance"),
-            new("/app/behaviour", "NavBehaviour"),
-            new("/app/pupils", "NavPupils"),
-            new("/app/tracker", "NavTracker"),
-            new("/app/progress", "NavProgress")
+            new("/mis/attendance", "NavAttendance"),
+            new("/mis/behaviour", "NavBehaviour"),
+            new("/mis/pupils", "NavPupils"),
+            new("/mis/tracker", "NavTracker"),
+            new("/mis/progress", "NavProgress")
         };
         var metrics = new List<RoleHomeMetricDto>
         {
@@ -115,11 +115,11 @@ public sealed class GetRoleHomeHandler
         var fsm = eligibility.Count(e => e.IsActiveOn(today) && MealEligibilityStatuses.CountsAsFree(e.Status));
         var links = new List<RoleHomeLinkDto>
         {
-            new("/app/returns", "NavReturns"),
-            new("/app/meals", "NavMeals"),
-            new("/app/staff", "NavStaff"),
-            new("/app/exams", "NavExams"),
-            new("/app/settings", "NavSettings")
+            new("/mis/returns", "NavReturns"),
+            new("/mis/meals", "NavMeals"),
+            new("/mis/staff", "NavStaff"),
+            new("/mis/exams", "NavExams"),
+            new("/mis/settings", "NavSettings")
         };
         var metrics = new List<RoleHomeMetricDto>
         {
@@ -151,11 +151,11 @@ public sealed class GetRoleHomeHandler
 
         var links = new List<RoleHomeLinkDto>
         {
-            new("/app/attendance/trends", "Trends"),
-            new("/app/behaviour", "NavBehaviour"),
-            new("/app/tracker", "NavTracker"),
-            new("/app/analytics", "NavAnalytics"),
-            new("/app/reports", "NavReports")
+            new("/mis/attendance/trends", "Trends"),
+            new("/mis/behaviour", "NavBehaviour"),
+            new("/mis/tracker", "NavTracker"),
+            new("/mis/analytics", "NavAnalytics"),
+            new("/mis/reports", "NavReports")
         };
         var metrics = new List<RoleHomeMetricDto>
         {
@@ -216,8 +216,8 @@ public sealed class GetRoleHomeHandler
 
         var links = new List<RoleHomeLinkDto>
         {
-            new("/app/reports", "NavReports"),
-            new("/app/tracker", "NavTracker")
+            new("/mis/reports", "NavReports"),
+            new("/mis/tracker", "NavTracker")
         };
         var metrics = new List<RoleHomeMetricDto>
         {
