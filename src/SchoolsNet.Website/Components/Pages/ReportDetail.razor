@@ -1,4 +1,4 @@
-@page "/app/reports/{ReportId}"
+@page "/mis/reports/{ReportId}"
 @inject IStringLocalizer<UiStrings> L
 @inject ApiClient Api
 @inject SessionState Session
@@ -9,7 +9,7 @@
 <section class="page-stack">
     <h1>@Title</h1>
     <p>
-        <FluentLink Href="/app/reports">@L["BackToList"]</FluentLink>
+        <FluentLink Href="/mis/reports">@L["BackToList"]</FluentLink>
     </p>
 
     @if (!Session.IsAuthenticated)

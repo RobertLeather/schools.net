@@ -11,12 +11,12 @@ public class WebsiteSessionCookiesTests
     public void PersistPath_encodes_session_tenant_and_redirect()
     {
         var expires = DateTimeOffset.UnixEpoch.AddSeconds(1_700_000_000);
-        var path = WebsiteSessionCookies.PersistPath(Sid, "oak", "/app/pupils", "cy", expires);
+        var path = WebsiteSessionCookies.PersistPath(Sid, "oak", "/mis/pupils", "cy", expires);
 
         Assert.StartsWith("/session?", path);
         Assert.Contains($"sid={Sid}", path);
         Assert.Contains("tenant=oak", path);
-        Assert.Contains("redirectUri=%2Fapp%2Fpupils", path);
+        Assert.Contains("redirectUri=%2Fmis%2Fpupils", path);
         Assert.Contains("culture=cy", path);
         Assert.Contains("exp=1700000000", path);
     }
@@ -24,11 +24,11 @@ public class WebsiteSessionCookiesTests
     [Fact]
     public void SafeLocalPath_rejects_open_redirects()
     {
-        Assert.Equal("/app", WebsiteSessionCookies.SafeLocalPath("//evil.example", "/app"));
-        Assert.Equal("/app", WebsiteSessionCookies.SafeLocalPath("https://evil.example", "/app"));
-        Assert.Equal("/app", WebsiteSessionCookies.SafeLocalPath(@"\evil", "/app"));
-        Assert.Equal("/app", WebsiteSessionCookies.SafeLocalPath("  ", "/app"));
-        Assert.Equal("/app/meals", WebsiteSessionCookies.SafeLocalPath("/app/meals", "/app"));
+        Assert.Equal("/mis", WebsiteSessionCookies.SafeLocalPath("//evil.example", "/mis"));
+        Assert.Equal("/mis", WebsiteSessionCookies.SafeLocalPath("https://evil.example", "/mis"));
+        Assert.Equal("/mis", WebsiteSessionCookies.SafeLocalPath(@"\evil", "/mis"));
+        Assert.Equal("/mis", WebsiteSessionCookies.SafeLocalPath("  ", "/mis"));
+        Assert.Equal("/mis/meals", WebsiteSessionCookies.SafeLocalPath("/mis/meals", "/mis"));
     }
 
     [Fact]

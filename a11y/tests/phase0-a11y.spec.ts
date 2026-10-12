@@ -12,38 +12,35 @@ const publicAaaRoutes = [
   { path: '/login?tenant=oak', name: 'login' },
   { path: '/login/oidc/complete', name: 'oidc-complete' },
   { path: '/not-found', name: 'not-found' },
-  { path: '/site?tenant=oak', name: 'school-website' },
-  { path: '/site/welcome?tenant=oak', name: 'school-website-page' },
 ];
 
 const appAaaRoutes = [
-  { path: '/app', name: 'app-home' },
-  { path: '/app/pupils', name: 'pupils' },
-  { path: '/app/pupils/00000000-0000-0000-0000-000000000001', name: 'pupil-detail' },
-  { path: '/app/contacts', name: 'contacts' },
-  { path: '/app/staff', name: 'staff' },
-  { path: '/app/staff/00000000-0000-0000-0000-000000000001', name: 'staff-detail' },
-  { path: '/app/attendance', name: 'attendance' },
-  { path: '/app/attendance/trends', name: 'attendance-trends' },
-  { path: '/app/attendance/registers/00000000-0000-0000-0000-000000000001', name: 'register-detail' },
-  { path: '/app/behaviour', name: 'behaviour' },
-  { path: '/app/behaviour/00000000-0000-0000-0000-000000000001', name: 'incident-detail' },
-  { path: '/app/meals', name: 'meals' },
-  { path: '/app/meals/reports', name: 'meal-reports' },
-  { path: '/app/meals/registers/00000000-0000-0000-0000-000000000001', name: 'meal-register-detail' },
-  { path: '/app/returns', name: 'returns' },
-  { path: '/app/returns/00000000-0000-0000-0000-000000000001', name: 'return-detail' },
-  { path: '/app/assessments', name: 'assessments' },
-  { path: '/app/transfers', name: 'transfers' },
-  { path: '/app/reports', name: 'reports' },
-  { path: '/app/reports/attendance', name: 'report-detail' },
-  { path: '/app/tracker', name: 'tracker' },
-  { path: '/app/tracker/all', name: 'tracker-class' },
-  { path: '/app/analytics', name: 'analytics' },
-  { path: '/app/progress', name: 'progress' },
-  { path: '/app/exams', name: 'exams' },
-  { path: '/app/website', name: 'website-editor' },
-  { path: '/app/settings', name: 'settings' },
+  { path: '/mis', name: 'app-home' },
+  { path: '/mis/pupils', name: 'pupils' },
+  { path: '/mis/pupils/00000000-0000-0000-0000-000000000001', name: 'pupil-detail' },
+  { path: '/mis/contacts', name: 'contacts' },
+  { path: '/mis/staff', name: 'staff' },
+  { path: '/mis/staff/00000000-0000-0000-0000-000000000001', name: 'staff-detail' },
+  { path: '/mis/attendance', name: 'attendance' },
+  { path: '/mis/attendance/trends', name: 'attendance-trends' },
+  { path: '/mis/attendance/registers/00000000-0000-0000-0000-000000000001', name: 'register-detail' },
+  { path: '/mis/behaviour', name: 'behaviour' },
+  { path: '/mis/behaviour/00000000-0000-0000-0000-000000000001', name: 'incident-detail' },
+  { path: '/mis/meals', name: 'meals' },
+  { path: '/mis/meals/reports', name: 'meal-reports' },
+  { path: '/mis/meals/registers/00000000-0000-0000-0000-000000000001', name: 'meal-register-detail' },
+  { path: '/mis/returns', name: 'returns' },
+  { path: '/mis/returns/00000000-0000-0000-0000-000000000001', name: 'return-detail' },
+  { path: '/mis/assessments', name: 'assessments' },
+  { path: '/mis/transfers', name: 'transfers' },
+  { path: '/mis/reports', name: 'reports' },
+  { path: '/mis/reports/attendance', name: 'report-detail' },
+  { path: '/mis/tracker', name: 'tracker' },
+  { path: '/mis/tracker/all', name: 'tracker-class' },
+  { path: '/mis/analytics', name: 'analytics' },
+  { path: '/mis/progress', name: 'progress' },
+  { path: '/mis/exams', name: 'exams' },
+  { path: '/mis/settings', name: 'settings' },
 ];
 
 const axeTags = [
@@ -96,7 +93,7 @@ async function signInDemoAdmin(page: Page) {
   await page.waitForURL(
     (url) => {
       const path = new URL(url).pathname;
-      return path === '/app' || path.startsWith('/app/');
+      return path === '/mis' || path.startsWith('/mis/');
     },
     { timeout: 15_000 },
   );
@@ -111,7 +108,7 @@ test('@aaa signed-in AAA routes have no serious/critical axe violations', async 
   try {
     await signInDemoAdmin(page);
   } catch {
-    test.skip(true, 'Demo login did not reach /app; start API, website, and compose-dev data services.');
+    test.skip(true, 'Demo login did not reach /mis; start API, website, and compose-dev data services.');
     return;
   }
 

@@ -1,4 +1,4 @@
-@page "/app/pupils"
+@page "/mis/pupils"
 @inject IStringLocalizer<UiStrings> L
 @inject ApiClient Api
 @inject SessionState Session
@@ -45,7 +45,7 @@
                 @foreach (var pupil in pupils)
                 {
                     <tr>
-                        <td><a href="@($"/app/pupils/{pupil.Id}")">@pupil.GivenName</a></td>
+                        <td><a href="@($"/mis/pupils/{pupil.Id}")">@pupil.GivenName</a></td>
                         <td>@pupil.FamilyName</td>
                         <td>@(pupil.YearGroup ?? "—")</td>
                         <td>@(pupil.RegistrationGroup ?? "—")</td>

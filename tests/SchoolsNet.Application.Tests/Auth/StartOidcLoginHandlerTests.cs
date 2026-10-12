@@ -23,7 +23,7 @@ public sealed class StartOidcLoginHandlerTests
             Mock.Of<IOidcLoginStateStore>());
 
         var result = await handler.HandleAsync(
-            new StartOidcLoginCommand(null, "http://localhost:8080/api/v1/auth/oidc/callback", "/app"));
+            new StartOidcLoginCommand(null, "http://localhost:8080/api/v1/auth/oidc/callback", "/mis"));
 
         Assert.False(result.Succeeded);
         Assert.Equal(AppErrorCodes.TenantNotResolved, result.ErrorCode);
@@ -43,7 +43,7 @@ public sealed class StartOidcLoginHandlerTests
             Mock.Of<IOidcLoginStateStore>());
 
         var result = await handler.HandleAsync(
-            new StartOidcLoginCommand(null, "http://localhost:8080/api/v1/auth/oidc/callback", "/app"));
+            new StartOidcLoginCommand(null, "http://localhost:8080/api/v1/auth/oidc/callback", "/mis"));
 
         Assert.False(result.Succeeded);
         Assert.Equal(AppErrorCodes.OidcNotConfigured, result.ErrorCode);
@@ -74,7 +74,7 @@ public sealed class StartOidcLoginHandlerTests
         var handler = new StartOidcLoginHandler(ResolvedTenant(), users.Object, oidc.Object, states.Object);
 
         var result = await handler.HandleAsync(
-            new StartOidcLoginCommand(config.Id, "http://localhost:8080/api/v1/auth/oidc/callback", "/app/pupils"));
+            new StartOidcLoginCommand(config.Id, "http://localhost:8080/api/v1/auth/oidc/callback", "/mis/pupils"));
 
         Assert.True(result.Succeeded);
         Assert.Equal(authorizeUrl, result.Value);
@@ -82,17 +82,17 @@ public sealed class StartOidcLoginHandlerTests
             It.Is<OidcLoginState>(st =>
                 st.IdpConfigId == config.Id
                 && st.TenantSlug == "oak"
-                && st.ReturnPath == "/app/pupils"),
+                && st.ReturnPath == "/mis/pupils"),
             StartOidcLoginHandler.StateLifetime,
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Theory]
-    [InlineData(null, "/app")]
-    [InlineData("", "/app")]
-    [InlineData("/app/staff", "/app/staff")]
-    [InlineData("//evil", "/app")]
-    [InlineData("https://evil.example", "/app")]
+    [InlineData(null, "/mis")]
+    [InlineData("", "/mis")]
+    [InlineData("/mis/staff", "/mis/staff")]
+    [InlineData("//evil", "/mis")]
+    [InlineData("https://evil.example", "/mis")]
     public void Return_path_is_restricted_to_site_relative_paths(string? input, string expected)
     {
         Assert.Equal(expected, StartOidcLoginHandler.NormaliseReturnPath(input));

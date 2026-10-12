@@ -1,5 +1,5 @@
-@page "/app/tracker/all"
-@page "/app/tracker/{GroupId:guid}"
+@page "/mis/tracker/all"
+@page "/mis/tracker/{GroupId:guid}"
 @inject IStringLocalizer<UiStrings> L
 @inject ApiClient Api
 @inject SessionState Session
@@ -9,7 +9,7 @@
 <section class="page-stack">
     <h1>@(grid?.TeachingGroupName ?? L["TrackerClass"].Value)</h1>
     <p>
-        <FluentLink Href="/app/tracker">@L["BackToList"]</FluentLink>
+        <FluentLink Href="/mis/tracker">@L["BackToList"]</FluentLink>
     </p>
 
     @if (!Session.IsAuthenticated)

@@ -1,4 +1,4 @@
-@page "/app/attendance"
+@page "/mis/attendance"
 @inject IStringLocalizer<UiStrings> L
 @inject ApiClient Api
 @inject SessionState Session
@@ -28,7 +28,7 @@
     else
     {
         <p>
-            <a class="action-btn" href="/app/attendance/trends">@L["ViewTrends"]</a>
+            <a class="action-btn" href="/mis/attendance/trends">@L["ViewTrends"]</a>
         </p>
 
         <form class="login-card form-grid" @onsubmit="OpenRegisterAsync" @onsubmit:preventDefault="true">
@@ -114,7 +114,7 @@
                             <td>@register.Session</td>
                             <td>@register.TeachingGroupName</td>
                             <td>@register.Status</td>
-                            <td><a href="@($"/app/attendance/registers/{register.Id}")">@L["ViewRegister"]</a></td>
+                            <td><a href="@($"/mis/attendance/registers/{register.Id}")">@L["ViewRegister"]</a></td>
                         </tr>
                     }
                 </tbody>
@@ -190,7 +190,7 @@
                 return;
             }
 
-            Navigation.NavigateTo($"/app/attendance/registers/{opened.Value.Id}");
+            Navigation.NavigateTo($"/mis/attendance/registers/{opened.Value.Id}");
         }
         finally
         {

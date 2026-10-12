@@ -67,7 +67,7 @@
         Session.ApplyLogin(SessionId.Trim(), tenantSlug, me.Value.Email, me.Value.DisplayName, me.Value.Roles);
         Session.NotifyChanged();
 
-        var target = WebsiteSessionCookies.SafeLocalPath(ReturnPath, "/app");
+        var target = WebsiteSessionCookies.SafeLocalPath(ReturnPath, "/mis");
         string? culture = null;
         if (!LanguageService.HasPersistedCookie
             && !string.IsNullOrWhiteSpace(me.Value.PreferredLanguage)

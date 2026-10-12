@@ -18,6 +18,7 @@
 - Prefer extension points over hard-coding school-specific behaviour.
 - Use **Domain-Driven Design**. Put all shared domain objects in the shared **Domain** class library (DDD-01, DDD-02).
 - Work only the phase the user names. Later phases are planning context, not permission to build.
+- The DfE-compliant school website is **out of this solution**. Its spec lives in `websiterequirements.md` and will be delivered as a later epic in a separate project. Do not implement WEB-01–WEB-03 here.
 
 ---
 
@@ -28,8 +29,8 @@ One secure platform for school data and operations:
 1. **Core MIS** — attendance, people records, behaviour, SEND/safeguarding, meals, statutory returns and assessments, reporting, CTF/S2S transfers, SSO and compliance-grade security. Primary use is the first delivery focus; secondary MIS essentials follow with school input.
 2. **Primary-focused components** — PASS Tracker fed by MIS assessment data; role-specific views for teachers, business managers, SLT, and MAT leaders.
 3. **Secondary-focused components** — PASS Analytics, Pupil Progress; remaining secondary MIS essentials defined with early-adopter schools (“the 30% schools actually use”).
-4. **School website and engagement** — DfE-compliant school website per tenant (Phase 6), and the default starting point of the application (the home page). Communicate (TheHub), Events, PASS Observe, and MAT dashboards (Phase 7). All linked to MIS data. The MIS itself is a separate surface under `/mis`.
-5. **Out of this programme** — Education App / Parent App (staff and parent mobile access); hardening PostgreSQL into a more resilient/HA production topology.
+4. **Shared engagement and operations** — Communicate (TheHub), Events, PASS Observe, MAT dashboards — all linked to MIS data.
+5. **Out of this programme** — DfE-compliant school website (separate project and later epic; see `websiterequirements.md`); Education App / Parent App (staff and parent mobile access); hardening PostgreSQL into a more resilient/HA production topology.
 
 The platform is the system of record for school operational and statutory data. Modules share identity, tenancy, pupil/staff IDs, and audit.
 
@@ -70,11 +71,9 @@ The platform is the system of record for school operational and statutory data. 
 - **Database-per-school:** each school is allocated its **own PostgreSQL database** on the shared PostgreSQL server. School MIS data is segmented at the database boundary to meet DfE secure-segmentation expectations. Do not store multiple schools’ pupil/staff MIS data in one shared school schema with only a `tenant_id` column.
 - A **platform (catalog) database** holds tenant registry, MAT groupings, routing (slug → database name), and platform-operator config. After resolving the tenant, the API opens a connection to that school’s database for all school-scoped work.
 - Tenant resolved from **Host** (`{slug}.portal.example`) and/or path prefix; bind tenant **and school DB connection** to every authenticated request.
-- **Two surfaces.** The school website is the default starting point and the home page. The MIS is separate: the two do not share pages or navigation, and the MIS can be implemented as its own site. For now both are served by the current website host, and the entire MIS is under `/mis`. A later update serves the school website at `www.{school domain}` and the MIS at `mis.{school domain}`. Do not add those hostnames until that update.
-- **Paths.** Published school website: `/` (welcome, the home page) and `/{slug}` for other published pages. Website generator authoring stays on the school website at `/edit` (status bar only, WEB-03) and is not part of the MIS. Move every current `/app` MIS page under `/mis` (for example `/app/pupils` becomes `/mis/pupils`, and `/app` becomes `/mis`). Sign-in stays at `/login`.
-- **Published pages are static.** `/` and `/{slug}` are Blazor static server-rendered pages. Most of each page is solid static markup in the first response. Any dynamic element on those pages is filled by JavaScript from JSON API values. A published page does not open an Interactive Server circuit. The rest of the solution stays dynamic Interactive Server: the MIS under `/mis`, website authoring at `/edit`, and sign-in. Third-party scripts still load from cdnjs; the school-website script that reads the JSON API is first-party.
 - API instances are otherwise stateless (durable data in PostgreSQL; shared session state in Redis). Background jobs allowed for census export, CTF generation, SMS/email queues (document and containerise workers if introduced).
-- The MIS, authoring, and sign-in are a reactive Blazor UI (Fluent UI on **.NET 10**). The published school website is static Blazor, with JavaScript for the dynamic parts. API is **ASP.NET Core on .NET 10**. All application code is **C#**.
+- UI is a reactive SPA (Blazor FluentUI on **.NET 10**). API is **ASP.NET Core on .NET 10**. All application code is **C#**.
+- The DfE-compliant school website is a **separate project** (`websiterequirements.md`). This solution is the MIS. Application routes stay under `/mis`.
 - **Domain-Driven Design (DDD):** model the MIS as bounded contexts (e.g. identity/tenancy, pupils, attendance, behaviour). Express ubiquitous language in code. Keep domain logic in the domain model — not only in controllers or Blazor pages.
 - **Shared Domain class library:** one .NET class library (e.g. `SchoolsNet.Domain`) holds **all shared domain objects** — entities, value objects, aggregates, domain events, repository ports/interfaces, and shared enums/IDs. Website and API both reference this library. Do not duplicate shared types across projects; do not put infrastructure (EF, Redis, HTTP) inside the Domain project.
 - Typical solution shape: `Domain` ← `Application` (use cases) ← `Infrastructure` (PostgreSQL, Redis) ← `Api` / `Website` (or Api and Website depending on Application + Infrastructure). Adjust project names to the repo, but keep the Domain library free of UI and persistence concerns.
@@ -87,7 +86,7 @@ The platform is the system of record for school operational and statutory data. 
 | Language / runtime | **C#** on **.NET 10** for website, API, Domain, and test projects |
 | Architecture | **Domain-Driven Design**; shared **Domain** class library for all shared objects |
 | Domain | Class library: entities, value objects, aggregates, domain events, ports — no EF/Redis/HTTP dependencies |
-| Frontend | Blazor Web App (.NET 10), own container; scale out to N instances; references Domain (and Application as needed). Published school pages are static server render; dynamic spots on those pages use JavaScript and the JSON API. MIS, authoring, and sign-in stay Interactive Server with Fluent UI (`Microsoft.FluentUI.AspNetCore.Components`) |
+| Frontend | Blazor Web App (.NET 10) + Fluent UI for Blazor (`Microsoft.FluentUI.AspNetCore.Components`), own container; scale out to N instances; references Domain (and Application as needed) |
 | JS packages | cdnjs script/link tags |
 | Backend | ASP.NET Core HTTP API (.NET 10) with OpenAPI from code, own container; scale out to N instances; references Domain / Application / Infrastructure |
 | DB | PostgreSQL 16+ in own container; **one database per school** plus a platform catalog DB; forward migrations applied per school DB |
@@ -110,11 +109,10 @@ Do not introduce a second application language for the website or API. Stick to 
 | **3** | Core MIS — reporting | Operational and decision-making reports over MIS data | **Done** |
 | **4** | Primary components | PASS Tracker (EYFS–KS2), MIS→Tracker assessment feed, role views (teacher, SBM, SLT, MAT) | **Done** |
 | **5** | Secondary components | PASS Analytics (KS3–5), Pupil Progress; secondary MIS essentials with early adopters | **Done** |
-| **6** | School website | DfE-compliant school website per tenant; content managed per tenant and tied to school identity; dedicated three-panel website generator editor | **Done** |
-| **7** | Engagement & operations | Communicate (TheHub), Events, PASS Observe, MAT dashboards — the work that remains after the school website is split out of Phase 6 | Not started |
-| **Later** | Out of scope | Education App / Parent App; PostgreSQL HA / resilient topology | Out of scope |
+| **6** | Engagement & operations | Communicate (TheHub), Events, PASS Observe, MAT dashboards | Not started |
+| **Later** | Out of scope | School website (separate project — `websiterequirements.md`); Education App / Parent App; PostgreSQL HA / resilient topology | Out of scope |
 
-Phase dependencies: 0 → 1 → 2 → 3 for Core MIS. Phase 4 needs Phase 0 people/assessment hooks and benefits from Phase 2 statutory assessments. Phase 5 needs Phase 0–3 data. Phase 6 consumes MIS identity and pupil/parent contacts from Phase 0+ and delivers the DfE-compliant school website per tenant. Phase 7 consumes MIS identity, contacts, and groups from Phase 0+ and delivers Communicate, Events, PASS Observe, and MAT dashboards.
+Phase dependencies: 0 → 1 → 2 → 3 for Core MIS. Phase 4 needs Phase 0 people/assessment hooks and benefits from Phase 2 statutory assessments. Phase 5 needs Phase 0–3 data. Phase 6 consumes MIS identity, contacts, and groups from Phase 0+ and delivers Communicate, Events, PASS Observe, and MAT dashboards. The school website is specified in `websiterequirements.md` and is not a phase of this solution.
 
 ---
 
@@ -340,42 +338,25 @@ Secondary essentials backlog (“the 30% schools actually use”). ESS-01 is del
 | ESS-05 | Exclusions log | Backlog | — |
 | ESS-06 | Homework set and received | Backlog | — |
 
-### 5.13 School website (Phase 6)
+### 5.13 Shared engagement and operations (Phase 6)
 
 | ID | Requirement | Pri | Phase | Acceptance |
 | --- | --- | --- | --- | --- |
-| WEB-01 | School Website | Must | 6 | DfE-compliant school sites; content managed per tenant; tied to school identity |
-| WEB-02 | Parent communication pages | Should | 6 | Site supports parent-facing notices linked to school data where appropriate |
-| WEB-03 | Website generator editor | Must | 6 | Authoring UI presents a dedicated editor page with the shared top status bar only; below it a three-panel layout for hierarchy, content editing, and layout templates as specified |
+| COM-01 | Communicate (TheHub) | Must | 6 | Email and SMS from a hub using MIS contacts and groups |
+| COM-02 | MIS-tied audiences | Must | 6 | Select recipients by year, class, cohort, or custom lists from MIS |
+| EVT-01 | Events | Must | 6 | Clubs, trips, parents’ evenings: create, assign pupils, track consents/attendance as designed |
+| OBS-01 | PASS Observe | Must | 6 | Lesson observations linked to improvement priorities |
+| MAT-01 | MAT dashboards | Must | 6 | Trust-level oversight of attendance, behaviour, assessment aggregates across schools |
 
-#### Website generator editor UI (WEB-03)
+WEB-01–WEB-03 belong to the separate school-website project. Spec: `websiterequirements.md`.
 
-The school website generator presents the user with a dedicated authoring page. This page contains only the top status bar (heading, language, sign-in/out) from the standard application chrome; the left navigation panel is omitted so the full working area is available for the editor.
-
-Below the top bar the working area is divided into three panels:
-
-- **Left panel — page hierarchy** (≤15% of working-area width): Tree of the site. The main welcome page is the root branch; all other pages branch from it (or from intermediate pages). At the top of the panel are icons/actions to create a new page within the hierarchy. When any page other than the main welcome page is selected, a Delete Page action is available.
-- **Centre panel — page editor** (60% of working-area width): The active page’s content editor. A toolbar at the top offers elements that can be inserted into the page: text blocks, images, tables, calendars, events, links to other pages (which then behave as sub-pages), horizontal rules, and additional content elements as needed. If no target template is selected on the page these icons are ghosted. When the user clicks on a template added to the page they become active. 
-- **Right panel — layout templates** (25% of working-area width): Row-based layout templates. Selecting a template breaks the current content “row” into the corresponding column structure so authors can place content into the defined columns. The options are solid single panel, 50/50 panels, 25/75 panels, 75/25 panels, newspaper style columns.
-
-The three panels together occupy the full working area beneath the top status bar. Content is persisted per tenant and tied to the school identity (WEB-01). Parent-facing notices (WEB-02) can be authored through the same editor and linked to relevant MIS data where appropriate. Module id `school-website` is enabled for every school phase. The published school website is the application home page: `/` is the welcome page and `/{slug}` is any other published page. Those published pages are Blazor static pages. Most elements are solid static markup. Dynamic elements are obtained with JavaScript from JSON API values, and a published page does not use an Interactive Server circuit. Authoring at `/edit` stays dynamic (status bar only). The MIS stays dynamic under `/mis` until `www.{school domain}` and `mis.{school domain}` replace the path split.
-
-### 5.14 Engagement and operations (Phase 7)
-
-Phase 7 executes the engagement and operations work that remains after the DfE-compliant school website is split into Phase 6.
-
-| ID | Requirement | Pri | Phase | Acceptance |
-| --- | --- | --- | --- | --- |
-| COM-01 | Communicate (TheHub) | Must | 7 | Email and SMS from a hub using MIS contacts and groups |
-| COM-02 | MIS-tied audiences | Must | 7 | Select recipients by year, class, cohort, or custom lists from MIS |
-| EVT-01 | Events | Must | 7 | Clubs, trips, parents’ evenings: create, assign pupils, track consents/attendance as designed |
-| OBS-01 | PASS Observe | Must | 7 | Lesson observations linked to improvement priorities |
-| MAT-01 | MAT dashboards | Must | 7 | Trust-level oversight of attendance, behaviour, assessment aggregates across schools |
-
-### 5.15 Out of scope (do not implement unless asked)
+### 5.14 Out of scope (do not implement unless asked)
 
 | ID | Scope | Notes |
 | --- | --- | --- |
+| WEB-01 | School Website | DfE-compliant school sites; content managed per tenant; tied to school identity. Separate project — `websiterequirements.md` |
+| WEB-02 | Parent communication pages | Parent-facing notices linked to school data. Separate project — `websiterequirements.md` |
+| WEB-03 | Website generator editor | Three-panel authoring editor. Separate project — `websiterequirements.md` |
 | APP-01 | Education App / Parent App | Staff and parent mobile access — later development outside this programme |
 | OPS-01 | PostgreSQL resilience / HA | Clustering, failover, managed multi-AZ, or other hardened production topologies for PostgreSQL — outside this programme. Use a single PostgreSQL server with per-school databases. |
 
@@ -434,17 +415,6 @@ GET        /api/v1/analytics
 GET/POST   /api/v1/analytics/interventions
 GET/POST   /api/v1/analytics/sef
 GET/POST   /api/v1/exams/entries
-GET        /api/v1/website
-GET        /api/v1/website/public
-PUT        /api/v1/website/contact
-PUT        /api/v1/website/publications/{requirementId}
-POST       /api/v1/website/pages
-PUT/DELETE /api/v1/website/pages/{id}
-POST       /api/v1/website/pages/{id}/publish
-POST       /api/v1/website/pages/{id}/rows
-PUT/DELETE /api/v1/website/pages/{id}/rows/{rowId}
-POST       /api/v1/website/pages/{id}/blocks
-PUT/DELETE /api/v1/website/pages/{id}/blocks/{blockId}
 ```
 
 Platform operator:
@@ -460,7 +430,7 @@ GET  /api/v1/platform/tenants
 
 ### Experience
 
-- Published school pages (`/` and `/{slug}`) are static Blazor pages and use the top status bar only. Most of the page is static HTML. Dynamic elements on those pages are loaded with JavaScript from the JSON API. The rest of the solution stays dynamic Interactive Server Blazor with Fluent UI for chrome and forms. MIS chrome, used under `/mis`, is a fixed top status bar (heading, language, sign-in/out) plus a left navigation panel (icon plus label, collapsible to icons on desktop; labelled drawer on narrow viewports). Website authoring at `/edit` stays dynamic.
+- Reactive SPA; Blazor FluentUI for chrome and forms. Website chrome is a fixed top status bar (Demo school heading, language, sign-in/out). The public homepage at `/` and sign-in at `/login` are header-only. MIS routes add a left navigation panel (icon plus label, collapsible to icons on desktop; labelled drawer on narrow viewports).
 - Include third-party JavaScript from **cdnjs** only.
 - Usable from 360px; dates UTC ISO-8601 in storage.
 - **Multi-language:** website and API ship with English, Welsh, Spanish, and Bulgarian; architecture allows additional languages without feature rewrites (see §5.2a).
@@ -504,7 +474,7 @@ Phase 0 remaining foundation work (live OIDC and EF migrations) is on branch `ph
 - [x] Pupil create/read/update API with core identity, year group, and registration group (REC-01); stable pupil/staff UUIDs (REC-05)
 - [x] SSO IdP config stored; local login/invite/logout/`/me` work (SEC-03 config, SEC-04 hash + lockout)
 - [x] Audit events for admin actions; `/healthz` and `/readyz`; OpenAPI for `/api/v1` (SEC-05)
-- [x] Fluent UI shell (fixed top status bar with heading, language, and sign-in/out; left navigation panel, collapse to icons on desktop, labelled hamburger drawer ≤720px); module registry seeded (`portal-shell`, `mis-core`)
+- [x] Fluent UI shell (fixed top status bar with Demo school heading, language, and sign-in/out; public `/` and `/login` are header-only; MIS left navigation panel, collapse to icons on desktop, labelled hamburger drawer ≤720px); module registry seeded (`portal-shell`, `mis-core`)
 - [x] Website and API support English, Welsh, Spanish, and Bulgarian (I18N-01–I18N-05); language switcher works; README documents how to add a language
 - [x] Website and API unit-test suites exist, are runnable, and cover Phase 0 behaviour (TEST-01, TEST-02); Domain unit tests (TEST-04)
 - [x] Page inventory documents AAA target (≥80%) vs AA floor; open-source a11y suite (axe-core) is runnable (A11Y-01, A11Y-02, A11Y-05)
@@ -556,19 +526,14 @@ Phase 0 remaining foundation work (live OIDC and EF migrations) is on branch `ph
 - [x] PASS Analytics (KS3–5) and Pupil Progress live for pilot tenants
 - [x] Secondary essentials backlog agreed; first early-adopter features flagged (ESS-01 exams on `river`)
 
-### Phase 6 — School website
-
-- [x] DfE-compliant School Website per tenant (WEB-01, WEB-02)
-- [x] Website generator editor UI with hierarchy (≤15%), content editor (60%), and layout templates (25%) panels (WEB-03)
-
-### Phase 7 — Engagement & operations
-
-Remaining Phase 6 work after the school website is split out.
+### Phase 6 — Engagement & operations
 
 - [ ] Communicate email/SMS with MIS audiences (COM-01, COM-02)
 - [ ] Events (clubs, trips, parents’ evenings) (EVT-01)
 - [ ] PASS Observe linked to improvement priorities (OBS-01)
 - [ ] MAT dashboards for trust oversight (MAT-01)
+
+School website (WEB-01–WEB-03) is out of this solution. Spec: `websiterequirements.md`.
 
 ---
 
@@ -588,11 +553,9 @@ When asked for a phase, follow this sequence within that phase. Do not start the
 
 **Phase 5:** PASS Analytics → Pupil Progress → workshop-driven secondary essentials behind flags.
 
-**Phase 6:** Website generator/compliance — DfE-compliant school website per tenant (content managed per tenant, tied to school identity, parent-facing notices where appropriate). The published site is the application home page (`/` and `/{slug}`) and is static Blazor: most elements are solid markup, and dynamic elements come from JavaScript reading the JSON API. Deliver the dedicated authoring editor (WEB-03) at `/edit` as a dynamic page: top status bar only, then left hierarchy panel (≤15%, main welcome as root, create/delete page actions), centre page editor (60%, toolbar for text/images/tables/other-pages/hr/etc.), right layout-templates panel (25%, row-based column structures). Keep the MIS dynamic under `/mis`.
+**Phase 6:** Communicate hub → Events → PASS Observe → MAT dashboards.
 
-**Phase 7:** Communicate hub → Events → PASS Observe → MAT dashboards.
-
-**Stop** before Education/Parent apps or PostgreSQL HA work unless explicitly requested.
+**Stop** before school website, Education/Parent apps, or PostgreSQL HA work unless explicitly requested. School website spec: `websiterequirements.md`.
 
 ---
 
@@ -654,7 +617,7 @@ Minimum automated coverage for every phase:
 - Exact DfE census year schemas and validation pack source of truth?
 - S2S: direct integration vs export-for-upload in first release?
 - Secondary “30%” essentials: scoped as ESS-01–ESS-06. ESS-01 is live for secondary pilots. ESS-02–ESS-06 remain backlog.
-- Parent role: read-only pages on the Phase 6 school website vs wait for Parent App?
+- Parent role: read-only pages on the separate school-website project vs wait for Parent App?
 - Data residency region for first production cluster?
 - Who owns translation updates for Welsh/Spanish/Bulgarian (internal vs external linguists)?
 - Next languages after the launch four?

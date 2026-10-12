@@ -35,12 +35,6 @@ public sealed class ApiClient
         return await SendAsync<T>(request, cancellationToken);
     }
 
-    public async Task<ApiResult<T>> DeleteAsync<T>(string path, CancellationToken cancellationToken = default)
-    {
-        using var request = CreateRequest(HttpMethod.Delete, path);
-        return await SendAsync<T>(request, cancellationToken);
-    }
-
     public async Task<ApiResult<FileDownload>> GetFileAsync(string path, CancellationToken cancellationToken = default)
     {
         using var request = CreateRequest(HttpMethod.Get, path);

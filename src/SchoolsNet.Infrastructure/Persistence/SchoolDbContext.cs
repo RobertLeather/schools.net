@@ -17,7 +17,6 @@ using SchoolsNet.Domain.Safeguarding;
 using SchoolsNet.Domain.Tracker;
 using SchoolsNet.Domain.Statutory;
 using SchoolsNet.Domain.Transfers;
-using SchoolsNet.Domain.Website;
 
 namespace SchoolsNet.Infrastructure.Persistence;
 
@@ -110,12 +109,6 @@ public sealed class SchoolDbContext : DbContext
     public DbSet<SefEvidence> SefEvidenceNotes => Set<SefEvidence>();
 
     public DbSet<ExamEntry> ExamEntries => Set<ExamEntry>();
-
-    public DbSet<SchoolWebsite> SchoolWebsites => Set<SchoolWebsite>();
-
-    public DbSet<WebsitePage> WebsitePages => Set<WebsitePage>();
-
-    public DbSet<WebsitePublicationLink> WebsitePublicationLinks => Set<WebsitePublicationLink>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -876,71 +869,6 @@ public sealed class SchoolDbContext : DbContext
             b.Property(x => x.UpdatedAt).IsRequired();
             b.HasIndex(x => new { x.PupilId, x.Qualification, x.Subject, x.Series }).IsUnique();
             b.Ignore(x => x.DomainEvents);
-            b.UsePropertyAccessMode(PropertyAccessMode.Field);
-        });
-
-        modelBuilder.Entity<SchoolWebsite>(b =>
-        {
-            b.ToTable("school_websites");
-            b.HasKey(x => x.Id);
-            b.Property(x => x.Id).ValueGeneratedNever();
-            b.Property(x => x.SchoolName).HasMaxLength(200).IsRequired();
-            b.Property(x => x.Urn).HasMaxLength(16);
-            b.Property(x => x.Phase).HasConversion<int>().IsRequired();
-            b.Property(x => x.Address).HasMaxLength(500);
-            b.Property(x => x.Phone).HasMaxLength(40);
-            b.Property(x => x.Email).HasMaxLength(320);
-            b.Property(x => x.PublicQueryContact).HasMaxLength(200);
-            b.Property(x => x.SencoName).HasMaxLength(200);
-            b.Property(x => x.UpdatedAt).IsRequired();
-            b.Ignore(x => x.DomainEvents);
-            b.Ignore(x => x.Welcome);
-            b.Ignore(x => x.HasPublishedContactDetails);
-            b.HasMany(x => x.Pages)
-                .WithOne()
-                .HasForeignKey(x => x.WebsiteId)
-                .OnDelete(DeleteBehavior.Cascade);
-            b.HasMany(x => x.Links)
-                .WithOne()
-                .HasForeignKey(x => x.WebsiteId)
-                .OnDelete(DeleteBehavior.Cascade);
-            b.Navigation(x => x.Pages).UsePropertyAccessMode(PropertyAccessMode.Field);
-            b.Navigation(x => x.Links).UsePropertyAccessMode(PropertyAccessMode.Field);
-            b.UsePropertyAccessMode(PropertyAccessMode.Field);
-        });
-
-        modelBuilder.Entity<WebsitePage>(b =>
-        {
-            b.ToTable("website_pages");
-            b.HasKey(x => x.Id);
-            b.Property(x => x.Id).ValueGeneratedNever();
-            b.Property(x => x.WebsiteId).IsRequired();
-            b.Property(x => x.ParentPageId);
-            b.Property(x => x.Title).HasMaxLength(200).IsRequired();
-            b.Property(x => x.Slug).HasMaxLength(80).IsRequired();
-            b.HasIndex(x => x.Slug).IsUnique();
-            b.Property(x => x.SortOrder).IsRequired();
-            b.Property(x => x.Kind).HasMaxLength(32).IsRequired();
-            b.Property(x => x.ComplianceItemId).HasMaxLength(64);
-            b.HasIndex(x => x.ComplianceItemId).IsUnique().HasFilter("\"ComplianceItemId\" IS NOT NULL");
-            b.Property(x => x.IsPublished).IsRequired();
-            b.Property(x => x.AudienceYearGroup).HasMaxLength(16);
-            b.Property(x => x.AudienceGroupId);
-            b.Property(x => x.ContentJson).HasColumnType("jsonb").IsRequired();
-            b.Property(x => x.UpdatedAt).IsRequired();
-            b.Ignore(x => x.IsWelcome);
-            b.UsePropertyAccessMode(PropertyAccessMode.Field);
-        });
-
-        modelBuilder.Entity<WebsitePublicationLink>(b =>
-        {
-            b.ToTable("website_publication_links");
-            b.HasKey(x => x.Id);
-            b.Property(x => x.Id).ValueGeneratedNever();
-            b.Property(x => x.WebsiteId).IsRequired();
-            b.Property(x => x.RequirementId).HasMaxLength(64).IsRequired();
-            b.Property(x => x.Url).HasMaxLength(500).IsRequired();
-            b.HasIndex(x => new { x.WebsiteId, x.RequirementId }).IsUnique();
             b.UsePropertyAccessMode(PropertyAccessMode.Field);
         });
     }

@@ -73,7 +73,7 @@ app.MapGet("/session", (
     HttpContext http) =>
 {
     http.Response.Headers.CacheControl = "no-store";
-    var target = WebsiteSessionCookies.SafeLocalPath(redirectUri, "/app");
+    var target = WebsiteSessionCookies.SafeLocalPath(redirectUri, "/mis");
     if (!WebsiteSessionCookies.IsValidSessionId(sid)
         || !WebsiteSessionCookies.TryNormaliseTenant(tenant, out var slug))
     {
@@ -100,7 +100,16 @@ app.MapGet("/session/clear", (string? redirectUri, HttpContext http) =>
     http.Response.Headers.CacheControl = "no-store";
     return Results.LocalRedirect(WebsiteSessionCookies.SafeLocalPath(redirectUri, "/"));
 });
+app.MapGet("/app", (HttpRequest request) => LocalMis(request, "/mis"));
+app.MapGet("/app/{*rest}", (string rest, HttpRequest request) =>
+    LocalMis(request, string.IsNullOrEmpty(rest) ? "/mis" : "/mis/" + rest));
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.Run();
+
+static IResult LocalMis(HttpRequest request, string path)
+{
+    var query = request.QueryString.HasValue ? request.QueryString.Value : string.Empty;
+    return Results.LocalRedirect(path + query);
+}

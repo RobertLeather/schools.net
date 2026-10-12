@@ -348,81 +348,66 @@
   <data name="PupilCount" xml:space="preserve"><value>Ученици</value></data>
   <data name="SelectCandidate" xml:space="preserve"><value>Ученик и предмет</value></data>
   <data name="ProgressStatus" xml:space="preserve"><value>Напредък</value></data>
-  <data name="NavWebsite" xml:space="preserve"><value>Уебсайт на училището</value></data>
-  <data name="WebsiteEditorTitle" xml:space="preserve"><value>Уебсайт на училището</value></data>
-  <data name="WebsitePublicTitle" xml:space="preserve"><value>Уебсайт на училището</value></data>
-  <data name="WebsiteHierarchy" xml:space="preserve"><value>Йерархия на страниците</value></data>
-  <data name="WebsiteNewPage" xml:space="preserve"><value>Нова страница</value></data>
-  <data name="WebsiteDeletePage" xml:space="preserve"><value>Изтриване на страница</value></data>
-  <data name="WebsitePageTitle" xml:space="preserve"><value>Заглавие на страницата</value></data>
-  <data name="WebsiteEditor" xml:space="preserve"><value>Редактор на страница</value></data>
-  <data name="WebsiteTemplates" xml:space="preserve"><value>Шаблони за оформление</value></data>
-  <data name="WebsiteInsert" xml:space="preserve"><value>Вмъкване на съдържание</value></data>
-  <data name="WebsiteToolText" xml:space="preserve"><value>Текст</value></data>
-  <data name="WebsiteToolImage" xml:space="preserve"><value>Изображение</value></data>
-  <data name="WebsiteToolTable" xml:space="preserve"><value>Таблица</value></data>
-  <data name="WebsiteToolCalendar" xml:space="preserve"><value>Календар</value></data>
-  <data name="WebsiteToolEvent" xml:space="preserve"><value>Събитие</value></data>
-  <data name="WebsiteToolPageLink" xml:space="preserve"><value>Връзка към страница</value></data>
-  <data name="WebsiteToolRule" xml:space="preserve"><value>Линия</value></data>
-  <data name="WebsiteToolNotice" xml:space="preserve"><value>Съобщение до родители</value></data>
-  <data name="WebsiteTemplateSingle" xml:space="preserve"><value>Един панел</value></data>
-  <data name="WebsiteTemplate5050" xml:space="preserve"><value>50/50</value></data>
-  <data name="WebsiteTemplate2575" xml:space="preserve"><value>25/75</value></data>
-  <data name="WebsiteTemplate7525" xml:space="preserve"><value>75/25</value></data>
-  <data name="WebsiteTemplateNewspaper" xml:space="preserve"><value>Вестникарски колони</value></data>
-  <data name="WebsiteSelectRow" xml:space="preserve"><value>Изберете ред от оформлението, за да вмъкнете съдържание.</value></data>
-  <data name="WebsiteNoRow" xml:space="preserve"><value>Добавете шаблон, за да започнете тази страница.</value></data>
-  <data name="WebsitePublish" xml:space="preserve"><value>Публикувана</value></data>
-  <data name="WebsiteContact" xml:space="preserve"><value>Данни за контакт</value></data>
-  <data name="WebsiteAddress" xml:space="preserve"><value>Пощенски адрес</value></data>
-  <data name="WebsitePhone" xml:space="preserve"><value>Телефон</value></data>
-  <data name="WebsiteEmail" xml:space="preserve"><value>Имейл</value></data>
-  <data name="WebsiteQueryContact" xml:space="preserve"><value>Лице за запитвания</value></data>
-  <data name="WebsiteSenco" xml:space="preserve"><value>Координатор СОП</value></data>
-  <data name="WebsiteSchoolName" xml:space="preserve"><value>Училище</value></data>
-  <data name="WebsiteUrn" xml:space="preserve"><value>URN</value></data>
-  <data name="WebsiteCompliance" xml:space="preserve"><value>Задължителна информация</value></data>
-  <data name="WebsiteComplianceMet" xml:space="preserve"><value>Публикувана</value></data>
-  <data name="WebsiteComplianceMissing" xml:space="preserve"><value>Все още не е публикувана</value></data>
-  <data name="WebsiteExternalUrl" xml:space="preserve"><value>Външна връзка</value></data>
-  <data name="WebsiteSave" xml:space="preserve"><value>Запазване</value></data>
-  <data name="WebsiteSaved" xml:space="preserve"><value>Запазено.</value></data>
-  <data name="WebsiteEdit" xml:space="preserve"><value>Редактиране</value></data>
-  <data name="WebsiteParentNotices" xml:space="preserve"><value>Съобщения до родители</value></data>
-  <data name="WebsiteAudienceYear" xml:space="preserve"><value>Годишна група</value></data>
-  <data name="WebsiteAudienceClass" xml:space="preserve"><value>Клас</value></data>
-  <data name="WebsiteKindPage" xml:space="preserve"><value>Страница</value></data>
-  <data name="WebsiteKindNotice" xml:space="preserve"><value>Съобщение до родители</value></data>
-  <data name="WebsiteLinkAsSubPage" xml:space="preserve"><value>Връзка като подстраница</value></data>
-  <data name="WebsiteAltText" xml:space="preserve"><value>Алтернативен текст</value></data>
-  <data name="WebsiteImageUrl" xml:space="preserve"><value>Адрес на изображението</value></data>
-  <data name="WebsiteTableHeaders" xml:space="preserve"><value>Заглавия на колони</value></data>
-  <data name="WebsiteEventDate" xml:space="preserve"><value>Дата</value></data>
-  <data name="WebsiteMonth" xml:space="preserve"><value>Месец</value></data>
-  <data name="WebsiteRemove" xml:space="preserve"><value>Премахване</value></data>
-  <data name="WebsiteRemoveRow" xml:space="preserve"><value>Премахване на ред</value></data>
-  <data name="WebsiteStatutoryIntro" xml:space="preserve"><value>Информация, която това училище трябва да публикува.</value></data>
-  <data name="WebsiteEmptyPublic" xml:space="preserve"><value>Тази страница все още няма публикувано съдържание.</value></data>
-  <data name="WebsiteOpenPage" xml:space="preserve"><value>Отваряне</value></data>
-  <data name="WebsiteColumn" xml:space="preserve"><value>Колона</value></data>
-  <data name="WebsiteInsertInto" xml:space="preserve"><value>Вмъкване в колоната</value></data>
-  <data name="DfeContactDetails" xml:space="preserve"><value>Данни за контакт</value></data>
-  <data name="DfeAdmissions" xml:space="preserve"><value>Прием</value></data>
-  <data name="DfeOfsted" xml:space="preserve"><value>Доклади от инспекция</value></data>
-  <data name="DfeResults" xml:space="preserve"><value>Резултати от изпити и оценяване</value></data>
-  <data name="DfePerformanceTables" xml:space="preserve"><value>Таблици за резултати</value></data>
-  <data name="DfeCurriculum" xml:space="preserve"><value>Учебна програма</value></data>
-  <data name="DfeBehaviourPolicy" xml:space="preserve"><value>Правила за поведение</value></data>
-  <data name="DfeComplaints" xml:space="preserve"><value>Процедура за жалби</value></data>
-  <data name="DfePupilPremium" xml:space="preserve"><value>Pupil premium</value></data>
-  <data name="DfePeSportPremium" xml:space="preserve"><value>Средства за физическо възпитание</value></data>
-  <data name="DfeSend" xml:space="preserve"><value>Информация за СОП</value></data>
-  <data name="DfeCareers" xml:space="preserve"><value>Програма за кариерно ориентиране</value></data>
-  <data name="DfeEquality" xml:space="preserve"><value>Цели за равенство</value></data>
-  <data name="DfeGovernors" xml:space="preserve"><value>Информация за училищното настоятелство</value></data>
-  <data name="DfeCharging" xml:space="preserve"><value>Такси и освобождаване</value></data>
-  <data name="DfeValuesEthos" xml:space="preserve"><value>Ценности и етос</value></data>
-  <data name="DfeFinancial" xml:space="preserve"><value>Финансова информация</value></data>
-  <data name="DfePaperCopies" xml:space="preserve"><value>Хартиени копия</value></data>
+  <data name="SchoolName" xml:space="preserve"><value>Училище Демо</value></data>
+  <data name="SchoolTagline" xml:space="preserve"><value>Принадлежност, учене и успех заедно</value></data>
+  <data name="MottoCare" xml:space="preserve"><value>Грижа</value></data>
+  <data name="MottoLearn" xml:space="preserve"><value>Учене</value></data>
+  <data name="MottoAchieve" xml:space="preserve"><value>Постижение</value></data>
+  <data name="NoticeTitle" xml:space="preserve"><value>Училищно съобщение</value></data>
+  <data name="NoticeBody" xml:space="preserve"><value>Методически ден в петък. Училището е затворено за ученици. Извънучилищната грижа също не работи.</value></data>
+  <data name="DismissNotice" xml:space="preserve"><value>Затвори съобщението</value></data>
+  <data name="QuickLinks" xml:space="preserve"><value>Бързи връзки</value></data>
+  <data name="QuickLetters" xml:space="preserve"><value>Писма</value></data>
+  <data name="QuickTermDates" xml:space="preserve"><value>Учебни срокове</value></data>
+  <data name="QuickDiary" xml:space="preserve"><value>Дати в дневника</value></data>
+  <data name="QuickContact" xml:space="preserve"><value>Връзка с нас</value></data>
+  <data name="WelcomeHeading" xml:space="preserve"><value>Приветствие от директора</value></data>
+  <data name="WelcomeLead" xml:space="preserve"><value>Добре дошли в Училище Демо — общност, в която всяко дете принадлежи, учи и успява заедно с другите.</value></data>
+  <data name="WelcomeBody" xml:space="preserve"><value>Ние сме основно училище с по два паралелки и детска градина. Екипът, семействата и управителният съвет работят заедно, за да подготвят учениците за следващия етап.</value></data>
+  <data name="HeadName" xml:space="preserve"><value>А. Пател</value></data>
+  <data name="HeadRole" xml:space="preserve"><value>Директор</value></data>
+  <data name="LatestNews" xml:space="preserve"><value>Последни новини</value></data>
+  <data name="NewsFilterLabel" xml:space="preserve"><value>Филтриране на новините</value></data>
+  <data name="NewsAll" xml:space="preserve"><value>Всички</value></data>
+  <data name="NewsLetters" xml:space="preserve"><value>Писма</value></data>
+  <data name="NewsEvents" xml:space="preserve"><value>Събития</value></data>
+  <data name="NewsCelebrations" xml:space="preserve"><value>Тържества</value></data>
+  <data name="News1Title" xml:space="preserve"><value>Есенните писма са вече онлайн</value></data>
+  <data name="News1Summary" xml:space="preserve"><value>Класни писма, декларации и новото разписание на клубовете са в раздела с писма.</value></data>
+  <data name="News2Title" xml:space="preserve"><value>Празникът на реколтата изпълни залата</value></data>
+  <data name="News2Summary" xml:space="preserve"><value>Семействата се присъединиха с песни, четения и дарения за местната хранителна банка.</value></data>
+  <data name="News3Title" xml:space="preserve"><value>Отворена вечер за бъдещи семейства</value></data>
+  <data name="News3Summary" xml:space="preserve"><value>Разгледайте училището, срещнете учителите и чуйте учениците посланици.</value></data>
+  <data name="News4Title" xml:space="preserve"><value>Спортният календар е публикуван</value></data>
+  <data name="News4Summary" xml:space="preserve"><value>Датите за футбол, нетбол и крос за този полусрок са в дневника.</value></data>
+  <data name="NoMatchingNews" xml:space="preserve"><value>Все още няма новини в тази категория.</value></data>
+  <data name="SchoolEvents" xml:space="preserve"><value>Училищни събития</value></data>
+  <data name="EventOpenEvening" xml:space="preserve"><value>Отворена вечер</value></data>
+  <data name="EventParentsEvening" xml:space="preserve"><value>Родителска среща</value></data>
+  <data name="EventSportsDay" xml:space="preserve"><value>Спортен ден</value></data>
+  <data name="EventMusicConcert" xml:space="preserve"><value>Пролетен концерт</value></data>
+  <data name="EventToday" xml:space="preserve"><value>Днес</value></data>
+  <data name="EventTomorrow" xml:space="preserve"><value>Утре</value></data>
+  <data name="EventInDays" xml:space="preserve"><value>След {0} дни</value></data>
+  <data name="RecommendedLinks" xml:space="preserve"><value>Препоръчани връзки</value></data>
+  <data name="LinkOfsted" xml:space="preserve"><value>Доклад на Ofsted</value></data>
+  <data name="LinkPolicies" xml:space="preserve"><value>Политики</value></data>
+  <data name="LinkCalendar" xml:space="preserve"><value>Училищен календар</value></data>
+  <data name="LinkProspectus" xml:space="preserve"><value>Проспект</value></data>
+  <data name="LinkSafeguarding" xml:space="preserve"><value>Закрила</value></data>
+  <data name="GetInTouch" xml:space="preserve"><value>Връзка с нас</value></data>
+  <data name="SchoolAddress" xml:space="preserve"><value>Училище Демо, High Street, Example Town, M28 1AA</value></data>
+  <data name="SchoolPhone" xml:space="preserve"><value>0161 000 0000</value></data>
+  <data name="SchoolEmail" xml:space="preserve"><value>office@demoschool.example</value></data>
+  <data name="SchoolHours" xml:space="preserve"><value>Работно време на канцеларията: 8:00–16:30, понеделник–петък</value></data>
+  <data name="TermDatesHeading" xml:space="preserve"><value>Учебни срокове</value></data>
+  <data name="TermStarts" xml:space="preserve"><value>Начало</value></data>
+  <data name="TermEnds" xml:space="preserve"><value>Край</value></data>
+  <data name="FooterSafeguarding" xml:space="preserve"><value>При притеснение за закрила се свържете с канцеларията или с определения координатор по закрила.</value></data>
+  <data name="FooterPrivacy" xml:space="preserve"><value>Поверителност</value></data>
+  <data name="FooterAccessibility" xml:space="preserve"><value>Достъпност</value></data>
+  <data name="HeroImageAlt" xml:space="preserve"><value>Тухлена сграда на Училище Демо и празен двор</value></data>
+  <data name="LibraryImageAlt" xml:space="preserve"><value>Слънчева училищна библиотека с рафтове и маси за четене</value></data>
+  <data name="FieldImageAlt" xml:space="preserve"><value>Училищно игрище с футболни врати</value></data>
+  <data name="HallImageAlt" xml:space="preserve"><value>Училищна зала със сцена и наредени столове</value></data>
 </root>

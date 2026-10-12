@@ -9,10 +9,10 @@ public sealed class OidcStartUrlTests
     public void Build_includes_idp_tenant_and_return_path()
     {
         var idpId = Guid.Parse("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
-        var url = OidcStartUrl.Build("http://localhost:8080/", idpId, "oak", "/app/pupils");
+        var url = OidcStartUrl.Build("http://localhost:8080/", idpId, "oak", "/mis/pupils");
 
         Assert.Equal(
-            "http://localhost:8080/api/v1/auth/oidc/start?idpId=aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee&tenant=oak&returnPath=%2Fapp%2Fpupils",
+            "http://localhost:8080/api/v1/auth/oidc/start?idpId=aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee&tenant=oak&returnPath=%2Fmis%2Fpupils",
             url);
     }
 

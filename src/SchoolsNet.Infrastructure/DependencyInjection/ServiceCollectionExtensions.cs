@@ -89,7 +89,6 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAnalyticsInterventionRepository, AnalyticsInterventionRepository>();
         services.AddScoped<ISefEvidenceRepository, SefEvidenceRepository>();
         services.AddScoped<IExamEntryRepository, ExamEntryRepository>();
-        services.AddScoped<ISchoolWebsiteRepository, SchoolWebsiteRepository>();
         services.AddScoped<IMatSchoolSnapshotReader, MatSchoolSnapshotReader>();
         services.AddScoped<IMatTrackerSnapshotReader, MatTrackerSnapshotReader>();
         services.AddScoped<IModuleRepository, ModuleRepository>();

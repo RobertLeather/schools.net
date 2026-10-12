@@ -90,13 +90,13 @@ public sealed class TrackerHandlerTests
             .HandleAsync(new GetRoleHomeQuery());
         Assert.True(teacher.Succeeded);
         Assert.Equal(RoleViews.Teacher, teacher.Value!.RoleView);
-        Assert.Contains(teacher.Value.Links, l => l.Href == "/app/tracker");
+        Assert.Contains(teacher.Value.Links, l => l.Href == "/mis/tracker");
 
         var sbm = await HomeHandler(oak, User(RoleNames.SchoolBusinessManager), ResolvedTenant())
             .HandleAsync(new GetRoleHomeQuery());
         Assert.True(sbm.Succeeded);
         Assert.Equal(RoleViews.Sbm, sbm.Value!.RoleView);
-        Assert.Contains(sbm.Value.Links, l => l.Href == "/app/returns");
+        Assert.Contains(sbm.Value.Links, l => l.Href == "/mis/returns");
 
         var slt = await HomeHandler(oak, User(RoleNames.Headteacher), ResolvedTenant())
             .HandleAsync(new GetRoleHomeQuery());

@@ -348,81 +348,66 @@
   <data name="PupilCount" xml:space="preserve"><value>Alumnado</value></data>
   <data name="SelectCandidate" xml:space="preserve"><value>Alumno y materia</value></data>
   <data name="ProgressStatus" xml:space="preserve"><value>Progreso</value></data>
-  <data name="NavWebsite" xml:space="preserve"><value>Sitio web del colegio</value></data>
-  <data name="WebsiteEditorTitle" xml:space="preserve"><value>Sitio web del colegio</value></data>
-  <data name="WebsitePublicTitle" xml:space="preserve"><value>Sitio web del colegio</value></data>
-  <data name="WebsiteHierarchy" xml:space="preserve"><value>Jerarquía de páginas</value></data>
-  <data name="WebsiteNewPage" xml:space="preserve"><value>Nueva página</value></data>
-  <data name="WebsiteDeletePage" xml:space="preserve"><value>Eliminar página</value></data>
-  <data name="WebsitePageTitle" xml:space="preserve"><value>Título de la página</value></data>
-  <data name="WebsiteEditor" xml:space="preserve"><value>Editor de página</value></data>
-  <data name="WebsiteTemplates" xml:space="preserve"><value>Plantillas de diseño</value></data>
-  <data name="WebsiteInsert" xml:space="preserve"><value>Insertar contenido</value></data>
-  <data name="WebsiteToolText" xml:space="preserve"><value>Texto</value></data>
-  <data name="WebsiteToolImage" xml:space="preserve"><value>Imagen</value></data>
-  <data name="WebsiteToolTable" xml:space="preserve"><value>Tabla</value></data>
-  <data name="WebsiteToolCalendar" xml:space="preserve"><value>Calendario</value></data>
-  <data name="WebsiteToolEvent" xml:space="preserve"><value>Evento</value></data>
-  <data name="WebsiteToolPageLink" xml:space="preserve"><value>Enlace a página</value></data>
-  <data name="WebsiteToolRule" xml:space="preserve"><value>Línea</value></data>
-  <data name="WebsiteToolNotice" xml:space="preserve"><value>Aviso a familias</value></data>
-  <data name="WebsiteTemplateSingle" xml:space="preserve"><value>Panel único</value></data>
-  <data name="WebsiteTemplate5050" xml:space="preserve"><value>50/50</value></data>
-  <data name="WebsiteTemplate2575" xml:space="preserve"><value>25/75</value></data>
-  <data name="WebsiteTemplate7525" xml:space="preserve"><value>75/25</value></data>
-  <data name="WebsiteTemplateNewspaper" xml:space="preserve"><value>Columnas de periódico</value></data>
-  <data name="WebsiteSelectRow" xml:space="preserve"><value>Seleccione una fila de diseño para insertar contenido.</value></data>
-  <data name="WebsiteNoRow" xml:space="preserve"><value>Añada una plantilla de diseño para empezar esta página.</value></data>
-  <data name="WebsitePublish" xml:space="preserve"><value>Publicada</value></data>
-  <data name="WebsiteContact" xml:space="preserve"><value>Datos de contacto</value></data>
-  <data name="WebsiteAddress" xml:space="preserve"><value>Dirección postal</value></data>
-  <data name="WebsitePhone" xml:space="preserve"><value>Teléfono</value></data>
-  <data name="WebsiteEmail" xml:space="preserve"><value>Correo electrónico</value></data>
-  <data name="WebsiteQueryContact" xml:space="preserve"><value>Contacto para consultas</value></data>
-  <data name="WebsiteSenco" xml:space="preserve"><value>Coordinación de NEE</value></data>
-  <data name="WebsiteSchoolName" xml:space="preserve"><value>Colegio</value></data>
-  <data name="WebsiteUrn" xml:space="preserve"><value>URN</value></data>
-  <data name="WebsiteCompliance" xml:space="preserve"><value>Información obligatoria</value></data>
-  <data name="WebsiteComplianceMet" xml:space="preserve"><value>Publicada</value></data>
-  <data name="WebsiteComplianceMissing" xml:space="preserve"><value>Aún no publicada</value></data>
-  <data name="WebsiteExternalUrl" xml:space="preserve"><value>Enlace externo</value></data>
-  <data name="WebsiteSave" xml:space="preserve"><value>Guardar</value></data>
-  <data name="WebsiteSaved" xml:space="preserve"><value>Guardado.</value></data>
-  <data name="WebsiteEdit" xml:space="preserve"><value>Editar</value></data>
-  <data name="WebsiteParentNotices" xml:space="preserve"><value>Avisos a familias</value></data>
-  <data name="WebsiteAudienceYear" xml:space="preserve"><value>Curso</value></data>
-  <data name="WebsiteAudienceClass" xml:space="preserve"><value>Clase</value></data>
-  <data name="WebsiteKindPage" xml:space="preserve"><value>Página</value></data>
-  <data name="WebsiteKindNotice" xml:space="preserve"><value>Aviso a familias</value></data>
-  <data name="WebsiteLinkAsSubPage" xml:space="preserve"><value>Enlazar como subpágina</value></data>
-  <data name="WebsiteAltText" xml:space="preserve"><value>Texto alternativo</value></data>
-  <data name="WebsiteImageUrl" xml:space="preserve"><value>Dirección de la imagen</value></data>
-  <data name="WebsiteTableHeaders" xml:space="preserve"><value>Encabezados de columna</value></data>
-  <data name="WebsiteEventDate" xml:space="preserve"><value>Fecha</value></data>
-  <data name="WebsiteMonth" xml:space="preserve"><value>Mes</value></data>
-  <data name="WebsiteRemove" xml:space="preserve"><value>Quitar</value></data>
-  <data name="WebsiteRemoveRow" xml:space="preserve"><value>Quitar fila</value></data>
-  <data name="WebsiteStatutoryIntro" xml:space="preserve"><value>Información que este colegio debe publicar.</value></data>
-  <data name="WebsiteEmptyPublic" xml:space="preserve"><value>Esta página aún no tiene contenido publicado.</value></data>
-  <data name="WebsiteOpenPage" xml:space="preserve"><value>Abrir</value></data>
-  <data name="WebsiteColumn" xml:space="preserve"><value>Columna</value></data>
-  <data name="WebsiteInsertInto" xml:space="preserve"><value>Insertar en la columna</value></data>
-  <data name="DfeContactDetails" xml:space="preserve"><value>Datos de contacto</value></data>
-  <data name="DfeAdmissions" xml:space="preserve"><value>Admisiones</value></data>
-  <data name="DfeOfsted" xml:space="preserve"><value>Informes de inspección</value></data>
-  <data name="DfeResults" xml:space="preserve"><value>Resultados de exámenes y evaluación</value></data>
-  <data name="DfePerformanceTables" xml:space="preserve"><value>Tablas de rendimiento</value></data>
-  <data name="DfeCurriculum" xml:space="preserve"><value>Currículo</value></data>
-  <data name="DfeBehaviourPolicy" xml:space="preserve"><value>Política de conducta</value></data>
-  <data name="DfeComplaints" xml:space="preserve"><value>Procedimiento de quejas</value></data>
-  <data name="DfePupilPremium" xml:space="preserve"><value>Pupil premium</value></data>
-  <data name="DfePeSportPremium" xml:space="preserve"><value>Prima de educación física</value></data>
-  <data name="DfeSend" xml:space="preserve"><value>Información de NEE</value></data>
-  <data name="DfeCareers" xml:space="preserve"><value>Programa de orientación</value></data>
-  <data name="DfeEquality" xml:space="preserve"><value>Objetivos de igualdad</value></data>
-  <data name="DfeGovernors" xml:space="preserve"><value>Información del consejo escolar</value></data>
-  <data name="DfeCharging" xml:space="preserve"><value>Cobros y exenciones</value></data>
-  <data name="DfeValuesEthos" xml:space="preserve"><value>Valores y ethos</value></data>
-  <data name="DfeFinancial" xml:space="preserve"><value>Información financiera</value></data>
-  <data name="DfePaperCopies" xml:space="preserve"><value>Copias en papel</value></data>
+  <data name="SchoolName" xml:space="preserve"><value>Escuela Demo</value></data>
+  <data name="SchoolTagline" xml:space="preserve"><value>Pertenecer, aprender y triunfar juntos</value></data>
+  <data name="MottoCare" xml:space="preserve"><value>Cuidar</value></data>
+  <data name="MottoLearn" xml:space="preserve"><value>Aprender</value></data>
+  <data name="MottoAchieve" xml:space="preserve"><value>Lograr</value></data>
+  <data name="NoticeTitle" xml:space="preserve"><value>Aviso del centro</value></data>
+  <data name="NoticeBody" xml:space="preserve"><value>Jornada de formación el viernes. El centro permanece cerrado al alumnado. El servicio extraescolar también está cerrado.</value></data>
+  <data name="DismissNotice" xml:space="preserve"><value>Cerrar aviso</value></data>
+  <data name="QuickLinks" xml:space="preserve"><value>Enlaces rápidos</value></data>
+  <data name="QuickLetters" xml:space="preserve"><value>Cartas</value></data>
+  <data name="QuickTermDates" xml:space="preserve"><value>Fechas del trimestre</value></data>
+  <data name="QuickDiary" xml:space="preserve"><value>Agenda</value></data>
+  <data name="QuickContact" xml:space="preserve"><value>Contacto</value></data>
+  <data name="WelcomeHeading" xml:space="preserve"><value>Bienvenida de la dirección</value></data>
+  <data name="WelcomeLead" xml:space="preserve"><value>Bienvenido a Escuela Demo, una comunidad donde cada niño pertenece, aprende y triunfa junto a los demás.</value></data>
+  <data name="WelcomeBody" xml:space="preserve"><value>Somos un centro de primaria de dos líneas con escuela infantil. El personal, las familias y el consejo trabajan juntos para que el alumnado salga preparado para la siguiente etapa.</value></data>
+  <data name="HeadName" xml:space="preserve"><value>A. Patel</value></data>
+  <data name="HeadRole" xml:space="preserve"><value>Directora</value></data>
+  <data name="LatestNews" xml:space="preserve"><value>Últimas noticias</value></data>
+  <data name="NewsFilterLabel" xml:space="preserve"><value>Filtrar noticias</value></data>
+  <data name="NewsAll" xml:space="preserve"><value>Todas</value></data>
+  <data name="NewsLetters" xml:space="preserve"><value>Cartas</value></data>
+  <data name="NewsEvents" xml:space="preserve"><value>Eventos</value></data>
+  <data name="NewsCelebrations" xml:space="preserve"><value>Celebraciones</value></data>
+  <data name="News1Title" xml:space="preserve"><value>Las cartas del otoño ya están en línea</value></data>
+  <data name="News1Summary" xml:space="preserve"><value>Las cartas de clase, las autorizaciones y el horario de clubes están en la sección de cartas.</value></data>
+  <data name="News2Title" xml:space="preserve"><value>El acto de la cosecha llena el salón</value></data>
+  <data name="News2Summary" xml:space="preserve"><value>Las familias nos acompañaron con canciones, lecturas y donativos para el banco de alimentos.</value></data>
+  <data name="News3Title" xml:space="preserve"><value>Jornada de puertas abiertas para familias</value></data>
+  <data name="News3Summary" xml:space="preserve"><value>Recorra el centro, conozca al profesorado y escuche a nuestro alumnado embajador.</value></data>
+  <data name="News4Title" xml:space="preserve"><value>Calendario deportivo publicado</value></data>
+  <data name="News4Summary" xml:space="preserve"><value>Las fechas de fútbol, netball y campo a través de este trimestre están en la agenda.</value></data>
+  <data name="NoMatchingNews" xml:space="preserve"><value>Aún no hay noticias en esta categoría.</value></data>
+  <data name="SchoolEvents" xml:space="preserve"><value>Eventos del centro</value></data>
+  <data name="EventOpenEvening" xml:space="preserve"><value>Puertas abiertas</value></data>
+  <data name="EventParentsEvening" xml:space="preserve"><value>Reunión de familias</value></data>
+  <data name="EventSportsDay" xml:space="preserve"><value>Jornada deportiva</value></data>
+  <data name="EventMusicConcert" xml:space="preserve"><value>Concierto de primavera</value></data>
+  <data name="EventToday" xml:space="preserve"><value>Hoy</value></data>
+  <data name="EventTomorrow" xml:space="preserve"><value>Mañana</value></data>
+  <data name="EventInDays" xml:space="preserve"><value>En {0} días</value></data>
+  <data name="RecommendedLinks" xml:space="preserve"><value>Enlaces recomendados</value></data>
+  <data name="LinkOfsted" xml:space="preserve"><value>Informe Ofsted</value></data>
+  <data name="LinkPolicies" xml:space="preserve"><value>Políticas</value></data>
+  <data name="LinkCalendar" xml:space="preserve"><value>Calendario escolar</value></data>
+  <data name="LinkProspectus" xml:space="preserve"><value>Folleto</value></data>
+  <data name="LinkSafeguarding" xml:space="preserve"><value>Protección</value></data>
+  <data name="GetInTouch" xml:space="preserve"><value>Contacto</value></data>
+  <data name="SchoolAddress" xml:space="preserve"><value>Escuela Demo, High Street, Example Town, M28 1AA</value></data>
+  <data name="SchoolPhone" xml:space="preserve"><value>0161 000 0000</value></data>
+  <data name="SchoolEmail" xml:space="preserve"><value>office@demoschool.example</value></data>
+  <data name="SchoolHours" xml:space="preserve"><value>Horario de secretaría: 8:00–16:30, de lunes a viernes</value></data>
+  <data name="TermDatesHeading" xml:space="preserve"><value>Fechas del trimestre</value></data>
+  <data name="TermStarts" xml:space="preserve"><value>Inicio</value></data>
+  <data name="TermEnds" xml:space="preserve"><value>Fin</value></data>
+  <data name="FooterSafeguarding" xml:space="preserve"><value>Si tiene una preocupación de protección, contacte con secretaría o con el coordinador de salvaguarda.</value></data>
+  <data name="FooterPrivacy" xml:space="preserve"><value>Privacidad</value></data>
+  <data name="FooterAccessibility" xml:space="preserve"><value>Accesibilidad</value></data>
+  <data name="HeroImageAlt" xml:space="preserve"><value>Edificio de ladrillo rojo de Escuela Demo y patio vacío</value></data>
+  <data name="LibraryImageAlt" xml:space="preserve"><value>Biblioteca escolar soleada con estanterías y mesas de lectura</value></data>
+  <data name="FieldImageAlt" xml:space="preserve"><value>Campo de deportes del centro con porterías de fútbol</value></data>
+  <data name="HallImageAlt" xml:space="preserve"><value>Salón de actos del centro con escenario y sillas apiladas</value></data>
 </root>

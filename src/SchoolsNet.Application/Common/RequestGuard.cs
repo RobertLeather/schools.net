@@ -226,44 +226,6 @@ internal static class RequestGuard
         return null;
     }
 
-    public static async Task<Result?> WebsiteAsync(
-        ICurrentTenant tenant,
-        ICurrentUser user,
-        IModuleRepository modules,
-        CancellationToken cancellationToken)
-    {
-        var ready = Ready(tenant, user);
-        if (ready is not null)
-        {
-            return ready;
-        }
-
-        if (!await modules.IsEnabledAsync(ModuleRegistration.SchoolWebsite, cancellationToken))
-        {
-            return Result.Failure(AppErrorCodes.Forbidden, "School website module is not enabled.");
-        }
-
-        return null;
-    }
-
-    public static async Task<Result?> PublicWebsiteAsync(
-        ICurrentTenant tenant,
-        IModuleRepository modules,
-        CancellationToken cancellationToken)
-    {
-        if (!tenant.IsResolved)
-        {
-            return Result.Failure(AppErrorCodes.TenantNotResolved, "Tenant is not resolved.");
-        }
-
-        if (!await modules.IsEnabledAsync(ModuleRegistration.SchoolWebsite, cancellationToken))
-        {
-            return Result.Failure(AppErrorCodes.Forbidden, "School website module is not enabled.");
-        }
-
-        return null;
-    }
-
     public static Result? Ready(ICurrentTenant tenant, ICurrentUser user)
     {
         if (!tenant.IsResolved)

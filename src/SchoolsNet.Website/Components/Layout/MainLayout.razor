@@ -12,9 +12,9 @@
 
 <a class="skip-link" href="#main-content">@L["SkipToContent"]</a>
 
-<div class="app-shell @(ChromeOnly ? "app-shell--editor" : null)" @onkeydown="OnShellKeyDown">
+<div class="app-shell @(HideSidebar ? "app-shell--no-nav" : null) @(IsPublicHome ? "app-shell--public" : null)" @onkeydown="OnShellKeyDown">
     <header class="app-header">
-        @if (!ChromeOnly)
+        @if (!HideSidebar)
         {
             <button type="button"
                     class="app-menu-toggle"
@@ -22,16 +22,20 @@
                     aria-controls="app-sidebar"
                     @onclick="ToggleNav"
                     @onclick:stopPropagation="true">
-            <span class="app-menu-toggle__icon" aria-hidden="true"></span>
-            <span class="visually-hidden">@(navOpen ? L["CloseMenu"] : L["OpenMenu"])</span>
+                <span class="app-menu-toggle__icon" aria-hidden="true"></span>
+                <span class="visually-hidden">@(navOpen ? L["CloseMenu"] : L["OpenMenu"])</span>
             </button>
         }
-        <a class="app-brand" href="/" aria-label="@L["AppTitle"]">
-            <span class="app-logo" aria-hidden="true">S</span>
-            <span class="app-title">schools.net</span>
+        <a class="app-brand" href="/" aria-label="@L["SchoolName"]">
+            <span class="app-logo app-logo--school" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="22" height="22" focusable="false">
+                    <path fill="currentColor" fill-rule="evenodd" d="M16 1.2 22 7h-2.6v5.2h-6.8V7H10L16 1.2Zm-1.5 7.6a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0ZM2.2 15.1 16 7.2l13.8 7.9v2.1H2.2v-2.1ZM5 17.2h22v12.6h-7.4v-7.2h-7.2v7.2H5V17.2Zm3.2 2h4.4v3.4H8.2V19.2Zm12.2 0h4.4v3.4h-4.4V19.2Z"/>
+                </svg>
+            </span>
+            <span class="app-title">@L["SchoolName"]</span>
         </a>
         <div class="app-header__end">
-            @if (!string.IsNullOrEmpty(Session.TenantSlug))
+            @if (!IsPublicHome && !string.IsNullOrEmpty(Session.TenantSlug))
             {
                 <span class="tenant-chip">@Session.TenantSlug</span>
             }
@@ -68,12 +72,12 @@
         </div>
     </header>
 
-    @if (!ChromeOnly && navOpen)
+    @if (!HideSidebar && navOpen)
     {
         <div class="app-sidebar-backdrop" @onclick="CloseNav"></div>
     }
 
-    @if (!ChromeOnly)
+    @if (!HideSidebar)
     {
     <aside id="app-sidebar"
            class="app-sidebar @(navOpen ? "app-sidebar--open" : null) @(navCollapsed ? "app-sidebar--collapsed" : null)">
@@ -97,25 +101,25 @@
         </button>
 
         <nav class="app-nav" aria-label="@L["MainNavigation"]">
-            <NavLink class="app-nav__link" href="/" Match="NavLinkMatch.All" title="@L["NavHome"]">
+            <NavLink class="app-nav__link" href="/mis" Match="NavLinkMatch.All" title="@L["NavHome"]">
                 <span class="app-nav__icon" aria-hidden="true">
                     <FluentIcon Icon="@(Icons.Regular.Size20.Home)" Color="Color.Custom" CustomColor="currentColor" />
                 </span>
                 <span class="app-sidebar-label">@L["NavHome"]</span>
             </NavLink>
-            <NavLink class="app-nav__link" href="/app/pupils" title="@L["NavPupils"]">
+            <NavLink class="app-nav__link" href="/mis/pupils" title="@L["NavPupils"]">
                 <span class="app-nav__icon" aria-hidden="true">
                     <FluentIcon Icon="@(Icons.Regular.Size20.People)" Color="Color.Custom" CustomColor="currentColor" />
                 </span>
                 <span class="app-sidebar-label">@L["NavPupils"]</span>
             </NavLink>
-            <NavLink class="app-nav__link" href="/app/contacts" title="@L["NavContacts"]">
+            <NavLink class="app-nav__link" href="/mis/contacts" title="@L["NavContacts"]">
                 <span class="app-nav__icon" aria-hidden="true">
                     <FluentIcon Icon="@(Icons.Regular.Size20.ContactCard)" Color="Color.Custom" CustomColor="currentColor" />
                 </span>
                 <span class="app-sidebar-label">@L["NavContacts"]</span>
             </NavLink>
-            <NavLink class="app-nav__link" href="/app/staff" title="@L["NavStaff"]">
+            <NavLink class="app-nav__link" href="/mis/staff" title="@L["NavStaff"]">
                 <span class="app-nav__icon" aria-hidden="true">
                     <FluentIcon Icon="@(Icons.Regular.Size20.Person)" Color="Color.Custom" CustomColor="currentColor" />
                 </span>
@@ -123,7 +127,7 @@
             </NavLink>
             @if (ShowModule(ModuleRegistration.Attendance))
             {
-                <NavLink class="app-nav__link" href="/app/attendance" title="@L["NavAttendance"]">
+                <NavLink class="app-nav__link" href="/mis/attendance" title="@L["NavAttendance"]">
                     <span class="app-nav__icon" aria-hidden="true">
                         <FluentIcon Icon="@(Icons.Regular.Size20.CalendarLtr)" Color="Color.Custom" CustomColor="currentColor" />
                     </span>
@@ -132,7 +136,7 @@
             }
             @if (ShowModule(ModuleRegistration.Behaviour))
             {
-                <NavLink class="app-nav__link" href="/app/behaviour" title="@L["NavBehaviour"]">
+                <NavLink class="app-nav__link" href="/mis/behaviour" title="@L["NavBehaviour"]">
                     <span class="app-nav__icon" aria-hidden="true">
                         <FluentIcon Icon="@(Icons.Regular.Size20.Alert)" Color="Color.Custom" CustomColor="currentColor" />
                     </span>
@@ -141,7 +145,7 @@
             }
             @if (ShowModule(ModuleRegistration.Meals))
             {
-                <NavLink class="app-nav__link" href="/app/meals" title="@L["NavMeals"]">
+                <NavLink class="app-nav__link" href="/mis/meals" title="@L["NavMeals"]">
                     <span class="app-nav__icon" aria-hidden="true">
                         <FluentIcon Icon="@(Icons.Regular.Size20.Food)" Color="Color.Custom" CustomColor="currentColor" />
                     </span>
@@ -150,7 +154,7 @@
             }
             @if (ShowModule(ModuleRegistration.Census))
             {
-                <NavLink class="app-nav__link" href="/app/returns" title="@L["NavReturns"]">
+                <NavLink class="app-nav__link" href="/mis/returns" title="@L["NavReturns"]">
                     <span class="app-nav__icon" aria-hidden="true">
                         <FluentIcon Icon="@(Icons.Regular.Size20.Document)" Color="Color.Custom" CustomColor="currentColor" />
                     </span>
@@ -159,7 +163,7 @@
             }
             @if (ShowModule(ModuleRegistration.Assessments))
             {
-                <NavLink class="app-nav__link" href="/app/assessments" title="@L["NavAssessments"]">
+                <NavLink class="app-nav__link" href="/mis/assessments" title="@L["NavAssessments"]">
                     <span class="app-nav__icon" aria-hidden="true">
                         <FluentIcon Icon="@(Icons.Regular.Size20.Clipboard)" Color="Color.Custom" CustomColor="currentColor" />
                     </span>
@@ -168,7 +172,7 @@
             }
             @if (ShowModule(ModuleRegistration.Transfers))
             {
-                <NavLink class="app-nav__link" href="/app/transfers" title="@L["NavTransfers"]">
+                <NavLink class="app-nav__link" href="/mis/transfers" title="@L["NavTransfers"]">
                     <span class="app-nav__icon" aria-hidden="true">
                         <FluentIcon Icon="@(Icons.Regular.Size20.ArrowSwap)" Color="Color.Custom" CustomColor="currentColor" />
                     </span>
@@ -177,7 +181,7 @@
             }
             @if (ShowModule(ModuleRegistration.Reporting))
             {
-                <NavLink class="app-nav__link" href="/app/reports" title="@L["NavReports"]">
+                <NavLink class="app-nav__link" href="/mis/reports" title="@L["NavReports"]">
                     <span class="app-nav__icon" aria-hidden="true">
                         <FluentIcon Icon="@(Icons.Regular.Size20.DataBarVertical)" Color="Color.Custom" CustomColor="currentColor" />
                     </span>
@@ -186,7 +190,7 @@
             }
             @if (ShowModule(ModuleRegistration.PassTracker))
             {
-                <NavLink class="app-nav__link" href="/app/tracker" title="@L["NavTracker"]">
+                <NavLink class="app-nav__link" href="/mis/tracker" title="@L["NavTracker"]">
                     <span class="app-nav__icon" aria-hidden="true">
                         <FluentIcon Icon="@(Icons.Regular.Size20.ClipboardBulletList)" Color="Color.Custom" CustomColor="currentColor" />
                     </span>
@@ -195,7 +199,7 @@
             }
             @if (ShowModule(ModuleRegistration.PassAnalytics))
             {
-                <NavLink class="app-nav__link" href="/app/analytics" title="@L["NavAnalytics"]">
+                <NavLink class="app-nav__link" href="/mis/analytics" title="@L["NavAnalytics"]">
                     <span class="app-nav__icon" aria-hidden="true">
                         <FluentIcon Icon="@(Icons.Regular.Size20.DataTrending)" Color="Color.Custom" CustomColor="currentColor" />
                     </span>
@@ -204,7 +208,7 @@
             }
             @if (ShowModule(ModuleRegistration.PupilProgress))
             {
-                <NavLink class="app-nav__link" href="/app/progress" title="@L["NavProgress"]">
+                <NavLink class="app-nav__link" href="/mis/progress" title="@L["NavProgress"]">
                     <span class="app-nav__icon" aria-hidden="true">
                         <FluentIcon Icon="@(Icons.Regular.Size20.Book)" Color="Color.Custom" CustomColor="currentColor" />
                     </span>
@@ -213,23 +217,14 @@
             }
             @if (ShowModule(ModuleRegistration.Exams))
             {
-                <NavLink class="app-nav__link" href="/app/exams" title="@L["NavExams"]">
+                <NavLink class="app-nav__link" href="/mis/exams" title="@L["NavExams"]">
                     <span class="app-nav__icon" aria-hidden="true">
                         <FluentIcon Icon="@(Icons.Regular.Size20.HatGraduation)" Color="Color.Custom" CustomColor="currentColor" />
                     </span>
                     <span class="app-sidebar-label">@L["NavExams"]</span>
                 </NavLink>
             }
-            @if (ShowModule(ModuleRegistration.SchoolWebsite))
-            {
-                <NavLink class="app-nav__link" href="/app/website" title="@L["NavWebsite"]">
-                    <span class="app-nav__icon" aria-hidden="true">
-                        <FluentIcon Icon="@(Icons.Regular.Size20.Globe)" Color="Color.Custom" CustomColor="currentColor" />
-                    </span>
-                    <span class="app-sidebar-label">@L["NavWebsite"]</span>
-                </NavLink>
-            }
-            <NavLink class="app-nav__link" href="/app/settings" title="@L["NavSettings"]">
+            <NavLink class="app-nav__link" href="/mis/settings" title="@L["NavSettings"]">
                 <span class="app-nav__icon" aria-hidden="true">
                     <FluentIcon Icon="@(Icons.Regular.Size20.Settings)" Color="Color.Custom" CustomColor="currentColor" />
                 </span>
@@ -239,7 +234,7 @@
     </aside>
     }
 
-    <main id="main-content" class="app-main @(ChromeOnly ? "app-main--editor" : null)" tabindex="-1">
+    <main id="main-content" class="app-main" tabindex="-1">
         @Body
     </main>
 </div>
@@ -259,7 +254,9 @@
     private bool navCollapsed;
     private HashSet<string> disabledModules = new(StringComparer.OrdinalIgnoreCase);
 
-    private bool ChromeOnly => WebsiteEditorChrome.HidesMisNavigation(new Uri(Navigation.Uri).AbsolutePath);
+    private bool IsPublicHome => PublicSiteChrome.IsPublicHome(Navigation.Uri);
+
+    private bool HideSidebar => PublicSiteChrome.HideSidebar(Navigation.Uri);
 
     private string LoginHref =>
         string.IsNullOrEmpty(Session.TenantSlug)
@@ -346,8 +343,8 @@
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
-        CloseNav();
-        _ = InvokeAsync(StateHasChanged);
+        navOpen = false;
+        InvokeAsync(StateHasChanged);
     }
 
     private void ToggleNav() => navOpen = !navOpen;
