@@ -15,6 +15,9 @@ public sealed class EfMigrationsTests
                 .Options);
 
         Assert.NotEmpty(db.Database.GetMigrations());
+        Assert.Contains(db.Database.GetMigrations(), name => name.Contains("AddCountries"));
+        var tables = db.Model.GetEntityTypes().Select(t => t.GetTableName()).ToHashSet();
+        Assert.Contains("countries", tables);
     }
 
     [Fact]

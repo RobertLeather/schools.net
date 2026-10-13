@@ -1,6 +1,5 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Localization;
-using Microsoft.FluentUI.AspNetCore.Components;
 using SchoolsNet.Domain.Tenancy;
 using SchoolsNet.Website.Components;
 using SchoolsNet.Website.Services;
@@ -41,8 +40,8 @@ builder.Services.AddHttpClient<ApiClient>(client =>
 
 builder.Services.AddScoped<SessionState>();
 builder.Services.AddScoped<LanguageService>();
+builder.Services.AddScoped<ThemeService>();
 builder.Services.AddScoped<SessionRestoreService>();
-builder.Services.AddFluentUIComponents();
 
 var app = builder.Build();
 
@@ -64,10 +63,17 @@ app.MapGet("/culture", (string culture, string? redirectUri, HttpContext http) =
     http.Response.Headers.CacheControl = "no-store";
     return Results.LocalRedirect(WebsiteSessionCookies.SafeLocalPath(redirectUri, "/"));
 });
+app.MapGet("/theme", (string theme, string? redirectUri, HttpContext http) =>
+{
+    ThemeService.WriteThemeCookie(http.Response, theme, http.Request.IsHttps);
+    http.Response.Headers.CacheControl = "no-store";
+    return Results.LocalRedirect(WebsiteSessionCookies.SafeLocalPath(redirectUri, "/mis"));
+});
 app.MapGet("/session", (
     string? sid,
     string? tenant,
     string? culture,
+    string? theme,
     string? redirectUri,
     string? exp,
     HttpContext http) =>
@@ -92,11 +98,17 @@ app.MapGet("/session", (
         LanguageService.WriteCultureCookie(http.Response, culture, http.Request.IsHttps);
     }
 
+    if (!string.IsNullOrWhiteSpace(theme))
+    {
+        ThemeService.WriteThemeCookie(http.Response, theme, http.Request.IsHttps);
+    }
+
     return Results.LocalRedirect(target);
 });
 app.MapGet("/session/clear", (string? redirectUri, HttpContext http) =>
 {
     WebsiteSessionCookies.Clear(http.Response, http.Request.IsHttps);
+    ThemeService.ClearThemeCookie(http.Response, http.Request.IsHttps);
     http.Response.Headers.CacheControl = "no-store";
     return Results.LocalRedirect(WebsiteSessionCookies.SafeLocalPath(redirectUri, "/"));
 });

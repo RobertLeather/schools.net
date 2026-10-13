@@ -5,17 +5,11 @@
 
 <PageTitle>@L["RoleHomeTitle"] — @L["AppTitle"]</PageTitle>
 
-<section class="page-stack">
-    <h1>@L["RoleHomeTitle"]</h1>
+<PageFrame Title="@L["RoleHomeTitle"]">
 
     @if (!Session.IsAuthenticated)
     {
-        <div class="error-banner" role="status">
-            @L["NavLogin"]
-        </div>
-        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">
-            @L["NavLogin"]
-        </FluentAnchorButton>
+        <SignInPrompt Href="@LoginHref" />
     }
     else if (loading)
     {
@@ -23,7 +17,7 @@
     }
     else if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="error-banner" role="alert">
+        <div class="alert alert-danger" role="alert">
             <p>@L["ApiError"]</p>
             <p>@errorMessage</p>
         </div>
@@ -40,31 +34,21 @@
         <div class="demo-links">
             @foreach (var link in home.Links)
             {
-                <FluentAnchorButton Appearance="ButtonAppearance.Outline" Href="@link.Href">@L[link.Key]</FluentAnchorButton>
+                <a class="btn btn-outline-primary" href="@link.Href">@L[link.Key]</a>
             }
         </div>
 
         @if (home.Metrics.Count > 0)
         {
             <h2>@L[TrackerUi.RoleViewKey(home.RoleView)]</h2>
-            <table class="data-table">
-                <caption class="visually-hidden">@L[TrackerUi.RoleViewKey(home.RoleView)]</caption>
-                <thead>
-                    <tr>
-                        <th scope="col">@L["Status"]</th>
-                        <th scope="col">@L["MetricValue"]</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var metric in home.Metrics)
-                    {
-                        <tr>
-                            <td>@L[metric.Key]</td>
-                            <td>@metric.Value</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+            <div class="metric-grid" role="list">
+                @foreach (var metric in home.Metrics)
+                {
+                    <div role="listitem">
+                        <MetricCard Label="@L[metric.Key]" Value="@metric.Value.ToString()" />
+                    </div>
+                }
+            </div>
         }
 
         @if (home.Alerts.Count > 0)
@@ -81,7 +65,7 @@
         @if (home.TrustSchools.Count > 0)
         {
             <h2>@L["TrustSchools"]</h2>
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["TrustSchools"]</caption>
                 <thead>
                     <tr>
@@ -107,7 +91,7 @@
             </table>
         }
     }
-</section>
+</PageFrame>
 
 @code {
     private RoleHomeDto? home;

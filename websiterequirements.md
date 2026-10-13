@@ -85,7 +85,7 @@ The MIS itself is a separate surface. The two products do not share pages or nav
 | --- | --- |
 | Language / runtime | **C#** on **.NET 10** |
 | Architecture | **Domain-Driven Design**; website bounded context separate from the MIS solution |
-| Frontend | Blazor Web App (.NET 10). Published school pages are static server render; dynamic spots on those pages use JavaScript and the JSON API. Authoring and sign-in stay Interactive Server with Fluent UI (`Microsoft.FluentUI.AspNetCore.Components`) |
+| Frontend | Blazor Web App (.NET 10). Published school pages are static server render; dynamic spots on those pages use JavaScript and the JSON API. Authoring and sign-in stay Interactive Server with Bootstrap 5 from cdnjs |
 | JS packages | cdnjs script/link tags for third-party; first-party script for JSON API slots |
 | Backend | ASP.NET Core HTTP API (.NET 10) with OpenAPI from code |
 | DB | Website content in the **school database** (or a school-scoped store in the new project) keyed to tenant identity |
@@ -268,7 +268,7 @@ Public DTO (`GET /api/v1/website/public`) includes school identity, published pa
 ### Experience
 
 - Published school pages (`/` and `/{slug}`) are static Blazor pages and use the top status bar only. Most of the page is static HTML. Dynamic elements on those pages are loaded with JavaScript from the JSON API.
-- Website authoring at `/edit` stays dynamic Interactive Server Blazor with Fluent UI. Chrome is the fixed top status bar (heading, language, sign-in/out) only; the left navigation panel is omitted.
+- Website authoring at `/edit` stays dynamic Interactive Server Blazor with Bootstrap. Chrome is the fixed top status bar (heading, language, sign-in/out) only; the left navigation panel is omitted.
 - Sign-in is a single page under the header toolbar at `/login`, and the same page is presented for a signed-out visit to `/edit`. That page accepts SSO or email and password.
 - Include third-party JavaScript from **cdnjs** only.
 - Usable from 360px; dates UTC ISO-8601 in storage.

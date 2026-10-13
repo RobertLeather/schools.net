@@ -38,6 +38,10 @@
   <data name="TenantLabel" xml:space="preserve"><value>School</value></data>
   <data name="NoResults" xml:space="preserve"><value>No records found.</value></data>
   <data name="PupilDetail" xml:space="preserve"><value>Pupil detail</value></data>
+  <data name="View" xml:space="preserve"><value>View</value></data>
+  <data name="NewPupil" xml:space="preserve"><value>New Pupil</value></data>
+  <data name="NewPupilSaveFirst" xml:space="preserve"><value>Save the pupil before linking contacts.</value></data>
+  <data name="PupilSaved" xml:space="preserve"><value>Pupil saved.</value></data>
   <data name="LanguageSaved" xml:space="preserve"><value>Language preference saved.</value></data>
   <data name="LoginTitle" xml:space="preserve"><value>Sign in to your school</value></data>
   <data name="MainNavigation" xml:space="preserve"><value>Main navigation</value></data>
@@ -499,4 +503,9 @@
   <data name="ObservationSaved" xml:space="preserve"><value>Observation saved.</value></data>
   <data name="TrustTotals" xml:space="preserve"><value>Trust totals</value></data>
   <data name="NoTrustSchools" xml:space="preserve"><value>No schools in this trust.</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="AppearanceHint" xml:space="preserve"><value>Choose how the MIS looks for your account.</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Light</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="AppearanceSaved" xml:space="preserve"><value>Appearance saved.</value></data>
 </root>

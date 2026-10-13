@@ -154,6 +154,11 @@ a.school-tile:focus-visible {
     color: #ffffff;
 }
 
+.school-tile__icon .bi {
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
 .school-lead {
     font-size: 1.15rem;
     color: #3c4043;

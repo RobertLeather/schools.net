@@ -8,12 +8,12 @@
 <section class="page-stack">
     <h1>@L["StaffDetail"]</h1>
     <p>
-        <FluentLink Href="/mis/staff">@L["BackToList"]</FluentLink>
+        <a class="link-back" href="/mis/staff">@L["BackToList"]</a>
     </p>
 
     @if (!Session.IsAuthenticated)
     {
-        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <div class="alert alert-warning" role="status">@L["NavLogin"]</div>
     }
     else if (loading)
     {
@@ -21,7 +21,7 @@
     }
     else if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="error-banner" role="alert">
+        <div class="alert alert-danger" role="alert">
             <p>@L["ApiError"]</p>
             <p>@errorMessage</p>
         </div>
@@ -30,10 +30,10 @@
     {
         @if (!string.IsNullOrEmpty(savedMessage))
         {
-            <div class="success-banner" role="status">@savedMessage</div>
+            <div class="alert alert-success" role="status">@savedMessage</div>
         }
 
-        <article class="detail-card">
+        <article class="card card-body detail-card">
             <dl class="page-stack">
                 <div>
                     <dt>@L["GivenName"]</dt>
@@ -68,10 +68,10 @@
 
         @if (Session.IsSchoolAdmin)
         {
-            <form class="login-card form-grid" @onsubmit="LinkUserAsync" @onsubmit:preventDefault="true">
+            <form class="card card-body form-grid" @onsubmit="LinkUserAsync" @onsubmit:preventDefault="true">
                 <h2>@L["LinkUser"]</h2>
-                <FluentTextInput @bind-Value="userAccountIdText" Label="@L["UserAccountId"]" Name="user-account-id" Required="true" />
-                <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["Link"]</button>
+                <FormField @bind-Value="userAccountIdText" Label="@L["UserAccountId"]" Name="user-account-id" Required="true" />
+                <button type="submit" class="btn btn-primary" disabled="@saving">@L["Link"]</button>
             </form>
         }
     }

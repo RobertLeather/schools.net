@@ -1,29 +1,43 @@
 @inject LanguageService LanguageService
+@inject ThemeService ThemeService
 
 <!DOCTYPE html>
-<html lang="@LanguageService.Current" data-theme="light" no-fuib-style>
+<html lang="@LanguageService.Current" data-bs-theme="@ThemeService.Current">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
     <ResourcePreloader />
+    @* Third-party CSS/JS from cdnjs only (not npm/bundler). *@
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/css/bootstrap.min.css"
+          integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+          crossorigin="anonymous"
+          referrerpolicy="no-referrer" />
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.13.1/font/bootstrap-icons.min.css"
+          integrity="sha384-CK2SzKma4jA5H/MXDUU7i1TqZlCFaD4T01vtyDFvPlD97JQyS+IsSh1nI2EFbpyk"
+          crossorigin="anonymous"
+          referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["SchoolsNet.Website.styles.css"]" />
-    <link rel="stylesheet" href="@Assets["_content/Microsoft.FluentUI.AspNetCore.Components/Microsoft.FluentUI.AspNetCore.Components.bundle.scp.css"]" />
     <ImportMap />
     <HeadOutlet @rendermode="InteractiveServer" />
-    @* Third-party JS from cdnjs only (not npm/bundler). what-input tracks keyboard vs pointer for focus styling. *@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/what-input/5.2.12/what-input.min.js"
             integrity="sha384-Pdwt+Fh32egoLW6Sa3WsD60SGn4PhylHf0H9v9CLVkXtv3sNSZqKBQPZAApb8VJY"
             crossorigin="anonymous"
             referrerpolicy="no-referrer"></script>
 </head>
 
-<body data-theme="light" data-theme-color="#0b3d91" no-fuib-style>
+<body>
     <Routes @rendermode="InteractiveServer" />
     <ReconnectModal @rendermode="InteractiveServer" />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/js/bootstrap.bundle.min.js"
+            integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+            crossorigin="anonymous"
+            referrerpolicy="no-referrer"></script>
     <script src="@Assets["js/site.js"]"></script>
 </body>
 

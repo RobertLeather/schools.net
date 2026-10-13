@@ -11,13 +11,14 @@ public class WebsiteSessionCookiesTests
     public void PersistPath_encodes_session_tenant_and_redirect()
     {
         var expires = DateTimeOffset.UnixEpoch.AddSeconds(1_700_000_000);
-        var path = WebsiteSessionCookies.PersistPath(Sid, "oak", "/mis/pupils", "cy", expires);
+        var path = WebsiteSessionCookies.PersistPath(Sid, "oak", "/mis/pupils", "cy", expires, "dark");
 
         Assert.StartsWith("/session?", path);
         Assert.Contains($"sid={Sid}", path);
         Assert.Contains("tenant=oak", path);
         Assert.Contains("redirectUri=%2Fmis%2Fpupils", path);
         Assert.Contains("culture=cy", path);
+        Assert.Contains("theme=dark", path);
         Assert.Contains("exp=1700000000", path);
     }
 

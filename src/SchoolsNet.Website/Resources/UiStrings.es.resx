@@ -38,6 +38,10 @@
   <data name="TenantLabel" xml:space="preserve"><value>Centro</value></data>
   <data name="NoResults" xml:space="preserve"><value>No se encontraron registros.</value></data>
   <data name="PupilDetail" xml:space="preserve"><value>Detalle del alumno</value></data>
+  <data name="View" xml:space="preserve"><value>Ver</value></data>
+  <data name="NewPupil" xml:space="preserve"><value>Nuevo alumno</value></data>
+  <data name="NewPupilSaveFirst" xml:space="preserve"><value>Guarde el alumno antes de vincular contactos.</value></data>
+  <data name="PupilSaved" xml:space="preserve"><value>Alumno guardado.</value></data>
   <data name="LanguageSaved" xml:space="preserve"><value>Preferencia de idioma guardada.</value></data>
   <data name="LoginTitle" xml:space="preserve"><value>Inicie sesión en su centro</value></data>
   <data name="MainNavigation" xml:space="preserve"><value>Navegación principal</value></data>
@@ -499,4 +503,9 @@
   <data name="ObservationSaved" xml:space="preserve"><value>Observación guardada.</value></data>
   <data name="TrustTotals" xml:space="preserve"><value>Totales del trust</value></data>
   <data name="NoTrustSchools" xml:space="preserve"><value>No hay centros en este trust.</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Apariencia</value></data>
+  <data name="AppearanceHint" xml:space="preserve"><value>Elija cómo se ve el MIS para su cuenta.</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Claro</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Oscuro</value></data>
+  <data name="AppearanceSaved" xml:space="preserve"><value>Apariencia guardada.</value></data>
 </root>

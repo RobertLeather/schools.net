@@ -12,6 +12,7 @@ public class SessionStateTests
             SessionId = "abc",
             TenantSlug = "oak",
             Language = "cy",
+            Theme = "dark",
             Email = "a@b.c",
             DisplayName = "Ada",
             Roles = ["teacher"]
@@ -23,18 +24,20 @@ public class SessionStateTests
         Assert.Null(session.SessionId);
         Assert.Equal("oak", session.TenantSlug);
         Assert.Equal("cy", session.Language);
+        Assert.Equal("light", session.Theme);
     }
 
     [Fact]
     public void ApplyLogin_sets_auth_and_tenant()
     {
         var session = new SessionState();
-        session.ApplyLogin("sid", "oak", "a@b.c", "Ada", ["teacher"]);
+        session.ApplyLogin("sid", "oak", "a@b.c", "Ada", ["teacher"], "dark");
 
         Assert.True(session.IsAuthenticated);
         Assert.Equal("sid", session.SessionId);
         Assert.Equal("oak", session.TenantSlug);
         Assert.Equal("Ada", session.DisplayName);
         Assert.Equal(["teacher"], session.Roles);
+        Assert.Equal("dark", session.Theme);
     }
 }

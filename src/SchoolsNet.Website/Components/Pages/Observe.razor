@@ -10,8 +10,7 @@
 
     @if (!Session.IsAuthenticated)
     {
-        <div class="error-banner" role="status">@L["NavLogin"]</div>
-        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+        <SignInPrompt Href="@LoginHref" />
     }
     else if (loading)
     {
@@ -19,7 +18,7 @@
     }
     else if (!string.IsNullOrEmpty(errorMessage) && !loaded)
     {
-        <div class="error-banner" role="alert">
+        <div class="alert alert-danger" role="alert">
             <p>@L["ApiError"]</p>
             <p>@errorMessage</p>
         </div>
@@ -28,11 +27,11 @@
     {
         @if (!string.IsNullOrEmpty(savedMessage))
         {
-            <div class="success-banner" role="status">@savedMessage</div>
+            <div class="alert alert-success" role="status">@savedMessage</div>
         }
         @if (!string.IsNullOrEmpty(errorMessage))
         {
-            <div class="error-banner" role="alert">@errorMessage</div>
+            <div class="alert alert-danger" role="alert">@errorMessage</div>
         }
 
         @if (CanRecord)
@@ -51,7 +50,7 @@
                     <span>@L["AcademicYear"]</span>
                     <input type="text" @bind="academicYear" aria-label="@L["AcademicYear"]" required />
                 </label>
-                <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["OpenPriority"]</button>
+                <button type="submit" class="btn btn-primary" disabled="@busy">@L["OpenPriority"]</button>
             </form>
 
             <h2>@L["RecordObservation"]</h2>
@@ -101,7 +100,7 @@
                     <span>@L["ObservationNotes"]</span>
                     <textarea @bind="notes" aria-label="@L["ObservationNotes"]" required maxlength="4000" rows="4"></textarea>
                 </label>
-                <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["RecordObservation"]</button>
+                <button type="submit" class="btn btn-primary" disabled="@busy">@L["RecordObservation"]</button>
             </form>
         }
 
@@ -112,7 +111,7 @@
         }
         else
         {
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["ImprovementPriorities"]</caption>
                 <thead>
                     <tr>
@@ -143,7 +142,7 @@
         }
         else
         {
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["LessonObservations"]</caption>
                 <thead>
                     <tr>

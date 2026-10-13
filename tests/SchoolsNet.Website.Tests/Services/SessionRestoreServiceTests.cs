@@ -38,6 +38,7 @@ public class SessionRestoreServiceTests
         Assert.Equal("admin@oak.schools.local", session.Email);
         Assert.Equal("Ada Admin", session.DisplayName);
         Assert.Contains("headteacher", session.Roles);
+        Assert.Equal("dark", session.Theme);
     }
 
     [Fact]
@@ -80,7 +81,8 @@ public class SessionRestoreServiceTests
     {
         var accessor = new HttpContextAccessor { HttpContext = http };
         var client = new ApiClient(new HttpClient(handler) { BaseAddress = new Uri("http://localhost:8080/") }, session);
-        return new SessionRestoreService(session, accessor, client);
+        var theme = new ThemeService(session, accessor);
+        return new SessionRestoreService(session, accessor, client, theme);
     }
 
     private sealed class StubMeHandler : HttpMessageHandler
@@ -111,7 +113,7 @@ public class SessionRestoreServiceTests
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent(
-                    """{"userId":"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee","email":"admin@oak.schools.local","displayName":"Ada Admin","roles":["headteacher"],"preferredLanguage":"en"}""",
+                    """{"userId":"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee","email":"admin@oak.schools.local","displayName":"Ada Admin","roles":["headteacher"],"preferredLanguage":"en","preferredTheme":"dark"}""",
                     Encoding.UTF8,
                     "application/json")
             });

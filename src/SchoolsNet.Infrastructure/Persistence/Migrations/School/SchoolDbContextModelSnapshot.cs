@@ -951,6 +951,11 @@ namespace SchoolsNet.Infrastructure.Persistence.Migrations.School
                         .HasMaxLength(8)
                         .HasColumnType("character varying(8)");
 
+                    b.Property<string>("PreferredTheme")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Email")

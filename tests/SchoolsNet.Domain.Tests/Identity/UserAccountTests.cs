@@ -17,6 +17,7 @@ public sealed class UserAccountTests
         Assert.Equal("Pat Teacher", user.DisplayName);
         Assert.Equal("hash", user.PasswordHash);
         Assert.Equal("es", user.PreferredLanguage);
+        Assert.Equal(UiThemes.Light, user.PreferredTheme);
         Assert.False(user.IsLockedOut);
         Assert.Equal(0, user.FailedLoginCount);
         Assert.Contains(user.DomainEvents, e => e is UserAccountCreated);
@@ -130,5 +131,28 @@ public sealed class UserAccountTests
         Assert.Null(user.PasswordHash);
         Assert.Equal("es", user.PreferredLanguage);
         Assert.Contains(user.DomainEvents, e => e is UserAccountCreated);
+    }
+
+    [Fact]
+    public void SetPreferredTheme_normalises_dark()
+    {
+        var user = UserAccount.CreateLocal("a@b.co", "A", "hash");
+
+        user.SetPreferredTheme("DARK");
+
+        Assert.Equal(UiThemes.Dark, user.PreferredTheme);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("sepia")]
+    public void SetPreferredTheme_falls_back_to_light(string? theme)
+    {
+        var user = UserAccount.CreateLocal("a@b.co", "A", "hash");
+
+        user.SetPreferredTheme(theme!);
+
+        Assert.Equal(UiThemes.Light, user.PreferredTheme);
     }
 }

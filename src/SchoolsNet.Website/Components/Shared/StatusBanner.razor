@@ -1,0 +1,30 @@
+<div class="@CssClass" role="@Role">
+    @if (ChildContent is not null)
+    {
+        @ChildContent
+    }
+    else
+    {
+        @Message
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string Variant { get; set; } = "error";
+
+    [Parameter]
+    public string? Message { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private bool IsError =>
+        string.Equals(Variant, "error", StringComparison.OrdinalIgnoreCase);
+
+    private string CssClass => IsError
+        ? "alert alert-danger"
+        : "alert alert-success";
+
+    private string Role => IsError ? "alert" : "status";
+}

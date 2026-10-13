@@ -8,12 +8,12 @@
 <section class="page-stack">
     <h1>@L["PupilDetail"]</h1>
     <p>
-        <FluentLink Href="/mis/pupils">@L["BackToList"]</FluentLink>
+        <a class="link-back" href="/mis/pupils">@L["BackToList"]</a>
     </p>
 
     @if (!Session.IsAuthenticated)
     {
-        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <div class="alert alert-warning" role="status">@L["NavLogin"]</div>
     }
     else if (loading)
     {
@@ -21,7 +21,7 @@
     }
     else if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="error-banner" role="alert">
+        <div class="alert alert-danger" role="alert">
             <p>@L["ApiError"]</p>
             <p>@errorMessage</p>
         </div>
@@ -30,10 +30,10 @@
     {
         @if (!string.IsNullOrEmpty(savedMessage))
         {
-            <div class="success-banner" role="status">@savedMessage</div>
+            <div class="alert alert-success" role="status">@savedMessage</div>
         }
 
-        <article class="detail-card">
+        <article class="card card-body detail-card">
             <dl class="page-stack">
                 <div>
                     <dt>@L["GivenName"]</dt>
@@ -101,7 +101,7 @@
             }
             else
             {
-                <table class="data-table">
+                <table class="table data-table">
                     <caption class="visually-hidden">@L["PupilContacts"]</caption>
                     <thead>
                         <tr>
@@ -129,13 +129,13 @@
                 </table>
             }
 
-            <form class="login-card form-grid" @onsubmit="CreateAndLinkAsync" @onsubmit:preventDefault="true">
+            <form class="card card-body form-grid" @onsubmit="CreateAndLinkAsync" @onsubmit:preventDefault="true">
                 <h3>@L["CreateContact"]</h3>
-                <FluentTextInput @bind-Value="createForm.GivenName" Label="@L["GivenName"]" Name="link-given" Required="true" />
-                <FluentTextInput @bind-Value="createForm.FamilyName" Label="@L["FamilyName"]" Name="link-family" Required="true" />
-                <FluentTextInput @bind-Value="createForm.Email" Label="@L["Email"]" Name="link-email" />
-                <FluentTextInput @bind-Value="createForm.Phone" Label="@L["Phone"]" Name="link-phone" />
-                <FluentTextInput @bind-Value="createForm.Relationship" Label="@L["Relationship"]" Name="link-relationship" Required="true" />
+                <FormField @bind-Value="createForm.GivenName" Label="@L["GivenName"]" Name="link-given" Required="true" />
+                <FormField @bind-Value="createForm.FamilyName" Label="@L["FamilyName"]" Name="link-family" Required="true" />
+                <FormField @bind-Value="createForm.Email" Label="@L["Email"]" Name="link-email" />
+                <FormField @bind-Value="createForm.Phone" Label="@L["Phone"]" Name="link-phone" />
+                <FormField @bind-Value="createForm.Relationship" Label="@L["Relationship"]" Name="link-relationship" Required="true" />
                 <label>
                     <span>@L["Priority"]</span>
                     <input type="number" min="1" @bind="createForm.Priority" name="link-priority" required />
@@ -144,10 +144,10 @@
                     <input type="checkbox" @bind="createForm.HasParentalResponsibility" name="link-pr" />
                     @L["ParentalResponsibility"]
                 </label>
-                <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["LinkContact"]</button>
+                <button type="submit" class="btn btn-primary" disabled="@saving">@L["LinkContact"]</button>
             </form>
 
-            <form class="login-card form-grid" @onsubmit="LinkExistingAsync" @onsubmit:preventDefault="true">
+            <form class="card card-body form-grid" @onsubmit="LinkExistingAsync" @onsubmit:preventDefault="true">
                 <h3>@L["ExistingContact"]</h3>
                 <label>
                     <span>@L["ExistingContact"]</span>
@@ -159,8 +159,8 @@
                         }
                     </select>
                 </label>
-                <FluentTextInput @bind-Value="existingRelationship" Label="@L["Relationship"]" Name="existing-relationship" Required="true" />
-                <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["Link"]</button>
+                <FormField @bind-Value="existingRelationship" Label="@L["Relationship"]" Name="existing-relationship" Required="true" />
+                <button type="submit" class="btn btn-primary" disabled="@saving">@L["Link"]</button>
             </form>
         </section>
 
@@ -181,7 +181,7 @@
                 </p>
                 @if (attendance.RecentMarks.Count > 0)
                 {
-                    <table class="data-table">
+                    <table class="table data-table">
                         <caption class="visually-hidden">@L["AttendanceSummary"]</caption>
                         <thead>
                             <tr>
@@ -215,7 +215,7 @@
             }
             else
             {
-                <table class="data-table">
+                <table class="table data-table">
                     <caption class="visually-hidden">@L["Timeline"]</caption>
                     <thead>
                         <tr>
@@ -257,7 +257,7 @@
                     }
                     else
                     {
-                        <table class="data-table">
+                        <table class="table data-table">
                             <caption class="visually-hidden">@L["SendPlans"]</caption>
                             <thead>
                                 <tr>
@@ -288,7 +288,7 @@
                     }
                     else
                     {
-                        <table class="data-table">
+                        <table class="table data-table">
                             <caption class="visually-hidden">@L["SafeguardingConcerns"]</caption>
                             <thead>
                                 <tr>

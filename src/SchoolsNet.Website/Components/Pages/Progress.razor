@@ -10,8 +10,7 @@
 
     @if (!Session.IsAuthenticated)
     {
-        <div class="error-banner" role="status">@L["NavLogin"]</div>
-        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+        <SignInPrompt Href="@LoginHref" />
     }
     else if (loading)
     {
@@ -19,7 +18,7 @@
     }
     else if (!string.IsNullOrEmpty(errorMessage) && board is null)
     {
-        <div class="error-banner" role="alert">
+        <div class="alert alert-danger" role="alert">
             <p>@L["ApiError"]</p>
             <p>@errorMessage</p>
         </div>
@@ -28,11 +27,11 @@
     {
         @if (!string.IsNullOrEmpty(savedMessage))
         {
-            <div class="success-banner" role="status">@savedMessage</div>
+            <div class="alert alert-success" role="status">@savedMessage</div>
         }
         @if (!string.IsNullOrEmpty(errorMessage))
         {
-            <div class="error-banner" role="alert">@errorMessage</div>
+            <div class="alert alert-danger" role="alert">@errorMessage</div>
         }
 
         <form @onsubmit="LoadAsync" @onsubmit:preventDefault="true">
@@ -68,7 +67,7 @@
                     }
                 </select>
             </label>
-            <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["ApplyFilters"]</button>
+            <button type="submit" class="btn btn-primary" disabled="@busy">@L["ApplyFilters"]</button>
         </form>
 
         <p>@L["InterventionCandidates"]: @board.InterventionPupilCount</p>
@@ -79,7 +78,7 @@
         }
         else
         {
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["ProgressTitle"]</caption>
                 <thead>
                     <tr>
@@ -167,7 +166,7 @@
                             @if (CanRecord)
                             {
                                 <td>
-                                    <button type="button" class="action-btn" disabled="@busy" @onclick="() => SaveAsync(row)">@L["SaveProgress"]</button>
+                                    <button type="button" class="btn btn-outline-primary" disabled="@busy" @onclick="() => SaveAsync(row)">@L["SaveProgress"]</button>
                                 </td>
                             }
                         </tr>

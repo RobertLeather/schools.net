@@ -21,6 +21,7 @@ public static class AuthEndpoints
         group.MapPost("/login", LoginAsync).RequireRateLimiting(AuthRateLimiting.LoginPolicy);
         group.MapPost("/logout", LogoutAsync);
         group.MapGet("/me", MeAsync);
+        group.MapPut("/me/theme", UpdateThemeAsync);
         group.MapPost("/invites", CreateInviteAsync).RequireRateLimiting(AuthRateLimiting.InvitePolicy);
         group.MapPost("/invites/accept", AcceptInviteAsync).RequireRateLimiting(AuthRateLimiting.InvitePolicy);
         group.MapGet("/oidc/providers", ListOidcProvidersAsync);
@@ -77,6 +78,18 @@ public static class AuthEndpoints
         CancellationToken cancellationToken)
     {
         var result = await handler.HandleAsync(new GetMeQuery(), cancellationToken);
+        return ApiResults.FromResult(localizer, result);
+    }
+
+    private static async Task<IResult> UpdateThemeAsync(
+        UpdateThemeRequest body,
+        UpdatePreferredThemeHandler handler,
+        IStringLocalizer<ApiMessages> localizer,
+        CancellationToken cancellationToken)
+    {
+        var result = await handler.HandleAsync(
+            new UpdatePreferredThemeCommand(body.Theme ?? string.Empty),
+            cancellationToken);
         return ApiResults.FromResult(localizer, result);
     }
 
@@ -224,6 +237,8 @@ public static class AuthEndpoints
     }
 
     private sealed record LoginRequest(string? Email, string? Password);
+
+    private sealed record UpdateThemeRequest(string? Theme);
 
     private sealed record CreateInviteRequest(string? Email, string? RoleName);
 

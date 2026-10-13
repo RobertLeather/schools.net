@@ -1,0 +1,326 @@
+@page "/mis/pupils/new"
+@using SchoolsNet.Domain.People
+@inject IStringLocalizer<UiStrings> L
+@inject ApiClient Api
+@inject SessionState Session
+
+<PageTitle>@L["NewPupil"] — @L["AppTitle"]</PageTitle>
+
+<PageFrame Title="@L["NewPupil"]" BackHref="/mis/pupils" BackText="@L["BackToList"].Value">
+
+    @if (!Session.IsAuthenticated)
+    {
+        <SignInPrompt Href="@LoginHref" />
+    }
+    else
+    {
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert alert-danger" role="alert">
+                <p>@L["ApiError"]</p>
+                <p>@errorMessage</p>
+            </div>
+        }
+        @if (!string.IsNullOrEmpty(savedMessage))
+        {
+            <div class="alert alert-success" role="status">@savedMessage</div>
+        }
+
+        <form class="pupil-editor" @onsubmit="SaveAsync" @onsubmit:preventDefault="true">
+            <FormField @bind-Value="form.GivenName" Label="@L["GivenName"]" Name="pupil-given" Required="true" />
+            <FormField @bind-Value="form.FamilyName" Label="@L["FamilyName"]" Name="pupil-family" Required="true" />
+            <FormField @bind-Value="form.PreferredName" Label="@L["PreferredName"]" Name="pupil-preferred" />
+            <FormField @bind-Value="form.DateOfBirth" Label="@L["DateOfBirth"]" Type="date" Name="pupil-dob" />
+            <FormField @bind-Value="form.Upn" Label="@L["Upn"]" Name="pupil-upn" />
+            <FormField @bind-Value="form.YearGroup" Label="@L["YearGroup"]" Name="pupil-year" />
+            <FormField @bind-Value="form.RegistrationGroup" Label="@L["RegistrationGroup"]" Name="pupil-reg" />
+            <div class="pupil-editor__row">
+                <label class="form-label" for="pupil-status">@L["Status"]</label>
+                <select id="pupil-status" class="form-select" @bind="form.Status" name="pupil-status">
+                    @foreach (var status in PupilStatuses.All)
+                    {
+                        <option value="@status">@status</option>
+                    }
+                </select>
+            </div>
+            <div class="pupil-editor__actions">
+                <button type="submit" class="btn btn-primary" disabled="@saving">@L["Save"]</button>
+            </div>
+        </form>
+
+        <section class="page-stack" aria-labelledby="pupil-contacts-heading">
+            <h2 id="pupil-contacts-heading">@L["PupilContacts"]</h2>
+            @if (createdId is null)
+            {
+                <p class="muted">@L["NewPupilSaveFirst"]</p>
+            }
+            else if (linkedContacts.Count == 0)
+            {
+                <p>@L["NoResults"]</p>
+            }
+            else
+            {
+                <table class="table data-table">
+                    <caption class="visually-hidden">@L["PupilContacts"]</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">@L["GivenName"]</th>
+                            <th scope="col">@L["FamilyName"]</th>
+                            <th scope="col">@L["Relationship"]</th>
+                            <th scope="col">@L["Priority"]</th>
+                            <th scope="col">@L["ParentalResponsibility"]</th>
+                            <th scope="col">@L["Email"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var link in linkedContacts)
+                        {
+                            <tr>
+                                <td>@link.GivenName</td>
+                                <td>@link.FamilyName</td>
+                                <td>@link.Relationship</td>
+                                <td>@LocaleFormatter.FormatNumber(link.Priority, Session.Language)</td>
+                                <td>@(link.HasParentalResponsibility ? L["Yes"] : L["No"])</td>
+                                <td>@(link.Email ?? "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+
+            @if (createdId is not null)
+            {
+                <form class="card card-body form-grid" @onsubmit="CreateAndLinkAsync" @onsubmit:preventDefault="true">
+                    <h3>@L["CreateContact"]</h3>
+                    <FormField @bind-Value="createForm.GivenName" Label="@L["GivenName"]" Name="link-given" Required="true" />
+                    <FormField @bind-Value="createForm.FamilyName" Label="@L["FamilyName"]" Name="link-family" Required="true" />
+                    <FormField @bind-Value="createForm.Email" Label="@L["Email"]" Name="link-email" />
+                    <FormField @bind-Value="createForm.Phone" Label="@L["Phone"]" Name="link-phone" />
+                    <FormField @bind-Value="createForm.Relationship" Label="@L["Relationship"]" Name="link-relationship" Required="true" />
+                    <label>
+                        <span>@L["Priority"]</span>
+                        <input type="number" min="1" @bind="createForm.Priority" name="link-priority" required />
+                    </label>
+                    <label>
+                        <input type="checkbox" @bind="createForm.HasParentalResponsibility" name="link-pr" />
+                        @L["ParentalResponsibility"]
+                    </label>
+                    <button type="submit" class="btn btn-primary" disabled="@saving">@L["LinkContact"]</button>
+                </form>
+
+                <form class="card card-body form-grid" @onsubmit="LinkExistingAsync" @onsubmit:preventDefault="true">
+                    <h3>@L["ExistingContact"]</h3>
+                    <label>
+                        <span>@L["ExistingContact"]</span>
+                        <select @bind="existingContactId" aria-label="@L["ExistingContact"]">
+                            <option value="">—</option>
+                            @foreach (var contact in allContacts)
+                            {
+                                <option value="@contact.Id">@contact.FamilyName, @contact.GivenName</option>
+                            }
+                        </select>
+                    </label>
+                    <FormField @bind-Value="existingRelationship" Label="@L["Relationship"]" Name="existing-relationship" Required="true" />
+                    <button type="submit" class="btn btn-primary" disabled="@saving">@L["Link"]</button>
+                </form>
+            }
+        </section>
+    }
+</PageFrame>
+
+@code {
+    private readonly PupilForm form = new();
+    private readonly LinkForm createForm = new();
+    private readonly List<PupilContactViewDto> linkedContacts = [];
+    private readonly List<ContactDto> allContacts = [];
+    private Guid? createdId;
+    private string existingContactId = string.Empty;
+    private string existingRelationship = string.Empty;
+    private string? errorMessage;
+    private string? savedMessage;
+    private bool saving;
+
+    private string LoginHref =>
+        string.IsNullOrEmpty(Session.TenantSlug)
+            ? "/login?tenant=oak"
+            : $"/login?tenant={Uri.EscapeDataString(Session.TenantSlug)}";
+
+    private async Task SaveAsync()
+    {
+        saving = true;
+        errorMessage = null;
+        savedMessage = null;
+        try
+        {
+            DateOnly? dob = DateOnly.TryParse(form.DateOfBirth, out var parsed) ? parsed : null;
+            var result = await Api.PostAsync<PupilDto>("/api/v1/pupils", new
+            {
+                givenName = form.GivenName,
+                familyName = form.FamilyName,
+                preferredName = BlankToNull(form.PreferredName),
+                dateOfBirth = dob,
+                upn = BlankToNull(form.Upn),
+                yearGroup = BlankToNull(form.YearGroup),
+                registrationGroup = BlankToNull(form.RegistrationGroup),
+                status = form.Status
+            });
+            if (!result.Succeeded || result.Value is null)
+            {
+                errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            createdId = result.Value.Id;
+            savedMessage = L["PupilSaved"];
+            await ReloadContactsAsync();
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task ReloadContactsAsync()
+    {
+        if (createdId is null)
+        {
+            return;
+        }
+
+        var linked = await Api.GetAsync<List<PupilContactViewDto>>($"/api/v1/pupils/{createdId}/contacts");
+        linkedContacts.Clear();
+        if (linked.Succeeded && linked.Value is not null)
+        {
+            linkedContacts.AddRange(linked.Value);
+        }
+
+        var contacts = await Api.GetAsync<List<ContactDto>>("/api/v1/contacts");
+        allContacts.Clear();
+        if (contacts.Succeeded && contacts.Value is not null)
+        {
+            allContacts.AddRange(contacts.Value);
+        }
+    }
+
+    private async Task CreateAndLinkAsync()
+    {
+        if (createdId is null)
+        {
+            return;
+        }
+
+        saving = true;
+        errorMessage = null;
+        savedMessage = null;
+        try
+        {
+            var created = await Api.PostAsync<ContactDto>("/api/v1/contacts", new
+            {
+                givenName = createForm.GivenName,
+                familyName = createForm.FamilyName,
+                email = createForm.Email,
+                phone = createForm.Phone
+            });
+            if (!created.Succeeded || created.Value is null)
+            {
+                errorMessage = created.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            var linked = await Api.PostAsync<PupilContactLinkDto>($"/api/v1/pupils/{createdId}/contacts", new
+            {
+                contactId = created.Value.Id,
+                relationship = createForm.Relationship,
+                priority = createForm.Priority,
+                hasParentalResponsibility = createForm.HasParentalResponsibility
+            });
+            if (!linked.Succeeded)
+            {
+                errorMessage = linked.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            createForm.Reset();
+            savedMessage = L["Linked"];
+            await ReloadContactsAsync();
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private async Task LinkExistingAsync()
+    {
+        if (createdId is null || !Guid.TryParse(existingContactId, out var contactId))
+        {
+            errorMessage = L["ApiError"].Value;
+            return;
+        }
+
+        saving = true;
+        errorMessage = null;
+        savedMessage = null;
+        try
+        {
+            var linked = await Api.PostAsync<PupilContactLinkDto>($"/api/v1/pupils/{createdId}/contacts", new
+            {
+                contactId,
+                relationship = existingRelationship,
+                priority = 1,
+                hasParentalResponsibility = false
+            });
+            if (!linked.Succeeded)
+            {
+                errorMessage = linked.ErrorMessage ?? L["ApiError"].Value;
+                return;
+            }
+
+            existingContactId = string.Empty;
+            existingRelationship = string.Empty;
+            savedMessage = L["Linked"];
+            await ReloadContactsAsync();
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private static string? BlankToNull(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private sealed class PupilForm
+    {
+        public string GivenName { get; set; } = string.Empty;
+        public string FamilyName { get; set; } = string.Empty;
+        public string PreferredName { get; set; } = string.Empty;
+        public string DateOfBirth { get; set; } = string.Empty;
+        public string Upn { get; set; } = string.Empty;
+        public string YearGroup { get; set; } = string.Empty;
+        public string RegistrationGroup { get; set; } = string.Empty;
+        public string Status { get; set; } = PupilStatuses.Active;
+    }
+
+    private sealed class LinkForm
+    {
+        public string GivenName { get; set; } = string.Empty;
+        public string FamilyName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Phone { get; set; } = string.Empty;
+        public string Relationship { get; set; } = string.Empty;
+        public int Priority { get; set; } = 1;
+        public bool HasParentalResponsibility { get; set; }
+
+        public void Reset()
+        {
+            GivenName = string.Empty;
+            FamilyName = string.Empty;
+            Email = string.Empty;
+            Phone = string.Empty;
+            Relationship = string.Empty;
+            Priority = 1;
+            HasParentalResponsibility = false;
+        }
+    }
+}

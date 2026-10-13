@@ -10,8 +10,7 @@
 
     @if (!Session.IsAuthenticated)
     {
-        <div class="error-banner" role="status">@L["NavLogin"]</div>
-        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+        <SignInPrompt Href="@LoginHref" />
     }
     else if (loading)
     {
@@ -19,7 +18,7 @@
     }
     else if (!string.IsNullOrEmpty(errorMessage) && !loaded)
     {
-        <div class="error-banner" role="alert">
+        <div class="alert alert-danger" role="alert">
             <p>@L["ApiError"]</p>
             <p>@errorMessage</p>
         </div>
@@ -28,11 +27,11 @@
     {
         @if (!string.IsNullOrEmpty(savedMessage))
         {
-            <div class="success-banner" role="status">@savedMessage</div>
+            <div class="alert alert-success" role="status">@savedMessage</div>
         }
         @if (!string.IsNullOrEmpty(errorMessage))
         {
-            <div class="error-banner" role="alert">@errorMessage</div>
+            <div class="alert alert-danger" role="alert">@errorMessage</div>
         }
 
         <form @onsubmit="LoadAsync" @onsubmit:preventDefault="true">
@@ -40,7 +39,7 @@
                 <span>@L["ExamSeries"]</span>
                 <input type="text" @bind="series" aria-label="@L["ExamSeries"]" required />
             </label>
-            <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["ApplyFilters"]</button>
+            <button type="submit" class="btn btn-primary" disabled="@busy">@L["ApplyFilters"]</button>
         </form>
 
         @if (CanManage)
@@ -77,7 +76,7 @@
                     <span>@L["EntryCode"]</span>
                     <input type="text" @bind="entryCode" aria-label="@L["EntryCode"]" required maxlength="12" />
                 </label>
-                <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["EnterExam"]</button>
+                <button type="submit" class="btn btn-primary" disabled="@busy">@L["EnterExam"]</button>
             </form>
         }
 
@@ -88,7 +87,7 @@
         }
         else
         {
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["ExamsTitle"]</caption>
                 <thead>
                     <tr>
@@ -133,8 +132,8 @@
                                                 }
                                             </select>
                                         </label>
-                                        <button type="button" class="action-btn" disabled="@busy" @onclick="() => ResultAsync(entry)">@L["RecordResult"]</button>
-                                        <button type="button" class="action-btn" disabled="@busy" @onclick="() => WithdrawAsync(entry.Id)">@L["WithdrawEntry"]</button>
+                                        <button type="button" class="btn btn-outline-primary" disabled="@busy" @onclick="() => ResultAsync(entry)">@L["RecordResult"]</button>
+                                        <button type="button" class="btn btn-outline-primary" disabled="@busy" @onclick="() => WithdrawAsync(entry.Id)">@L["WithdrawEntry"]</button>
                                     }
                                 </td>
                             }

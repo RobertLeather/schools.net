@@ -1,7 +1,6 @@
 using Bunit;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.FluentUI.AspNetCore.Components;
 using SchoolsNet.Website.Components.Pages;
 using SchoolsNet.Website.Services;
 
@@ -18,7 +17,7 @@ public sealed class HomePageTests : BunitContext
             HttpContext = new DefaultHttpContext()
         });
         Services.AddSingleton<LanguageService>();
-        Services.AddFluentUIComponents();
+        Services.AddSingleton<ThemeService>();
         JSInterop.Mode = JSRuntimeMode.Loose;
     }
 

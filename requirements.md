@@ -4,7 +4,7 @@
 >
 > Product: multi-tenant Management Information System (MIS) for UK schools, with primary-focused assessment tools, secondary analytics, and shared engagement/operations modules on one platform.
 >
-> Stack: **C# on .NET 10** with **Domain-Driven Design** — shared Domain class library, Blazor FluentUI website, HTTP API, PostgreSQL, Redis — each runtime service in its own container. Development uses Podman. JavaScript packages via cdnjs. Redis holds shared session state so multiple website and API instances can run against PostgreSQL.
+> Stack: **C# on .NET 10** with **Domain-Driven Design** — shared Domain class library, Blazor website with Bootstrap, HTTP API, PostgreSQL, Redis — each runtime service in its own container. Development uses Podman. JavaScript packages via cdnjs. Redis holds shared session state so multiple website and API instances can run against PostgreSQL.
 
 ---
 
@@ -47,7 +47,7 @@ The platform is the system of record for school operational and statutory data. 
 │ Podman Compose (dev) / Compose-compatible orchestrator        │
 │                                                               │
 │  [website × N]  →  [api × N]                                  │
-│  Blazor FluentUI    /api/v1                                   │
+│  Blazor + Bootstrap /api/v1                                   │
 │         │               │                                     │
 │         └───────┬───────┘                                     │
 │                 v                                             │
@@ -72,7 +72,7 @@ The platform is the system of record for school operational and statutory data. 
 - A **platform (catalog) database** holds tenant registry, MAT groupings, routing (slug → database name), and platform-operator config. After resolving the tenant, the API opens a connection to that school’s database for all school-scoped work.
 - Tenant resolved from **Host** (`{slug}.portal.example`) and/or path prefix; bind tenant **and school DB connection** to every authenticated request.
 - API instances are otherwise stateless (durable data in PostgreSQL; shared session state in Redis). Background jobs allowed for census export, CTF generation, SMS/email queues (document and containerise workers if introduced).
-- UI is a reactive SPA (Blazor FluentUI on **.NET 10**). API is **ASP.NET Core on .NET 10**. All application code is **C#**.
+- UI is a reactive SPA (Blazor + Bootstrap on **.NET 10**). API is **ASP.NET Core on .NET 10**. All application code is **C#**.
 - The DfE-compliant school website is a **separate project** (`websiterequirements.md`). This solution is the MIS. Application routes stay under `/mis`.
 - **Domain-Driven Design (DDD):** model the MIS as bounded contexts (e.g. identity/tenancy, pupils, attendance, behaviour). Express ubiquitous language in code. Keep domain logic in the domain model — not only in controllers or Blazor pages.
 - **Shared Domain class library:** one .NET class library (e.g. `SchoolsNet.Domain`) holds **all shared domain objects** — entities, value objects, aggregates, domain events, repository ports/interfaces, and shared enums/IDs. Website and API both reference this library. Do not duplicate shared types across projects; do not put infrastructure (EF, Redis, HTTP) inside the Domain project.
@@ -86,7 +86,7 @@ The platform is the system of record for school operational and statutory data. 
 | Language / runtime | **C#** on **.NET 10** for website, API, Domain, and test projects |
 | Architecture | **Domain-Driven Design**; shared **Domain** class library for all shared objects |
 | Domain | Class library: entities, value objects, aggregates, domain events, ports — no EF/Redis/HTTP dependencies |
-| Frontend | Blazor Web App (.NET 10) + Fluent UI for Blazor (`Microsoft.FluentUI.AspNetCore.Components`), own container; scale out to N instances; references Domain (and Application as needed) |
+| Frontend | Blazor Web App (.NET 10) + Bootstrap 5 and Bootstrap Icons from cdnjs, own container; scale out to N instances; references Domain (and Application as needed) |
 | JS packages | cdnjs script/link tags |
 | Backend | ASP.NET Core HTTP API (.NET 10) with OpenAPI from code, own container; scale out to N instances; references Domain / Application / Infrastructure |
 | DB | PostgreSQL 16+ in own container; **one database per school** plus a platform catalog DB; forward migrations applied per school DB |
@@ -125,7 +125,7 @@ Shared types below are implemented in the **Domain** class library (DDD-02). Per
 
 | Database | Holds |
 | --- | --- |
-| **Platform catalog DB** | `tenants` (including `database_name`), `mats` / `tenant_groups`, platform operators, global feature flags, routing metadata |
+| **Platform catalog DB** | `tenants` (including `database_name`), `mats` / `tenant_groups`, `countries`, platform operators, global feature flags, routing metadata |
 | **School DB** (one per school) | That school’s users (school-scoped), roles assignments, pupils, contacts, staff, groups/classes, modules flags, IdP config, audit events, and all MIS module tables |
 
 Provisioning a tenant **creates** its PostgreSQL database (naming convention documented, e.g. `school_{slug}`), runs school-schema migrations, and registers the mapping in the platform catalog. Decommissioning marks the tenant suspended/deleted and retains or archives the DB per retention policy — it does not drop data silently.
@@ -136,6 +136,7 @@ Provisioning a tenant **creates** its PostgreSQL database (naming convention doc
 | --- | --- | --- |
 | `tenants` | Platform | School registry. `slug`, `name`, `urn`/`la_estab`, `phase`, `status`, **`database_name`** |
 | `mats` / `tenant_groups` | Platform | Trust grouping for MAT dashboards |
+| `countries` | Platform | Location/reference data. `id` (unique UUID primary key), `name` (string country name), `created_at`, and nullable `deleted_at`; the shared Domain library contains a `Country` aggregate with `Id` (Guid), `Name`, `CreatedAt`, `DeletedAt`, and an `IsDeleted` flag derived from `DeletedAt` |
 | `users` | School (and platform operators as designed) | Login principals linked to staff/parent/pupil where relevant |
 | `roles` | School | `platform_operator`, `mat_leader`, `headteacher`, `slt`, `school_business_manager`, `teacher`, `staff`, `sen_co`, `dsl`, `parent` (parent UI limited until apps phase) |
 | `pupils` | School | One secure pupil record for that school |
@@ -183,10 +184,13 @@ Status: **Done** (acceptance met) · **Partial** (in repo, gaps remain) · **Ope
 | ID | Requirement | Pri | Phase | Status | Acceptance |
 | --- | --- | --- | --- | --- | --- |
 | REC-01 | Pupil record | Must | 0 | Done | Create/read/update pupil with core identity, year group, registration group |
+| REC-06 | Pupil list View | Must | 0 | Done | On the Pupils screen (`/mis/pupils`), the pupil table has a **View** button in the first column. That button opens the pupil detail screen (`/mis/pupils/{id}`). |
+| REC-07 | New Pupil | Must | 0 | Done | The Pupils screen has a button labelled **New Pupil**. Clicking it opens an empty pupil detail editor (`/mis/pupils/new`) so the user can enter given name, family name, preferred name, date of birth (native calendar date selector), and the other pupil identity fields (UPN, year group, registration group, status). The editor sits in a rounded border box with two columns: label and input. Pupil contacts sit below that editor. Attendance, behaviour, and safeguarding sections are omitted on a new pupil. Labels stay visible; localise **New Pupil** (`en`/`cy`/`es`/`bg`). |
 | REC-02 | Parent/carer contacts | Must | 0 | Done | Link contacts to pupils with relationship and priority |
 | REC-03 | Staff record | Must | 0 | Done | Staff linked to user account and basic employment fields needed for later SWF |
 | REC-04 | Role-filtered views | Must | 0 | Done | Teacher sees teaching-relevant fields; SBM/admin sees admin fields; DSL/SENCO see protected fields when authorised |
 | REC-05 | One secure record | Must | 0 | Done | Single pupil/staff ID reused by attendance, behaviour, meals, returns, modules |
+| REC-08 | Country lookup | Must | 0 | Done | Platform `countries` table stores location-related country reference data with a unique Guid `Id`, string country name (`Name`), `CreatedAt`, nullable `DeletedAt`, and an `IsDeleted` flag derived from `DeletedAt`. Implement the `Country` aggregate in the shared Domain library with create, read (list and get-by-id), update (rename), and soft-delete |
 
 ### 5.2a Internationalisation — website and API (Phase 0)
 
@@ -232,7 +236,7 @@ Initial cultures: **English, Welsh, Spanish, Bulgarian**. Further languages are 
 | A11Y-04 | Coverage of new UI | Must | every | Ongoing | Each phase that adds website UI extends the a11y page inventory and automated scans; do not ship new primary flows without an a11y scan entry. |
 | A11Y-05 | Manual / residual checks | Should | 0 | Done | README notes that automated tools catch only a subset of WCAG issues; include a short manual checklist (keyboard, focus, zoom, screen-reader smoke) for AAA criteria that tools cannot fully assert. |
 
-Design and Fluent UI usage must support keyboard access, visible focus, labelled controls, sufficient contrast (including AAA contrast where targeted), and landmarks on login, shell, and settings from Phase 0.
+Design and Bootstrap usage must support keyboard access, visible focus, labelled controls, sufficient contrast (including AAA contrast where targeted), and landmarks on login, shell, and settings from Phase 0.
 
 ### 5.3 Attendance register (Phase 1)
 
@@ -353,23 +357,24 @@ WEB-01–WEB-03 belong to the separate school-website project. Spec: `websitereq
 
 ### 5.14 Styling and layout (Phase 7)
 
-Phase 7 is a **website-only** polish pass over the MIS and the Demo school public landing. Keep Fluent UI, WCAG 2.2 AAA (A11Y-01–A11Y-04), and launch languages. Do not add Communicate/Events/Observe/MAT features, Domain aggregates, or API endpoints. Do not implement WEB-01–WEB-03.
+Phase 7 polishes the MIS website and the Demo school public landing. Use Bootstrap 5 from cdnjs (no Fluent UI), WCAG 2.2 AAA (A11Y-01–A11Y-04), and launch languages. Light/Dark appearance is stored on the signed-in user account and applied at login. Do not add Communicate/Events/Observe/MAT features or other Domain aggregates. Do not implement WEB-01–WEB-03.
 
 | ID | Requirement | Pri | Phase | Status | Acceptance |
 | --- | --- | --- | --- | --- | --- |
+| UI-12 | Light and Dark mode | Must | 7 | Done | Settings opens with a radio group for Light and Dark at the top of the options. The choice is stored on the logged-in user record. Password and OIDC login read the preference and apply it to MIS chrome (`data-bs-theme`). Default is Light. Contrast still meets AAA in both themes (A11Y-01). Localise labels (`en`/`cy`/`es`/`bg`). |
 | UI-01 | Design tokens | Must | 7 | Open | Shared CSS custom properties cover colour, type scale, space, radius, elevation, and control height. MIS pages consume tokens; one-off hex/px in page CSS is the exception. Contrast of text and UI chrome still meets AAA on targeted pages (A11Y-01). |
 | UI-02 | MIS page frame | Must | 7 | Open | Every `/mis` page uses one shared frame: page title (`h1`), optional supporting text, primary actions, then content. Filters, forms, and tables sit in that frame. New pages do not invent a second layout pattern. |
-| UI-03 | Forms | Must | 7 | Open | Create/edit/filter forms share label, control, help, and error treatment. Labels stay visible (no placeholder-only labels). Controls meet the 44×44px target already used in the shell. Native or Fluent controls are allowed when they meet AAA contrast and keyboard access. |
+| UI-03 | Forms | Must | 7 | Open | Create/edit/filter forms share label, control, help, and error treatment. Labels stay visible (no placeholder-only labels). Controls meet the 44×44px target already used in the shell. Native or Bootstrap controls are allowed when they meet AAA contrast and keyboard access. |
 | UI-04 | Data tables | Must | 7 | Open | List tables share header, cell, empty-state, and overflow treatment (horizontal scroll or stacked rows on narrow viewports). Captions or visually-hidden captions remain. Row actions stay labelled. |
 | UI-05 | Header and sidebar | Must | 7 | Open | Status bar, brand, language, sign-in/out, and MIS left nav keep current landmarks and behaviour (collapse to icons ≥721px; labelled drawer ≤720px). Visual hierarchy, spacing, and active-item treatment are consistent. Skip link, focus-visible ring, and 44×44px targets remain. |
 | UI-06 | Public vs MIS surfaces | Must | 7 | Open | `/` and `/login` stay header-only. Signed-in `/mis` keeps the left nav. Public Demo school home and MIS app read as two surfaces of one product (shared brand and type, distinct content width and density). `/edit` stays header-only if that route is present. |
 | UI-07 | Density and spacing | Must | 7 | Open | MIS content uses a consistent vertical rhythm from tokens. Page stack, cards/panels, and section headings align. Role home, reports, and MAT dashboard metrics use a shared metric-card or summary-row pattern. |
 | UI-08 | Responsive layout | Must | 7 | Open | Usable from 360px through desktop. Tables, filter rows, and action groups wrap or scroll without clipping the status bar or covering the skip link. Recheck desktop (≥721px) and mobile (≤720px) for every restyled primary flow. |
-| UI-09 | Fluent UI alignment | Should | 7 | Open | Prefer Fluent UI Blazor for buttons, inputs, selects, and dialogs where the control meets AAA contrast and keyboard access. Custom CSS remains for shell layout and the public home. Do not introduce a second component kit. |
+| UI-09 | Bootstrap kit | Must | 7 | Done | Website uses Bootstrap 5 and Bootstrap Icons from cdnjs. `Microsoft.FluentUI.AspNetCore.Components` is removed. Custom CSS remains for shell layout and the public home. Do not introduce a second component kit. |
 | UI-10 | Status, empty, and error | Must | 7 | Open | Success, error, loading, and empty states share banner/empty patterns with role, colour, and icon+text. Loading still uses `aria-live`. Localise every new string (`en`/`cy`/`es`/`bg`). |
 | UI-11 | Visual regression coverage | Should | 7 | Open | Website unit tests cover layout helpers and public/MIS chrome flags. A11y inventory and axe scans still include restyled routes (A11Y-04). Document any new shared layout component in the page-inventory notes. |
 
-Phase 7 does not change tenant isolation, roles, or module enablement. Tenant slug chip, language switcher, and Demo school brand stay.
+Phase 7 does not change tenant isolation, roles, or module enablement. Tenant slug chip, language switcher, Demo school brand, and per-user Light/Dark stay.
 
 ### 5.15 Out of scope (do not implement unless asked)
 
@@ -451,7 +456,7 @@ GET  /api/v1/platform/tenants
 
 ### Experience
 
-- Reactive SPA; Blazor FluentUI for chrome and forms. Website chrome is a fixed top status bar (Demo school heading, language, sign-in/out). The public homepage at `/` and sign-in at `/login` are header-only. MIS routes add a left navigation panel (icon plus label, collapsible to icons on desktop; labelled drawer on narrow viewports). Phase 7 (UI-01–UI-11) is the styling and layout pass over that chrome and the `/mis` pages.
+- Reactive SPA; Blazor with Bootstrap 5 for chrome and forms. Website chrome is a fixed top status bar (Demo school heading, language, sign-in/out). The public homepage at `/` and sign-in at `/login` are header-only. MIS routes add a left navigation panel (icon plus label, collapsible to icons on desktop; labelled drawer on narrow viewports). Phase 7 (UI-01–UI-11) is the styling and layout pass over that chrome and the `/mis` pages.
 - Include third-party JavaScript from **cdnjs** only.
 - Usable from 360px; dates UTC ISO-8601 in storage.
 - **Multi-language:** website and API ship with English, Welsh, Spanish, and Bulgarian; architecture allows additional languages without feature rewrites (see §5.2a).
@@ -493,9 +498,12 @@ Phase 0 remaining foundation work (live OIDC and EF migrations) is on branch `ph
 - [x] Tenant provision creates/migrates a new school database (SEC-01a)
 - [x] Sessions stored in Redis; logout revokes Redis session (SEC-04a)
 - [x] Pupil create/read/update API with core identity, year group, and registration group (REC-01); stable pupil/staff UUIDs (REC-05)
+- [x] Pupils screen table has a View button in the first column that opens pupil detail (REC-06)
+- [x] New Pupil button on the Pupils screen opens an empty two-column editor with contacts below and no attendance/behaviour/safeguarding sections (REC-07)
+- [x] Platform `countries` table with Guid id, name, created/deleted timestamps, and Country domain CRUD (REC-08)
 - [x] SSO IdP config stored; local login/invite/logout/`/me` work (SEC-03 config, SEC-04 hash + lockout)
 - [x] Audit events for admin actions; `/healthz` and `/readyz`; OpenAPI for `/api/v1` (SEC-05)
-- [x] Fluent UI shell (fixed top status bar with Demo school heading, language, and sign-in/out; public `/` and `/login` are header-only; MIS left navigation panel, collapse to icons on desktop, labelled hamburger drawer ≤720px); module registry seeded (`portal-shell`, `mis-core`)
+- [x] Website shell (fixed top status bar with Demo school heading, language, and sign-in/out; public `/` and `/login` are header-only; MIS left navigation panel, collapse to icons on desktop, labelled hamburger drawer ≤720px); module registry seeded (`portal-shell`, `mis-core`)
 - [x] Website and API support English, Welsh, Spanish, and Bulgarian (I18N-01–I18N-05); language switcher works; README documents how to add a language
 - [x] Website and API unit-test suites exist, are runnable, and cover Phase 0 behaviour (TEST-01, TEST-02); Domain unit tests (TEST-04)
 - [x] Page inventory documents AAA target (≥80%) vs AA floor; open-source a11y suite (axe-core) is runnable (A11Y-01, A11Y-02, A11Y-05)
@@ -558,13 +566,14 @@ School website (WEB-01–WEB-03) is out of this solution. Spec: `websiterequirem
 
 ### Phase 7 — Styling & layout
 
+- [x] Light/Dark appearance radios at the top of Settings; stored on the user; applied at login (UI-12)
 - [ ] Shared design tokens used by MIS pages and shell (UI-01)
 - [ ] Shared MIS page frame on `/mis` routes (UI-02)
 - [ ] Consistent forms, tables, and status/empty/error patterns (UI-03, UI-04, UI-10)
 - [ ] Header/sidebar polish with existing landmarks and collapse/drawer behaviour (UI-05)
 - [ ] Public `/` and `/login` stay header-only; MIS keeps the left nav; two surfaces of one product (UI-06)
 - [ ] Density, metric summaries, and 360px–desktop responsive pass (UI-07, UI-08)
-- [ ] Fluent UI used where it meets AAA; no second component kit (UI-09)
+- [x] Bootstrap 5 from cdnjs; Fluent UI removed; no second component kit (UI-09)
 - [ ] Website unit tests and a11y inventory/scans updated for restyled routes (UI-11, TEST-03, A11Y-04)
 
 ---
@@ -573,7 +582,7 @@ School website (WEB-01–WEB-03) is out of this solution. Spec: `websiterequirem
 
 When asked for a phase, follow this sequence within that phase. Do not start the next phase unprompted.
 
-**Phase 0:** .NET 10 solution scaffold (Domain class library + Application + Infrastructure + C# website + API) with DDD boundaries → Compose/Podman (`website`, `api`, `db`, `redis`) → platform catalog + per-school DB provisioning → school schema migrations → Domain entities for users/roles/pupils/contacts/staff → auth with Redis session store (invite, password, session, IdP config) → i18n resources for `en`/`cy`/`es`/`bg` on website and API → FluentUI shell + cdnjs (keyboard, focus, contrast, landmarks) → Domain/Application + website + API unit-test projects (TEST-01, TEST-02, TEST-04) → open-source WCAG 2.2 a11y suite with axe-core and/or Pa11y (A11Y-01–A11Y-03) → health/OpenAPI/cross-DB isolation tests → seed two demo tenants (two school databases) + README (add-language, unit tests, a11y tests, page inventory, DDD project map; target framework `net10.0`).
+**Phase 0:** .NET 10 solution scaffold (Domain class library + Application + Infrastructure + C# website + API) with DDD boundaries → Compose/Podman (`website`, `api`, `db`, `redis`) → platform catalog + per-school DB provisioning → school schema migrations → Domain entities for users/roles/pupils/contacts/staff → auth with Redis session store (invite, password, session, IdP config) → i18n resources for `en`/`cy`/`es`/`bg` on website and API → website shell + cdnjs (keyboard, focus, contrast, landmarks) → Domain/Application + website + API unit-test projects (TEST-01, TEST-02, TEST-04) → open-source WCAG 2.2 a11y suite with axe-core and/or Pa11y (A11Y-01–A11Y-03) → health/OpenAPI/cross-DB isolation tests → seed two demo tenants (two school databases) + README (add-language, unit tests, a11y tests, page inventory, DDD project map; target framework `net10.0`).
 
 **Phase 1:** Groups/classes → attendance registers + codes + trends → behaviour incidents + timeline → SEND/safeguarding ACL fields → teacher-facing register/behaviour UI.
 
@@ -587,7 +596,7 @@ When asked for a phase, follow this sequence within that phase. Do not start the
 
 **Phase 6:** Communicate hub → Events → PASS Observe → MAT dashboards.
 
-**Phase 7:** Design tokens → shared MIS page frame → forms, tables, and banners → header/sidebar polish → public vs MIS surfaces → responsive and a11y re-scan. Website CSS and layout components only; do not add Domain types or API modules.
+**Phase 7:** Light/Dark appearance on Settings stored on the user account → Replace Fluent UI with Bootstrap 5 from cdnjs → design tokens → shared MIS page frame → forms, tables, and banners → header/sidebar polish → public vs MIS surfaces → responsive and a11y re-scan. Website CSS and layout plus the user appearance preference (UI-12); do not add other Domain types or API modules.
 
 **Stop** before school website, Education/Parent apps, or PostgreSQL HA work unless explicitly requested. School website spec: `websiterequirements.md`.
 
@@ -640,9 +649,10 @@ Minimum automated coverage for every phase:
 | .NET 10 | Required runtime/SDK for website, API, Domain, and test projects (`net10.0`) |
 | Domain library | Shared class library of all shared domain objects (entities, VOs, aggregates, events, ports) |
 | DDD | Domain-Driven Design — bounded contexts and domain model drive the design |
-| Fluent UI | UI kit via `Microsoft.FluentUI.AspNetCore.Components` |
+| Bootstrap | UI kit via Bootstrap 5 and Bootstrap Icons from cdnjs |
 | MIS page frame | Shared Phase 7 layout for `/mis` pages: title, actions, then content |
 | Design tokens | CSS custom properties for colour, type, space, and control size (UI-01) |
+| Light/Dark mode | Per-user MIS appearance (`light` or `dark`) stored on the user record and applied at login (UI-12) |
 | cdnjs | CDN used for third-party JavaScript packages |
 
 ---

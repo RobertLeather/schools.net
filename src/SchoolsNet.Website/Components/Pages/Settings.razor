@@ -1,6 +1,7 @@
 @page "/mis/settings"
 @inject IStringLocalizer<UiStrings> L
 @inject LanguageService LanguageService
+@inject ThemeService ThemeService
 @inject SessionState Session
 @inject ApiClient Api
 @inject NavigationManager Navigation
@@ -12,14 +13,35 @@
 
     @if (!string.IsNullOrEmpty(savedMessage))
     {
-        <div class="success-banner" role="status">@savedMessage</div>
+        <div class="alert alert-success" role="status">@savedMessage</div>
     }
     @if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="error-banner" role="alert">@errorMessage</div>
+        <div class="alert alert-danger" role="alert">@errorMessage</div>
     }
 
-    <div class="settings-card page-stack">
+    @if (Session.IsAuthenticated)
+    {
+        <div class="card card-body page-stack">
+            <h2>@L["Appearance"]</h2>
+            <p class="muted">@L["AppearanceHint"]</p>
+            <div class="theme-choice" role="radiogroup" aria-label="@L["Appearance"]">
+                @foreach (var theme in ThemeService.Supported)
+                {
+                    <label class="theme-choice__option @(selectedTheme == theme ? "is-selected" : null)">
+                        <input type="radio"
+                               name="appearance"
+                               value="@theme"
+                               checked="@(selectedTheme == theme)"
+                               @onchange="() => SaveThemeAsync(theme)" />
+                        <span>@(theme == "dark" ? L["ThemeDark"] : L["ThemeLight"])</span>
+                    </label>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="card card-body page-stack">
         <h2>@L["Language"]</h2>
         <p class="muted">@L["DemoTenants"]</p>
 
@@ -27,7 +49,7 @@
             @foreach (var lang in LanguageService.Supported)
             {
                 <button type="button"
-                        class="action-btn @(lang == LanguageService.Current ? "action-btn--primary" : null)"
+                        class="btn @(lang == LanguageService.Current ? "btn-primary" : "btn-outline-primary")"
                         title="@($"{L["Language"]}: {lang}")"
                         @onclick="() => SaveLanguageAsync(lang)">
                     @lang
@@ -43,13 +65,13 @@
 
     @if (Session.IsAuthenticated && Session.IsSchoolAdmin)
     {
-        <div class="settings-card page-stack">
+        <div class="card card-body page-stack">
             <h2>@L["TenantDefaultLanguage"]</h2>
             <div class="demo-links" role="group" aria-label="@L["TenantDefaultLanguage"]">
                 @foreach (var lang in LanguageService.Supported)
                 {
                     <button type="button"
-                            class="action-btn @(lang == tenantDefaultLanguage ? "action-btn--primary" : null)"
+                            class="btn @(lang == tenantDefaultLanguage ? "btn-primary" : "btn-outline-primary")"
                             title="@($"{L["TenantDefaultLanguage"]}: {lang}")"
                             @onclick="() => SaveTenantLanguageAsync(lang)">
                         @lang
@@ -58,11 +80,11 @@
             </div>
         </div>
 
-        <div class="settings-card page-stack">
+        <div class="card card-body page-stack">
             <h2>@L["NavIdpSettings"]</h2>
-            <FluentAnchorButton Appearance="ButtonAppearance.Outline" Href="/mis/settings/idp">
+            <a class="btn btn-outline-primary" href="/mis/settings/idp">
                 @L["NavIdpSettings"]
-            </FluentAnchorButton>
+            </a>
         </div>
     }
 </section>
@@ -71,12 +93,21 @@
     private string? savedMessage;
     private string? errorMessage;
     private string tenantDefaultLanguage = "en";
+    private string selectedTheme = "light";
 
     protected override async Task OnInitializedAsync()
     {
+        selectedTheme = ThemeService.Current;
         if (!Session.IsAuthenticated)
         {
             return;
+        }
+
+        var me = await Api.GetAsync<MeDto>("/api/v1/auth/me");
+        if (me.Succeeded && me.Value is not null && !string.IsNullOrWhiteSpace(me.Value.PreferredTheme))
+        {
+            selectedTheme = me.Value.PreferredTheme;
+            ThemeService.SetTheme(selectedTheme);
         }
 
         var result = await Api.GetAsync<TenantLanguageDto>("/api/v1/tenants/current");
@@ -84,6 +115,28 @@
         {
             tenantDefaultLanguage = result.Value.DefaultLanguage!;
         }
+    }
+
+    private async Task SaveThemeAsync(string theme)
+    {
+        if (string.Equals(theme, selectedTheme, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        errorMessage = null;
+        var result = await Api.PutAsync<MeDto>("/api/v1/auth/me/theme", new { theme });
+        if (!result.Succeeded || result.Value is null)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        selectedTheme = result.Value.PreferredTheme;
+        ThemeService.SetTheme(selectedTheme);
+        savedMessage = L["AppearanceSaved"];
+        var returnUrl = new Uri(Navigation.Uri).PathAndQuery;
+        Navigation.NavigateTo(ThemeService.SwitchPath(selectedTheme, returnUrl), forceLoad: true);
     }
 
     private Task SaveLanguageAsync(string lang)

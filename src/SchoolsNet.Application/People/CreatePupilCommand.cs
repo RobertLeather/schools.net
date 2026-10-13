@@ -13,7 +13,8 @@ public sealed record CreatePupilCommand(
     DateOnly? DateOfBirth = null,
     string? Upn = null,
     string? YearGroup = null,
-    string? RegistrationGroup = null);
+    string? RegistrationGroup = null,
+    string? Status = null);
 
 public sealed class CreatePupilHandler
 {
@@ -58,12 +59,21 @@ public sealed class CreatePupilHandler
             return Result.Failure<PupilDto>(AppErrorCodes.ValidationFailed, ex.Message);
         }
 
+        var status = string.IsNullOrWhiteSpace(command.Status)
+            ? PupilStatuses.Active
+            : command.Status.Trim();
+        if (!PupilStatuses.All.Contains(status, StringComparer.OrdinalIgnoreCase))
+        {
+            return Result.Failure<PupilDto>(AppErrorCodes.ValidationFailed, "Status is not recognised.");
+        }
+
         var pupil = Pupil.Create(
             name,
             command.DateOfBirth,
             command.Upn,
             command.YearGroup,
-            command.RegistrationGroup);
+            command.RegistrationGroup,
+            status);
 
         await _pupils.AddAsync(pupil, cancellationToken);
 

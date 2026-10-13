@@ -15,6 +15,7 @@ public sealed class UserAccount : AggregateRoot, ISoftDeletable
     public string? PasswordHash { get; private set; }
     public string DisplayName { get; private set; } = null!;
     public string PreferredLanguage { get; private set; } = "en";
+    public string PreferredTheme { get; private set; } = UiThemes.Light;
     public bool IsLockedOut { get; private set; }
     public int FailedLoginCount { get; private set; }
     public DateTimeOffset? LockoutEnd { get; private set; }
@@ -39,6 +40,7 @@ public sealed class UserAccount : AggregateRoot, ISoftDeletable
         DisplayName = displayName;
         PasswordHash = passwordHash;
         PreferredLanguage = preferredLanguage;
+        PreferredTheme = UiThemes.Light;
         CreatedAt = DateTimeOffset.UtcNow;
     }
 
@@ -141,6 +143,12 @@ public sealed class UserAccount : AggregateRoot, ISoftDeletable
     {
         EnsureNotDeleted();
         PreferredLanguage = SupportedLanguages.Normalise(language);
+    }
+
+    public void SetPreferredTheme(string theme)
+    {
+        EnsureNotDeleted();
+        PreferredTheme = UiThemes.Normalise(theme);
     }
 
     public void SoftDelete()

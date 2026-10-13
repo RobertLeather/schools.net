@@ -8,22 +8,20 @@
 
 <PageTitle>@L["LoginTitle"] — @L["AppTitle"]</PageTitle>
 
-<section class="page-stack">
-    <h1>@L["LoginTitle"]</h1>
-    <p class="muted">@L["DemoTenants"]</p>
+<PageFrame Title="@L["LoginTitle"]" Lead="@L["DemoTenants"].Value">
 
     @if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="error-banner" role="alert">@errorMessage</div>
+        <div class="alert alert-danger" role="alert">@errorMessage</div>
     }
 
     @if (providers.Count > 0)
     {
-        <div class="login-card page-stack" role="group" aria-label="@L["IdentityProviders"]">
+        <div class="card card-body page-stack" role="group" aria-label="@L["IdentityProviders"]">
             <h2>@L["IdentityProviders"]</h2>
             @foreach (var provider in providers)
             {
-                <a class="action-btn action-btn--primary" href="@OidcHref(provider.Id)">
+                <a class="btn btn-primary" href="@OidcHref(provider.Id)">
                     @string.Format(L["ContinueWith"].Value, provider.Name)
                 </a>
             }
@@ -32,37 +30,34 @@
         <h2>@L["SignInWithPassword"]</h2>
     }
 
-    <EditForm Model="model" OnValidSubmit="SignInAsync" class="login-card form-grid">
+    <EditForm Model="model" OnValidSubmit="SignInAsync" class="card card-body form-grid">
         <DataAnnotationsValidator />
 
-        <FluentTextInput @bind-Value="model.Email"
-                         Label="@L["Email"]"
-                         LabelPosition="LabelPosition.Above"
-                         TextInputType="TextInputType.Email"
-                         Required="true"
-                         AutoComplete="username"
-                         Name="email" />
+        <FormField @bind-Value="model.Email"
+                   Label="@L["Email"]"
+                   Type="email"
+                   Required="true"
+                   AutoComplete="username"
+                   Name="email" />
 
-        <FluentTextInput @bind-Value="model.Password"
-                         Label="@L["Password"]"
-                         LabelPosition="LabelPosition.Above"
-                         TextInputType="TextInputType.Password"
-                         Required="true"
-                         AutoComplete="current-password"
-                         Name="password" />
+        <FormField @bind-Value="model.Password"
+                   Label="@L["Password"]"
+                   Type="password"
+                   Required="true"
+                   AutoComplete="current-password"
+                   Name="password" />
 
-        <FluentTextInput @bind-Value="model.TenantSlug"
-                         Label="@L["TenantLabel"]"
-                         LabelPosition="LabelPosition.Above"
-                         Required="true"
-                         Name="tenant" />
+        <FormField @bind-Value="model.TenantSlug"
+                   Label="@L["TenantLabel"]"
+                   Required="true"
+                   Name="tenant" />
 
 
-        <button type="submit" class="action-btn action-btn--primary" disabled="@busy">
+        <button type="submit" class="btn btn-primary" disabled="@busy">
             @L["SignIn"]
         </button>
     </EditForm>
-</section>
+</PageFrame>
 
 @code {
     private readonly LoginModel model = new();
@@ -128,7 +123,13 @@
 
             var session = result.Value;
             var tenant = Session.TenantSlug ?? model.TenantSlug.Trim().ToLowerInvariant();
-            Session.ApplyLogin(session.SessionId, tenant, session.Email, session.DisplayName, session.Roles);
+            Session.ApplyLogin(
+                session.SessionId,
+                tenant,
+                session.Email,
+                session.DisplayName,
+                session.Roles,
+                session.PreferredTheme);
             Session.NotifyChanged();
 
             string? culture = null;
@@ -148,7 +149,8 @@
                     tenant,
                     "/mis",
                     culture,
-                    session.ExpiresAt),
+                    session.ExpiresAt,
+                    session.PreferredTheme),
                 forceLoad: true);
         }
         finally

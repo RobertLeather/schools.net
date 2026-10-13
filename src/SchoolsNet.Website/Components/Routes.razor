@@ -1,5 +1,6 @@
 @inject SessionState SessionState
 @inject SessionRestoreService SessionRestore
+@inject ThemeService ThemeService
 @inject PersistentComponentState ApplicationState
 @inject NavigationManager Navigation
 @implements IDisposable
@@ -32,10 +33,16 @@
 
         var hadSession = SessionState.IsAuthenticated;
         await SessionRestore.HydrateAsync();
+        var returnUrl = new Uri(Navigation.Uri).PathAndQuery;
         if (hadSession && !SessionState.IsAuthenticated)
         {
-            var returnUrl = new Uri(Navigation.Uri).PathAndQuery;
             Navigation.NavigateTo(WebsiteSessionCookies.ClearPath(returnUrl), forceLoad: true);
+            return;
+        }
+
+        if (SessionState.IsAuthenticated && !ThemeService.CookieMatches(ThemeService.Current))
+        {
+            Navigation.NavigateTo(ThemeService.SwitchPath(ThemeService.Current, returnUrl), forceLoad: true);
         }
     }
 

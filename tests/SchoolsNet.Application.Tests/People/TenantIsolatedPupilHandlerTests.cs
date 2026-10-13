@@ -55,6 +55,22 @@ public class TenantIsolatedPupilHandlerTests
         Assert.Null(await riverRepo.GetByIdAsync(created.Value.Id));
     }
 
+    [Fact]
+    public async Task Create_pupil_accepts_status()
+    {
+        var repo = new InMemoryPupilRepository();
+        var audit = new Mock<IAuditWriter>();
+        audit.Setup(a => a.WriteAsync(It.IsAny<Domain.Audit.AuditEvent>(), It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        var handler = new CreatePupilHandler(ResolvedTenant(), AuthenticatedUser(), repo, audit.Object);
+        var created = await handler.HandleAsync(
+            new CreatePupilCommand("Nia", "Oak", Status: PupilStatuses.Prospective));
+
+        Assert.True(created.Succeeded);
+        Assert.Equal(PupilStatuses.Prospective, created.Value!.Status);
+    }
+
     private static ICurrentTenant ResolvedTenant()
     {
         var tenant = new Mock<ICurrentTenant>();

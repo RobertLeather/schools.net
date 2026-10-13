@@ -10,8 +10,7 @@
 
     @if (!Session.IsAuthenticated)
     {
-        <div class="error-banner" role="status">@L["NavLogin"]</div>
-        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+        <SignInPrompt Href="@LoginHref" />
     }
     else if (loading)
     {
@@ -19,7 +18,7 @@
     }
     else if (!string.IsNullOrEmpty(errorMessage) && snapshot is null)
     {
-        <div class="error-banner" role="alert">
+        <div class="alert alert-danger" role="alert">
             <p>@L["ApiError"]</p>
             <p>@errorMessage</p>
         </div>
@@ -28,11 +27,11 @@
     {
         @if (!string.IsNullOrEmpty(savedMessage))
         {
-            <div class="success-banner" role="status">@savedMessage</div>
+            <div class="alert alert-success" role="status">@savedMessage</div>
         }
         @if (!string.IsNullOrEmpty(errorMessage))
         {
-            <div class="error-banner" role="alert">@errorMessage</div>
+            <div class="alert alert-danger" role="alert">@errorMessage</div>
         }
 
         <form @onsubmit="LoadAsync" @onsubmit:preventDefault="true">
@@ -48,13 +47,13 @@
                     <option value="summer">@L["TermSummer"]</option>
                 </select>
             </label>
-            <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["ApplyFilters"]</button>
+            <button type="submit" class="btn btn-primary" disabled="@busy">@L["ApplyFilters"]</button>
         </form>
 
         <p>@L["ProgressRate"]: @FormatRate(snapshot.ProgressRate)</p>
 
         <h2>@L["KeyStage"]</h2>
-        <table class="data-table">
+        <table class="table data-table">
             <caption class="visually-hidden">@L["AnalyticsTitle"]</caption>
             <thead>
                 <tr>
@@ -106,7 +105,7 @@
         }
         else
         {
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["InterventionCandidates"]</caption>
                 <thead>
                     <tr>
@@ -158,7 +157,7 @@
                     <span>@L["InterventionAction"]</span>
                     <input type="text" @bind="actionText" aria-label="@L["InterventionAction"]" required maxlength="1000" />
                 </label>
-                <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["OpenIntervention"]</button>
+                <button type="submit" class="btn btn-primary" disabled="@busy">@L["OpenIntervention"]</button>
             </form>
         }
 
@@ -169,7 +168,7 @@
         }
         else
         {
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["Interventions"]</caption>
                 <thead>
                     <tr>
@@ -196,7 +195,7 @@
                             @if (CanManage)
                             {
                                 <td>
-                                    <button type="button" class="action-btn" disabled="@busy" @onclick="() => CloseAsync(item.Id)">@L["CloseIntervention"]</button>
+                                    <button type="button" class="btn btn-outline-primary" disabled="@busy" @onclick="() => CloseAsync(item.Id)">@L["CloseIntervention"]</button>
                                 </td>
                             }
                         </tr>
@@ -274,7 +273,7 @@
                     <span>@L["SefStatement"]</span>
                     <input type="text" @bind="sefStatement" aria-label="@L["SefStatement"]" required maxlength="2000" />
                 </label>
-                <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["RecordSef"]</button>
+                <button type="submit" class="btn btn-primary" disabled="@busy">@L["RecordSef"]</button>
             </form>
         }
     }

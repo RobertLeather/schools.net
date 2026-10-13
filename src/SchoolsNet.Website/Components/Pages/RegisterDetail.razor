@@ -8,12 +8,12 @@
 <section class="page-stack">
     <h1>@L["TakeRegister"]</h1>
     <p>
-        <FluentLink Href="/mis/attendance">@L["BackToList"]</FluentLink>
+        <a class="link-back" href="/mis/attendance">@L["BackToList"]</a>
     </p>
 
     @if (!Session.IsAuthenticated)
     {
-        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <div class="alert alert-warning" role="status">@L["NavLogin"]</div>
     }
     else if (loading)
     {
@@ -21,7 +21,7 @@
     }
     else if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="error-banner" role="alert">
+        <div class="alert alert-danger" role="alert">
             <p>@L["ApiError"]</p>
             <p>@errorMessage</p>
         </div>
@@ -30,10 +30,10 @@
     {
         @if (!string.IsNullOrEmpty(savedMessage))
         {
-            <div class="success-banner" role="status">@savedMessage</div>
+            <div class="alert alert-success" role="status">@savedMessage</div>
         }
 
-        <article class="detail-card">
+        <article class="card card-body detail-card">
             <p><strong>@L["Group"]:</strong> @register.TeachingGroupName</p>
             <p><strong>@L["RegisterDate"]:</strong> @LocaleFormatter.FormatDate(register.SessionDate, Session.Language)</p>
             <p><strong>@L["Session"]:</strong> @register.Session</p>
@@ -79,10 +79,10 @@
                 </tbody>
             </table>
             <div class="demo-links">
-                <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["SaveRegister"]</button>
+                <button type="submit" class="btn btn-primary" disabled="@saving">@L["SaveRegister"]</button>
                 @if (register.Status == "taken" && register.SessionDate == DateOnly.FromDateTime(DateTime.UtcNow.Date))
                 {
-                    <button type="button" class="action-btn" disabled="@saving" @onclick="ReopenAsync">@L["ReopenRegister"]</button>
+                    <button type="button" class="btn btn-outline-primary" disabled="@saving" @onclick="ReopenAsync">@L["ReopenRegister"]</button>
                 }
             </div>
         </form>

@@ -8,12 +8,12 @@
 <section class="page-stack">
     <h1>@L["MealReports"]</h1>
     <p>
-        <FluentLink Href="/mis/meals">@L["BackToList"]</FluentLink>
+        <a class="link-back" href="/mis/meals">@L["BackToList"]</a>
     </p>
 
     @if (!Session.IsAuthenticated)
     {
-        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <div class="alert alert-warning" role="status">@L["NavLogin"]</div>
     }
     else if (loading)
     {
@@ -21,7 +21,7 @@
     }
     else if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="error-banner" role="alert">
+        <div class="alert alert-danger" role="alert">
             <p>@L["ApiError"]</p>
             <p>@errorMessage</p>
         </div>
@@ -37,11 +37,11 @@
                 <span>@L["FilterTo"]</span>
                 <input type="date" @bind="to" />
             </label>
-            <button type="submit" class="action-btn">@L["ApplyFilters"]</button>
+            <button type="submit" class="btn btn-outline-primary">@L["ApplyFilters"]</button>
         </form>
 
         <h2>@L["Choice"]</h2>
-        <table class="data-table">
+        <table class="table data-table">
             <caption class="visually-hidden">@L["Choice"]</caption>
             <thead>
                 <tr>
@@ -61,7 +61,7 @@
         </table>
 
         <h2>@L["Eligibility"]</h2>
-        <table class="data-table">
+        <table class="table data-table">
             <caption class="visually-hidden">@L["Eligibility"]</caption>
             <thead>
                 <tr>
@@ -81,7 +81,7 @@
         </table>
 
         <h2>@L["MealReports"]</h2>
-        <table class="data-table">
+        <table class="table data-table">
             <caption class="visually-hidden">@L["MealReports"]</caption>
             <thead>
                 <tr>

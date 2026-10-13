@@ -10,8 +10,7 @@
 
     @if (!Session.IsAuthenticated)
     {
-        <div class="error-banner" role="status">@L["NavLogin"]</div>
-        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+        <SignInPrompt Href="@LoginHref" />
     }
     else if (loading)
     {
@@ -19,7 +18,7 @@
     }
     else if (!string.IsNullOrEmpty(errorMessage) && !loaded)
     {
-        <div class="error-banner" role="alert">
+        <div class="alert alert-danger" role="alert">
             <p>@L["ApiError"]</p>
             <p>@errorMessage</p>
         </div>
@@ -28,11 +27,11 @@
     {
         @if (!string.IsNullOrEmpty(savedMessage))
         {
-            <div class="success-banner" role="status">@savedMessage</div>
+            <div class="alert alert-success" role="status">@savedMessage</div>
         }
         @if (!string.IsNullOrEmpty(errorMessage))
         {
-            <div class="error-banner" role="alert">@errorMessage</div>
+            <div class="alert alert-danger" role="alert">@errorMessage</div>
         }
 
         @if (CanSend)
@@ -73,8 +72,8 @@
                     <span>@L["MessageBody"]</span>
                     <textarea @bind="body" aria-label="@L["MessageBody"]" required maxlength="4000" rows="4"></textarea>
                 </label>
-                <button type="button" class="action-btn" disabled="@busy" @onclick="PreviewAsync">@L["PreviewAudience"]</button>
-                <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["SendMessage"]</button>
+                <button type="button" class="btn btn-outline-primary" disabled="@busy" @onclick="PreviewAsync">@L["PreviewAudience"]</button>
+                <button type="submit" class="btn btn-primary" disabled="@busy">@L["SendMessage"]</button>
             </form>
 
             <h2>@L["CreateCustomList"]</h2>
@@ -93,14 +92,14 @@
                         </label>
                     }
                 </fieldset>
-                <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["CreateCustomList"]</button>
+                <button type="submit" class="btn btn-primary" disabled="@busy">@L["CreateCustomList"]</button>
             </form>
         }
 
         @if (preview.Count > 0)
         {
             <h2>@L["PreviewAudience"]</h2>
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["PreviewAudience"]</caption>
                 <thead>
                     <tr>
@@ -129,7 +128,7 @@
         }
         else
         {
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["SentMessages"]</caption>
                 <thead>
                     <tr>

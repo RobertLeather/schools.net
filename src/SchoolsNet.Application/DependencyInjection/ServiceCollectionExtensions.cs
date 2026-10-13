@@ -29,10 +29,16 @@ public static class ServiceCollectionExtensions
     {
         services.AddScoped<ProvisionTenantHandler>();
         services.AddScoped<GetTenantBySlugHandler>();
+        services.AddScoped<CreateCountryHandler>();
+        services.AddScoped<ListCountriesHandler>();
+        services.AddScoped<GetCountryHandler>();
+        services.AddScoped<UpdateCountryHandler>();
+        services.AddScoped<DeleteCountryHandler>();
 
         services.AddScoped<LoginHandler>();
         services.AddScoped<LogoutHandler>();
         services.AddScoped<GetMeHandler>();
+        services.AddScoped<UpdatePreferredThemeHandler>();
         services.AddScoped<CreateInviteHandler>();
         services.AddScoped<AcceptInviteHandler>();
         services.AddScoped<StartOidcLoginHandler>();

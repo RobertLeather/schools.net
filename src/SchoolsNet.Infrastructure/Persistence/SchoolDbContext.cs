@@ -143,6 +143,7 @@ public sealed class SchoolDbContext : DbContext
             b.Property(x => x.PasswordHash).HasMaxLength(500);
             b.Property(x => x.DisplayName).HasMaxLength(200).IsRequired();
             b.Property(x => x.PreferredLanguage).HasMaxLength(8).IsRequired();
+            b.Property(x => x.PreferredTheme).HasMaxLength(8).IsRequired();
             b.Property(x => x.IsLockedOut).IsRequired();
             b.Property(x => x.FailedLoginCount).IsRequired();
             b.Property(x => x.LockoutEnd);

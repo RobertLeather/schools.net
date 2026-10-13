@@ -105,7 +105,7 @@ public sealed class LoginHandler
                 entityId: user.Id),
             cancellationToken);
 
-        return Result.Success(SessionDto.From(session));
+        return Result.Success(SessionDto.From(session, user.PreferredTheme));
     }
 
     private async Task<IReadOnlyList<string>> ResolveRoleNamesAsync(

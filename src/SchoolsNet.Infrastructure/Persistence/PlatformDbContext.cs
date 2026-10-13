@@ -13,6 +13,8 @@ public sealed class PlatformDbContext : DbContext
 
     public DbSet<Mat> Mats => Set<Mat>();
 
+    public DbSet<Country> Countries => Set<Country>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema("public");
@@ -65,6 +67,26 @@ public sealed class PlatformDbContext : DbContext
             b.Property(x => x.Name).HasMaxLength(200).IsRequired();
             b.Property(x => x.Slug).HasMaxLength(63).IsRequired();
             b.HasIndex(x => x.Slug).IsUnique();
+            b.Property(x => x.CreatedAt).IsRequired();
+            b.Property(x => x.DeletedAt);
+
+            b.Ignore(x => x.IsDeleted);
+            b.Ignore(x => x.DomainEvents);
+
+            b.HasQueryFilter(x => x.DeletedAt == null);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<Country>(b =>
+        {
+            b.ToTable("countries");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+
+            b.Property(x => x.Name).HasMaxLength(Country.NameMaxLength).IsRequired();
+            b.HasIndex(x => x.Name)
+                .IsUnique()
+                .HasFilter("\"DeletedAt\" IS NULL");
             b.Property(x => x.CreatedAt).IsRequired();
             b.Property(x => x.DeletedAt);
 

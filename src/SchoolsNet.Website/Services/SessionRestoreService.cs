@@ -11,16 +11,19 @@ public sealed class SessionRestoreService
     private readonly SessionState _session;
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly ApiClient _api;
+    private readonly ThemeService _theme;
     private bool _hydrated;
 
     public SessionRestoreService(
         SessionState session,
         IHttpContextAccessor httpContextAccessor,
-        ApiClient api)
+        ApiClient api,
+        ThemeService theme)
     {
         _session = session;
         _httpContextAccessor = httpContextAccessor;
         _api = api;
+        _theme = theme;
     }
 
     public void RestoreFromCookies()
@@ -83,6 +86,11 @@ public sealed class SessionRestoreService
         _session.Email = me.Value.Email;
         _session.DisplayName = me.Value.DisplayName;
         _session.Roles = me.Value.Roles;
+        if (!string.IsNullOrWhiteSpace(me.Value.PreferredTheme))
+        {
+            _theme.SetTheme(me.Value.PreferredTheme);
+        }
+
         _session.NotifyChanged();
     }
 

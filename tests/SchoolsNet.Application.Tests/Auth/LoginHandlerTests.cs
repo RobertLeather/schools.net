@@ -79,6 +79,61 @@ public class LoginHandlerTests
 
         Assert.True(result.Succeeded);
         Assert.Equal("sess", result.Value!.SessionId);
+        Assert.Equal("light", result.Value.PreferredTheme);
         sessions.VerifyAll();
+    }
+
+    [Fact]
+    public async Task Login_returns_user_preferred_theme()
+    {
+        var tenantId = Guid.CreateVersion7();
+        var tenant = new Mock<ICurrentTenant>();
+        tenant.SetupGet(t => t.IsResolved).Returns(true);
+        tenant.SetupGet(t => t.TenantId).Returns(tenantId);
+
+        var user = UserAccount.CreateLocal("teacher@oak.schools.local", "Teacher", "hash", "en");
+        user.AssignRole(RoleNames.Teacher);
+        user.SetPreferredTheme(UiThemes.Dark);
+
+        var users = new Mock<ISchoolUserRepository>();
+        users.Setup(u => u.GetByEmailAsync("teacher@oak.schools.local", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(user);
+        users.Setup(u => u.UpdateAsync(user, It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        var hasher = new Mock<IPasswordHasher>();
+        hasher.Setup(h => h.Verify("ChangeMe!123", "hash")).Returns(true);
+
+        var sessions = new Mock<ISessionStore>();
+        sessions.Setup(s => s.CreateAsync(
+                user.Id,
+                tenantId,
+                user.Email,
+                user.DisplayName,
+                It.IsAny<IReadOnlyList<string>>(),
+                user.PreferredLanguage,
+                LoginHandler.SessionLifetime,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new SessionRecord(
+                "sess-dark",
+                user.Id,
+                tenantId,
+                user.Email,
+                user.DisplayName,
+                [RoleNames.Teacher],
+                "en",
+                DateTimeOffset.UtcNow.AddHours(8)));
+
+        var handler = new LoginHandler(
+            tenant.Object,
+            users.Object,
+            hasher.Object,
+            sessions.Object,
+            Mock.Of<IAuditWriter>());
+
+        var result = await handler.HandleAsync(new LoginCommand("teacher@oak.schools.local", "ChangeMe!123"));
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(UiThemes.Dark, result.Value!.PreferredTheme);
     }
 }
