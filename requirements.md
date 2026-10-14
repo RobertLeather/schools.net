@@ -158,10 +158,11 @@ Do not introduce a second application language for the website or API. Stick to 
 | **4** | Primary components | PASS Tracker (EYFS–KS2), MIS→Tracker assessment feed, role views (teacher, SBM, SLT, MAT) | **Done** |
 | **5** | Secondary components | PASS Analytics (KS3–5), Pupil Progress; secondary MIS essentials with early adopters | **Done** |
 | **6** | Engagement & operations | Communicate (TheHub), Events, PASS Observe, MAT dashboards | **Done** |
-| **7** | Styling & layout | Shared visual system, consistent MIS page layout, header/sidebar polish, public vs MIS surfaces, responsive pass — no new MIS modules | Not started |
+| **7** | Bootstrap kit and appearance | Bootstrap 5 from cdnjs; per-user Light/Dark on Settings applied at login — no new MIS modules | **Done** |
+| **8** | Shared visual system | Design tokens, consistent MIS page layout, header/sidebar polish, public vs MIS surfaces, responsive pass — no new MIS modules | Not started |
 | **Later** | Out of scope | School website (separate project — `websiterequirements.md`); Education App / Parent App; PostgreSQL HA / resilient topology | Out of scope |
 
-Phase dependencies: 0 → 1 → 2 → 3 for Core MIS. Phase 4 needs Phase 0 people/assessment hooks and benefits from Phase 2 statutory assessments. Phase 5 needs Phase 0–3 data. Phase 6 consumes MIS identity, contacts, and groups from Phase 0+ and delivers Communicate, Events, PASS Observe, and MAT dashboards. Phase 7 restyles the website that Phases 0–6 already ship; it does not add Domain aggregates or API modules. The school website is specified in `websiterequirements.md` and is not a phase of this solution.
+Phase dependencies: 0 → 1 → 2 → 3 for Core MIS. Phase 4 needs Phase 0 people/assessment hooks and benefits from Phase 2 statutory assessments. Phase 5 needs Phase 0–3 data. Phase 6 consumes MIS identity, contacts, and groups from Phase 0+ and delivers Communicate, Events, PASS Observe, and MAT dashboards. Phase 7 puts Bootstrap 5 and per-user Light/Dark on the website that Phases 0–6 already ship. Phase 8 restyles that website with a shared visual system. Phases 7 and 8 do not add Domain aggregates or API modules. The school website is specified in `websiterequirements.md` and is not a phase of this solution.
 
 ---
 
@@ -443,28 +444,37 @@ Secondary essentials backlog (“the 30% schools actually use”). ESS-01 is del
 
 WEB-01–WEB-03 belong to the separate school-website project. Spec: `websiterequirements.md`.
 
-### 5.14 Styling and layout (Phase 7)
+### 5.14 Bootstrap kit and appearance (Phase 7)
 
-Phase 7 polishes the MIS website and the Demo school public landing. Use Bootstrap 5 from cdnjs (no Fluent UI), WCAG 2.2 AAA (A11Y-01–A11Y-04), and launch languages. Light/Dark appearance is stored on the signed-in user account and applied at login. Do not add Communicate/Events/Observe/MAT features or other Domain aggregates. Do not implement WEB-01–WEB-03.
+Phase 7 switched the MIS website to Bootstrap 5 from cdnjs and stored Light/Dark appearance on the signed-in user account, applied at login. Use WCAG 2.2 AAA (A11Y-01–A11Y-04) and launch languages. Do not add Communicate/Events/Observe/MAT features or other Domain aggregates. Do not implement WEB-01–WEB-03.
 
 | ID | Requirement | Pri | Phase | Status | Acceptance |
 | --- | --- | --- | --- | --- | --- |
-| UI-12 | Light and Dark mode | Must | 7 | Done | Settings opens with a radio group for Light and Dark at the top of the options. The choice is stored on the logged-in user record. Password and OIDC login read the preference and apply it to MIS chrome (`data-bs-theme`). Default is Light. Contrast still meets AAA in both themes (A11Y-01). Localise labels (`en`/`cy`/`es`/`bg`). |
-| UI-01 | Design tokens | Must | 7 | Open | Shared CSS custom properties cover colour, type scale, space, radius, elevation, and control height. MIS pages consume tokens; one-off hex/px in page CSS is the exception. Contrast of text and UI chrome still meets AAA on targeted pages (A11Y-01). |
-| UI-02 | MIS page frame | Must | 7 | Open | Every `/mis` page uses one shared frame: page title (`h1`), optional supporting text, primary actions, then content. Filters, forms, and tables sit in that frame. New pages do not invent a second layout pattern. |
-| UI-03 | Forms | Must | 7 | Open | Create/edit/filter forms share label, control, help, and error treatment. Labels stay visible (no placeholder-only labels). Controls meet the 44×44px target already used in the shell. Native or Bootstrap controls are allowed when they meet AAA contrast and keyboard access. |
-| UI-04 | Data tables | Must | 7 | Open | List tables share header, cell, empty-state, and overflow treatment (horizontal scroll or stacked rows on narrow viewports). Captions or visually-hidden captions remain. Row actions stay labelled. |
-| UI-05 | Header and sidebar | Must | 7 | Open | Status bar, brand, language, sign-in/out, and MIS left nav keep current landmarks and behaviour (collapse to icons ≥721px; labelled drawer ≤720px). Visual hierarchy, spacing, and active-item treatment are consistent. Skip link, focus-visible ring, and 44×44px targets remain. |
-| UI-06 | Public vs MIS surfaces | Must | 7 | Open | `/` and `/login` stay header-only. Signed-in `/mis` keeps the left nav. Public Demo school home and MIS app read as two surfaces of one product (shared brand and type, distinct content width and density). `/edit` stays header-only if that route is present. |
-| UI-07 | Density and spacing | Must | 7 | Open | MIS content uses a consistent vertical rhythm from tokens. Page stack, cards/panels, and section headings align. Role home, reports, and MAT dashboard metrics use a shared metric-card or summary-row pattern. |
-| UI-08 | Responsive layout | Must | 7 | Open | Usable from 360px through desktop. Tables, filter rows, and action groups wrap or scroll without clipping the status bar or covering the skip link. Recheck desktop (≥721px) and mobile (≤720px) for every restyled primary flow. |
 | UI-09 | Bootstrap kit | Must | 7 | Done | Website uses Bootstrap 5 and Bootstrap Icons from cdnjs. `Microsoft.FluentUI.AspNetCore.Components` is removed. Custom CSS remains for shell layout and the public home. Do not introduce a second component kit. |
-| UI-10 | Status, empty, and error | Must | 7 | Open | Success, error, loading, and empty states share banner/empty patterns with role, colour, and icon+text. Loading still uses `aria-live`. Localise every new string (`en`/`cy`/`es`/`bg`). |
-| UI-11 | Visual regression coverage | Should | 7 | Open | Website unit tests cover layout helpers and public/MIS chrome flags. A11y inventory and axe scans still include restyled routes (A11Y-04). Document any new shared layout component in the page-inventory notes. |
+| UI-12 | Light and Dark mode | Must | 7 | Done | Settings opens with a radio group for Light and Dark at the top of the options. The choice is stored on the logged-in user record. Password and OIDC login read the preference and apply it to MIS chrome (`data-bs-theme`). Default is Light. Contrast still meets AAA in both themes (A11Y-01). Localise labels (`en`/`cy`/`es`/`bg`). |
 
 Phase 7 does not change tenant isolation, roles, or module enablement. Tenant slug chip, language switcher, Demo school brand, and per-user Light/Dark stay.
 
-### 5.15 Out of scope (do not implement unless asked)
+### 5.15 Shared visual system (Phase 8)
+
+Phase 8 restyles the MIS website and the Demo school public landing using the Bootstrap kit and Light/Dark preference from Phase 7. Use WCAG 2.2 AAA (A11Y-01–A11Y-04) and launch languages. Do not add Communicate/Events/Observe/MAT features or other Domain aggregates. Do not implement WEB-01–WEB-03.
+
+| ID | Requirement | Pri | Phase | Status | Acceptance |
+| --- | --- | --- | --- | --- | --- |
+| UI-01 | Design tokens | Must | 8 | Open | Shared CSS custom properties cover colour, type scale, space, radius, elevation, and control height. MIS pages consume tokens; one-off hex/px in page CSS is the exception. Contrast of text and UI chrome still meets AAA on targeted pages (A11Y-01). |
+| UI-02 | MIS page frame | Must | 8 | Open | Every `/mis` page uses one shared frame: page title (`h1`), optional supporting text, primary actions, then content. Filters, forms, and tables sit in that frame. New pages do not invent a second layout pattern. |
+| UI-03 | Forms | Must | 8 | Open | Create/edit/filter forms share label, control, help, and error treatment. Labels stay visible (no placeholder-only labels). Controls meet the 44×44px target already used in the shell. Native or Bootstrap controls are allowed when they meet AAA contrast and keyboard access. |
+| UI-04 | Data tables | Must | 8 | Open | List tables share header, cell, empty-state, and overflow treatment (horizontal scroll or stacked rows on narrow viewports). Captions or visually-hidden captions remain. Row actions stay labelled. |
+| UI-05 | Header and sidebar | Must | 8 | Open | Status bar, brand, language, sign-in/out, and MIS left nav keep current landmarks and behaviour (collapse to icons ≥721px; labelled drawer ≤720px). Visual hierarchy, spacing, and active-item treatment are consistent. Skip link, focus-visible ring, and 44×44px targets remain. |
+| UI-06 | Public vs MIS surfaces | Must | 8 | Open | `/` and `/login` stay header-only. Signed-in `/mis` keeps the left nav. Public Demo school home and MIS app read as two surfaces of one product (shared brand and type, distinct content width and density). `/edit` stays header-only if that route is present. |
+| UI-07 | Density and spacing | Must | 8 | Open | MIS content uses a consistent vertical rhythm from tokens. Page stack, cards/panels, and section headings align. Role home, reports, and MAT dashboard metrics use a shared metric-card or summary-row pattern. |
+| UI-08 | Responsive layout | Must | 8 | Open | Usable from 360px through desktop. Tables, filter rows, and action groups wrap or scroll without clipping the status bar or covering the skip link. Recheck desktop (≥721px) and mobile (≤720px) for every restyled primary flow. |
+| UI-10 | Status, empty, and error | Must | 8 | Open | Success, error, loading, and empty states share banner/empty patterns with role, colour, and icon+text. Loading still uses `aria-live`. Localise every new string (`en`/`cy`/`es`/`bg`). |
+| UI-11 | Visual regression coverage | Should | 8 | Open | Website unit tests cover layout helpers and public/MIS chrome flags. A11y inventory and axe scans still include restyled routes (A11Y-04). Document any new shared layout component in the page-inventory notes. |
+
+Phase 8 does not change tenant isolation, roles, or module enablement. Tenant slug chip, language switcher, Demo school brand, and per-user Light/Dark stay.
+
+### 5.16 Out of scope (do not implement unless asked)
 
 | ID | Scope | Notes |
 | --- | --- | --- |
@@ -544,7 +554,7 @@ GET  /api/v1/platform/tenants
 
 ### Experience
 
-- Reactive SPA; Blazor with Bootstrap 5 for chrome and forms. Website chrome is a fixed top status bar (Demo school heading, language, sign-in/out). The public homepage at `/` and sign-in at `/login` are header-only. MIS routes add a left navigation panel (icon plus label, collapsible to icons on desktop; labelled drawer on narrow viewports). Phase 7 (UI-01–UI-11) is the styling and layout pass over that chrome and the `/mis` pages.
+- Reactive SPA; Blazor with Bootstrap 5 for chrome and forms. Website chrome is a fixed top status bar (Demo school heading, language, sign-in/out). The public homepage at `/` and sign-in at `/login` are header-only. MIS routes add a left navigation panel (icon plus label, collapsible to icons on desktop; labelled drawer on narrow viewports). Phase 7 delivered the Bootstrap kit and Light/Dark preference (UI-09, UI-12). Phase 8 (UI-01–UI-08, UI-10, UI-11) is the remaining styling and layout pass over that chrome and the `/mis` pages.
 - Include third-party JavaScript from **cdnjs** only.
 - Usable from 360px; dates UTC ISO-8601 in storage.
 - **Multi-language:** website and API ship with English, Welsh, Spanish, and Bulgarian; architecture allows additional languages without feature rewrites (see §5.2a).
@@ -654,16 +664,19 @@ Phase 0 remaining foundation work (live OIDC and EF migrations) is on branch `ph
 
 School website (WEB-01–WEB-03) is out of this solution. Spec: `websiterequirements.md`.
 
-### Phase 7 — Styling & layout
+### Phase 7 — Bootstrap kit and appearance
 
 - [x] Light/Dark appearance radios at the top of Settings; stored on the user; applied at login (UI-12)
+- [x] Bootstrap 5 from cdnjs; Fluent UI removed; no second component kit (UI-09)
+
+### Phase 8 — Shared visual system
+
 - [ ] Shared design tokens used by MIS pages and shell (UI-01)
 - [ ] Shared MIS page frame on `/mis` routes (UI-02)
 - [ ] Consistent forms, tables, and status/empty/error patterns (UI-03, UI-04, UI-10)
 - [ ] Header/sidebar polish with existing landmarks and collapse/drawer behaviour (UI-05)
 - [ ] Public `/` and `/login` stay header-only; MIS keeps the left nav; two surfaces of one product (UI-06)
 - [ ] Density, metric summaries, and 360px–desktop responsive pass (UI-07, UI-08)
-- [x] Bootstrap 5 from cdnjs; Fluent UI removed; no second component kit (UI-09)
 - [ ] Website unit tests and a11y inventory/scans updated for restyled routes (UI-11, TEST-03, A11Y-04)
 
 ---
@@ -686,7 +699,9 @@ When asked for a phase, follow this sequence within that phase. Do not start the
 
 **Phase 6:** Communicate hub → Events → PASS Observe → MAT dashboards.
 
-**Phase 7:** Light/Dark appearance on Settings stored on the user account → Replace Fluent UI with Bootstrap 5 from cdnjs → design tokens → shared MIS page frame → forms, tables, and banners → header/sidebar polish → public vs MIS surfaces → responsive and a11y re-scan. Website CSS and layout plus the user appearance preference (UI-12); do not add other Domain types or API modules.
+**Phase 7:** Light/Dark appearance on Settings stored on the user account → Replace Fluent UI with Bootstrap 5 from cdnjs. Website appearance preference (UI-12) and Bootstrap kit (UI-09); do not add other Domain types or API modules.
+
+**Phase 8:** Design tokens → shared MIS page frame → forms, tables, and banners → header/sidebar polish → public vs MIS surfaces → responsive and a11y re-scan. Website CSS and layout over the Phase 7 kit; do not add other Domain types or API modules.
 
 **Stop** before school website, Education/Parent apps, or PostgreSQL HA work unless explicitly requested. School website spec: `websiterequirements.md`.
 
@@ -740,7 +755,7 @@ Minimum automated coverage for every phase:
 | Domain library | Shared class library of all shared domain objects (entities, VOs, aggregates, events, ports) |
 | DDD | Domain-Driven Design — bounded contexts and domain model drive the design |
 | Bootstrap | UI kit via Bootstrap 5 and Bootstrap Icons from cdnjs |
-| MIS page frame | Shared Phase 7 layout for `/mis` pages: title, actions, then content |
+| MIS page frame | Shared Phase 8 layout for `/mis` pages: title, actions, then content |
 | Design tokens | CSS custom properties for colour, type, space, and control size (UI-01) |
 | Light/Dark mode | Per-user MIS appearance (`light` or `dark`) stored on the user record and applied at login (UI-12) |
 | cdnjs | CDN used for third-party JavaScript packages |
