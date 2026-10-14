@@ -42,7 +42,8 @@ public sealed class PupilNewPageTests : BunitContext
         Assert.NotNull(cut.Find("input[name=pupil-preferred]"));
         Assert.Equal("date", cut.Find("input[name=pupil-dob]").GetAttribute("type"));
         Assert.NotNull(cut.Find("input[name=pupil-upn]"));
-        Assert.NotNull(cut.Find("input[name=pupil-year]"));
+        Assert.NotNull(cut.Find("select[name=pupil-year]"));
+        Assert.Contains("Year 3", cut.Find("select[name=pupil-year]").TextContent);
         Assert.NotNull(cut.Find("input[name=pupil-reg]"));
         Assert.NotNull(cut.Find("#pupil-status"));
         Assert.Contains("Parent and carer contacts", cut.Markup);
@@ -58,10 +59,19 @@ public sealed class PupilNewPageTests : BunitContext
     {
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
-            CancellationToken cancellationToken) =>
-            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            CancellationToken cancellationToken)
+        {
+            var path = request.RequestUri?.AbsolutePath ?? string.Empty;
+            var json = path.Contains("/tenants/current", StringComparison.Ordinal)
+                ? """{"id":"11111111-1111-1111-1111-111111111111","slug":"oak","name":"Oak Primary","databaseName":"school_oak","phase":"Primary","status":"Active","defaultLanguage":"en","countryId":"22222222-2222-2222-2222-222222222222"}"""
+                : path.Contains("/years", StringComparison.Ordinal)
+                    ? """[{"yearId":"33333333-3333-3333-3333-333333333333","countryId":"22222222-2222-2222-2222-222222222222","name":"Year 3","sequence":5,"createdAt":"2026-01-01T00:00:00Z"}]"""
+                    : "[]";
+
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent("[]", Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             });
+        }
     }
 }

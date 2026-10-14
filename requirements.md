@@ -189,7 +189,7 @@ Provisioning a tenant **creates** its PostgreSQL database (naming convention doc
 | `year` | Platform (`public` schema) | Country-specific school-year lookup. Columns: `YearId` (UUID primary key), `CountryId` (UUID foreign key to `countries.Id`), `Name` (NVARCHAR(30), stored as PostgreSQL `VARCHAR(30)`), `sequence` (integer), `CreatedAt` (timestamp with time zone), and nullable `DeletedAt` (timestamp with time zone). A year belongs to exactly one country; active rows have unique `Name` and `sequence` within a country. Shared Domain `SchoolYear` entity contains `Id` (mapped to `YearId`), `CountryId`, `Name`, `Sequence`, `CreatedAt`, and nullable `DeletedAt` |
 | `users` | School (and platform operators as designed) | Login principals linked to staff/parent/pupil where relevant |
 | `roles` | School | `platform_operator`, `mat_leader`, `headteacher`, `slt`, `school_business_manager`, `teacher`, `staff`, `sen_co`, `dsl`, `parent` (parent UI limited until apps phase) |
-| `pupils` | School | One secure pupil record for that school |
+| `pupils` | School | One secure pupil record for that school. Identity columns plus nullable `YearId` (UUID, column name `YearId`) as a logical foreign key to platform `year.YearId`, `RegistrationGroup`, status, and protected SEND/safeguarding fields. `YearId` is not a database foreign key because year lookup lives in the platform catalog; create/update validate that the year exists, is active, and belongs to the school's `tenants.CountryId`. The resolved year `Name` is returned on pupil DTOs as `YearGroup` for display |
 | `contacts` / `guardians` | School | Parents/carers with relationship and parental responsibility flags |
 | `staff` | School | Staff records for workforce and access |
 | `groups` / `classes` / `year_groups` | School | Organisation structures for registers and teaching |
@@ -234,6 +234,7 @@ School databases are single-tenant: school tables do **not** rely on a `tenant_i
 
 - Unique `email` within a school DB; unique `tenants.slug` and `tenants.database_name` in the platform DB; unique `(year.CountryId, year.Name)` and `(year.CountryId, year.sequence)`; unique statutory identifiers within a school where DfE rules require.
 - `tenants.country_id`, `language.country_id`, and `year.CountryId` reference `countries.Id`; deleting a country must not cascade-delete its tenant, language, or year lookup rows.
+- `pupils.YearId` references platform `year.YearId` logically (cross-database). A pupil year must belong to the same country as the school (`tenants.CountryId`). Soft-deleting a year must not cascade-delete pupils; existing `YearId` values remain until the pupil record is updated.
 - Soft-delete people and tenants (`status` / `deleted_at`). No hard-delete of pupil history in production without an approved purge process.
 - Prepared statements only. Never trust client-supplied tenant or database name over host/session resolution from the platform catalog.
 - Migrations run against **each** school database (and the platform DB). New school provision applies the current school schema version.
@@ -265,9 +266,9 @@ Status: **Done** (acceptance met) · **Partial** (in repo, gaps remain) · **Ope
 
 | ID | Requirement | Pri | Phase | Status | Acceptance |
 | --- | --- | --- | --- | --- | --- |
-| REC-01 | Pupil record | Must | 0 | Done | Create/read/update pupil with core identity, year group, registration group |
+| REC-01 | Pupil record | Must | 0 | Done | Create/read/update pupil with core identity, `YearId` (Guid, nullable, logical FK to platform `year.YearId`), and registration group. API DTOs expose both `yearId` and the resolved year `Name` as `yearGroup` for display |
 | REC-06 | Pupil list View | Must | 0 | Done | On the Pupils screen (`/mis/pupils`), the pupil table has a **View** button in the first column. That button opens the pupil detail screen (`/mis/pupils/{id}`). |
-| REC-07 | New Pupil | Must | 0 | Done | The Pupils screen has a button labelled **New Pupil**. Clicking it opens an empty pupil detail editor (`/mis/pupils/new`) so the user can enter given name, family name, preferred name, date of birth (native calendar date selector), and the other pupil identity fields (UPN, year group, registration group, status). The editor sits in a rounded border box with two columns: label and input. Pupil contacts sit below that editor. Attendance, behaviour, and safeguarding sections are omitted on a new pupil. Labels stay visible; localise **New Pupil** (`en`/`cy`/`es`/`bg`). |
+| REC-07 | New Pupil | Must | 0 | Done | The Pupils screen has a button labelled **New Pupil**. Clicking it opens an empty pupil detail editor (`/mis/pupils/new`) so the user can enter given name, family name, preferred name, date of birth (native calendar date selector), and the other pupil identity fields (UPN, year, registration group, status). Year is a labelled dropdown of active `year` rows whose `CountryId` matches the school's stored `CountryId`, ordered by `sequence`, and posts `YearId`. The editor sits in a rounded border box with two columns: label and input. Pupil contacts sit below that editor. Attendance, behaviour, and safeguarding sections are omitted on a new pupil. Labels stay visible; localise **New Pupil** (`en`/`cy`/`es`/`bg`). |
 | REC-02 | Parent/carer contacts | Must | 0 | Done | Link contacts to pupils with relationship and priority |
 | REC-03 | Staff record | Must | 0 | Done | Staff linked to user account and basic employment fields needed for later SWF |
 | REC-04 | Role-filtered views | Must | 0 | Done | Teacher sees teaching-relevant fields; SBM/admin sees admin fields; DSL/SENCO see protected fields when authorised |
@@ -275,6 +276,7 @@ Status: **Done** (acceptance met) · **Partial** (in repo, gaps remain) · **Ope
 | REC-08 | Country lookup | Must | 0 | Done | Platform `countries` table stores location-related country reference data with a unique Guid `Id`, string country name (`Name`), string `CountryCode`, `CreatedAt`, nullable `DeletedAt`, and an `IsDeleted` flag derived from `DeletedAt`. Implement the `Country` aggregate in the shared Domain library with create, read (list and get-by-id), update (name and country code), and soft-delete |
 | REC-09 | Country-specific school years | Must | 0 | Done | Platform `public.year` table stores `YearId` (unique UUID primary key), `CountryId` (UUID foreign key to `countries.Id`), `Name` (NVARCHAR(30), PostgreSQL `VARCHAR(30)`), `sequence` (integer), `CreatedAt` and nullable `DeletedAt` (timestamps with time zone). The `SchoolYear` Domain aggregate, repository, application handlers, and authenticated API CRUD (`/api/v1/years`, optionally filtered by `countryId`) support create, list, get, update, and soft-delete. Each country owns an ordered set of unique active names and sequences, with sequence starting at 1. The platform migration seeds the country-specific names listed in the Domain model reference-data seed section |
 | REC-10 | Country languages | Must | 0 | Done | Platform `language` table stores a unique Guid `Id` generated by the shared `Entity` base, `CountryId` as the Guid from the referenced `countries.Id`, localized string `Name`, supported `CultureCode`, `CreatedAt`, nullable `DeletedAt`, and an `IsDeleted` bool derived from `DeletedAt`. Pre-populate it with the country-language records, culture codes, and native-language translations in the Domain model reference-data seed section. Implement `Language` in the shared Domain library and matching repository, application handlers, and API CRUD: create, list, get-by-id, update the name and culture code, and soft-delete. Enforce an existing country association, required trimmed name and culture code, and prevent updates after deletion |
+| REC-11 | Pupil year | Must | 0 | Done | School `pupils.YearId` is a nullable UUID replacing free-text year group. Shared Domain `Pupil` stores `YearId` (Guid?). Create and update validate the year against platform `year` for the school's `CountryId`. The New Pupil editor dropdown lists that country's years |
 
 ### 5.2a Internationalisation — website and API (Phase 0)
 
@@ -583,9 +585,9 @@ Phase 0 remaining foundation work (live OIDC and EF migrations) is on branch `ph
 - [x] Two sample tenants on separate school DBs (`oak` → `school_oak`, `river` → `school_river`)
 - [x] Tenant provision creates/migrates a new school database (SEC-01a)
 - [x] Sessions stored in Redis; logout revokes Redis session (SEC-04a)
-- [x] Pupil create/read/update API with core identity, year group, and registration group (REC-01); stable pupil/staff UUIDs (REC-05)
+- [x] Pupil create/read/update API with core identity, `YearId` (Guid FK to platform `year`), and registration group (REC-01, REC-11); stable pupil/staff UUIDs (REC-05)
 - [x] Pupils screen table has a View button in the first column that opens pupil detail (REC-06)
-- [x] New Pupil button on the Pupils screen opens an empty two-column editor with contacts below and no attendance/behaviour/safeguarding sections (REC-07)
+- [x] New Pupil button on the Pupils screen opens an empty two-column editor with a Year dropdown filtered by the school's CountryId, contacts below, and no attendance/behaviour/safeguarding sections (REC-07, REC-11)
 - [x] Platform `countries` table with Guid id, name, country code, created/deleted timestamps, and Country domain CRUD (REC-08)
 - [x] SSO IdP config stored; local login/invite/logout/`/me` work (SEC-03 config, SEC-04 hash + lockout)
 - [x] Audit events for admin actions; `/healthz` and `/readyz`; OpenAPI for `/api/v1` (SEC-05)

@@ -43,7 +43,7 @@ public static class PupilEndpoints
                 body.PreferredName,
                 body.DateOfBirth,
                 body.Upn,
-                body.YearGroup,
+                body.YearId,
                 body.RegistrationGroup,
                 body.Status),
             cancellationToken);
@@ -75,7 +75,7 @@ public static class PupilEndpoints
                 body.PreferredName,
                 body.DateOfBirth,
                 body.Upn,
-                body.YearGroup,
+                body.YearId,
                 body.RegistrationGroup,
                 body.SendFlags,
                 body.SafeguardingNotes),
@@ -117,7 +117,7 @@ public static class PupilEndpoints
         string? PreferredName,
         DateOnly? DateOfBirth,
         string? Upn,
-        string? YearGroup,
+        Guid? YearId,
         string? RegistrationGroup,
         string? Status);
 
@@ -127,7 +127,7 @@ public static class PupilEndpoints
         string? PreferredName,
         DateOnly? DateOfBirth,
         string? Upn,
-        string? YearGroup,
+        Guid? YearId,
         string? RegistrationGroup,
         string? SendFlags,
         string? SafeguardingNotes);

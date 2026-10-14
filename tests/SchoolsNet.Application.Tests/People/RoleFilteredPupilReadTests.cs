@@ -29,6 +29,7 @@ public class RoleFilteredPupilReadTests
         Assert.True(result.Succeeded);
         Assert.Equal("Alice", result.Value!.GivenName);
         Assert.Equal("Y3", result.Value.YearGroup);
+        Assert.Null(result.Value.YearId);
         Assert.Null(result.Value.Upn);
         Assert.Null(result.Value.SendFlags);
         Assert.Null(result.Value.SafeguardingNotes);

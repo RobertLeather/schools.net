@@ -7,6 +7,11 @@ public sealed class Pupil : AggregateRoot, ISoftDeletable
     public PersonName Name { get; private set; } = null!;
     public DateOnly? DateOfBirth { get; private set; }
     public string? Upn { get; private set; }
+    public Guid? YearId { get; private set; }
+
+    /// <summary>
+    /// Resolved school-year name from the platform year lookup. Not stored on the pupil table.
+    /// </summary>
     public string? YearGroup { get; private set; }
     public string? RegistrationGroup { get; private set; }
     public string Status { get; private set; } = PupilStatuses.Active;
@@ -26,6 +31,7 @@ public sealed class Pupil : AggregateRoot, ISoftDeletable
         PersonName name,
         DateOnly? dateOfBirth,
         string? upn,
+        Guid? yearId,
         string? yearGroup,
         string? registrationGroup,
         string status) : base(id)
@@ -33,6 +39,7 @@ public sealed class Pupil : AggregateRoot, ISoftDeletable
         Name = name;
         DateOfBirth = dateOfBirth;
         Upn = upn;
+        YearId = yearId;
         YearGroup = yearGroup;
         RegistrationGroup = registrationGroup;
         Status = status;
@@ -45,9 +52,10 @@ public sealed class Pupil : AggregateRoot, ISoftDeletable
         PersonName name,
         DateOnly? dateOfBirth = null,
         string? upn = null,
-        string? yearGroup = null,
+        Guid? yearId = null,
         string? registrationGroup = null,
-        string status = PupilStatuses.Active)
+        string status = PupilStatuses.Active,
+        string? yearGroup = null)
     {
         ArgumentNullException.ThrowIfNull(name);
 
@@ -61,6 +69,7 @@ public sealed class Pupil : AggregateRoot, ISoftDeletable
             name,
             dateOfBirth,
             NormaliseOptional(upn),
+            NormaliseYearId(yearId),
             NormaliseOptional(yearGroup),
             NormaliseOptional(registrationGroup),
             status.Trim());
@@ -85,13 +94,18 @@ public sealed class Pupil : AggregateRoot, ISoftDeletable
         Touch();
     }
 
-    public void AssignGroups(string? yearGroup, string? registrationGroup)
+    public void AssignGroups(Guid? yearId, string? registrationGroup, string? yearGroup = null)
     {
         EnsureNotDeleted();
+        YearId = NormaliseYearId(yearId);
         YearGroup = NormaliseOptional(yearGroup);
         RegistrationGroup = NormaliseOptional(registrationGroup);
         Touch();
     }
+
+    /// <summary>Sets the resolved year name after loading from storage. Does not change <see cref="UpdatedAt"/>.</summary>
+    public void ApplyYearName(string? yearGroup) =>
+        YearGroup = NormaliseOptional(yearGroup);
 
     /// <summary>REC-04 / SEC-08 hooks: SEND flags and safeguarding notes (restricted roles).</summary>
     public void SetProtectedInformation(string? sendFlags, string? safeguardingNotes)
@@ -126,4 +140,7 @@ public sealed class Pupil : AggregateRoot, ISoftDeletable
 
     private static string? NormaliseOptional(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private static Guid? NormaliseYearId(Guid? yearId) =>
+        yearId is Guid id && id != Guid.Empty ? id : null;
 }

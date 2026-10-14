@@ -52,7 +52,8 @@ public sealed class TransferHandlerTests
             ]);
 
         var imported = await new ImportCtfHandler(
-            ResolvedTenant(), User(RoleNames.Headteacher), EnabledModules(), school.Imports, school.Pupils, Audit())
+            ResolvedTenant(), User(RoleNames.Headteacher), EnabledModules(), school.Imports, school.Pupils,
+            new Mock<ISchoolYearRepository>().Object, Audit())
             .HandleAsync(new ImportCtfCommand("inbound.xml", xml));
 
         Assert.True(imported.Succeeded);

@@ -64,6 +64,16 @@ public sealed class EfMigrationsTests
                 .Options);
 
         Assert.NotEmpty(db.Database.GetMigrations());
+        Assert.Contains(db.Database.GetMigrations(), name => name.Contains("PupilYearId"));
+
+        var pupil = db.Model.FindEntityType(typeof(SchoolsNet.Domain.People.Pupil));
+        Assert.NotNull(pupil);
+        Assert.Equal(typeof(Guid?), pupil.FindProperty(nameof(SchoolsNet.Domain.People.Pupil.YearId))!.ClrType);
+        Assert.Equal(
+            "YearId",
+            pupil.FindProperty(nameof(SchoolsNet.Domain.People.Pupil.YearId))!
+                .GetColumnName(Microsoft.EntityFrameworkCore.Metadata.StoreObjectIdentifier.Table("pupils", "public")));
+        Assert.Null(pupil.FindProperty(nameof(SchoolsNet.Domain.People.Pupil.YearGroup)));
     }
 
     [Fact]

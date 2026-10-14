@@ -1,4 +1,5 @@
 @page "/mis/pupils/new"
+@using SchoolsNet.Application.Tenancy
 @using SchoolsNet.Domain.People
 @inject IStringLocalizer<UiStrings> L
 @inject ApiClient Api
@@ -32,7 +33,16 @@
             <FormField @bind-Value="form.PreferredName" Label="@L["PreferredName"]" Name="pupil-preferred" />
             <FormField @bind-Value="form.DateOfBirth" Label="@L["DateOfBirth"]" Type="date" Name="pupil-dob" />
             <FormField @bind-Value="form.Upn" Label="@L["Upn"]" Name="pupil-upn" />
-            <FormField @bind-Value="form.YearGroup" Label="@L["YearGroup"]" Name="pupil-year" />
+            <div class="pupil-editor__row">
+                <label class="form-label" for="pupil-year">@L["YearGroup"]</label>
+                <select id="pupil-year" class="form-select" @bind="form.YearId" name="pupil-year">
+                    <option value="">—</option>
+                    @foreach (var year in years)
+                    {
+                        <option value="@year.YearId">@year.Name</option>
+                    }
+                </select>
+            </div>
             <FormField @bind-Value="form.RegistrationGroup" Label="@L["RegistrationGroup"]" Name="pupil-reg" />
             <div class="pupil-editor__row">
                 <label class="form-label" for="pupil-status">@L["Status"]</label>
@@ -133,12 +143,33 @@
     private readonly LinkForm createForm = new();
     private readonly List<PupilContactViewDto> linkedContacts = [];
     private readonly List<ContactDto> allContacts = [];
+    private readonly List<YearDto> years = [];
     private Guid? createdId;
     private string existingContactId = string.Empty;
     private string existingRelationship = string.Empty;
     private string? errorMessage;
     private string? savedMessage;
     private bool saving;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            return;
+        }
+
+        var tenant = await Api.GetAsync<TenantDto>("/api/v1/tenants/current");
+        if (!tenant.Succeeded || tenant.Value?.CountryId is not Guid countryId)
+        {
+            return;
+        }
+
+        var result = await Api.GetAsync<List<YearDto>>($"/api/v1/years?countryId={countryId}");
+        if (result.Succeeded && result.Value is not null)
+        {
+            years.AddRange(result.Value.OrderBy(year => year.Sequence));
+        }
+    }
 
     private string LoginHref =>
         string.IsNullOrEmpty(Session.TenantSlug)
@@ -160,7 +191,7 @@
                 preferredName = BlankToNull(form.PreferredName),
                 dateOfBirth = dob,
                 upn = BlankToNull(form.Upn),
-                yearGroup = BlankToNull(form.YearGroup),
+                yearId = Guid.TryParse(form.YearId, out var yearId) ? yearId : (Guid?)null,
                 registrationGroup = BlankToNull(form.RegistrationGroup),
                 status = form.Status
             });
@@ -297,7 +328,7 @@
         public string PreferredName { get; set; } = string.Empty;
         public string DateOfBirth { get; set; } = string.Empty;
         public string Upn { get; set; } = string.Empty;
-        public string YearGroup { get; set; } = string.Empty;
+        public string YearId { get; set; } = string.Empty;
         public string RegistrationGroup { get; set; } = string.Empty;
         public string Status { get; set; } = PupilStatuses.Active;
     }

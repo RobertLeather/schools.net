@@ -47,8 +47,8 @@ public class TenantIsolatedPupilHandlerTests
         audit.Setup(a => a.WriteAsync(It.IsAny<Domain.Audit.AuditEvent>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
-        var handler = new CreatePupilHandler(ResolvedTenant(), AuthenticatedUser(), oakRepo, audit.Object);
-        var created = await handler.HandleAsync(new CreatePupilCommand("Nia", "Oak", YearGroup: "Y4"));
+        var handler = new CreatePupilHandler(ResolvedTenant(), AuthenticatedUser(), oakRepo, EmptyYears(), audit.Object);
+        var created = await handler.HandleAsync(new CreatePupilCommand("Nia", "Oak"));
 
         Assert.True(created.Succeeded);
         Assert.NotNull(await oakRepo.GetByIdAsync(created.Value!.Id));
@@ -63,7 +63,7 @@ public class TenantIsolatedPupilHandlerTests
         audit.Setup(a => a.WriteAsync(It.IsAny<Domain.Audit.AuditEvent>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
-        var handler = new CreatePupilHandler(ResolvedTenant(), AuthenticatedUser(), repo, audit.Object);
+        var handler = new CreatePupilHandler(ResolvedTenant(), AuthenticatedUser(), repo, EmptyYears(), audit.Object);
         var created = await handler.HandleAsync(
             new CreatePupilCommand("Nia", "Oak", Status: PupilStatuses.Prospective));
 
@@ -79,6 +79,8 @@ public class TenantIsolatedPupilHandlerTests
         tenant.SetupGet(t => t.DatabaseName).Returns("school_oak");
         return tenant.Object;
     }
+
+    private static ISchoolYearRepository EmptyYears() => new Mock<ISchoolYearRepository>().Object;
 
     private static ICurrentUser AuthenticatedUser()
     {

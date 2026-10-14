@@ -12,12 +12,14 @@ public sealed class PupilTests
         var name = SampleName();
         var dob = new DateOnly(2012, 3, 15);
 
-        var pupil = Pupil.Create(name, dob, " H80123456789 ", "Y7", "7A");
+        var yearId = Guid.CreateVersion7();
+        var pupil = Pupil.Create(name, dob, " H80123456789 ", yearId, "7A", yearGroup: "Year 7");
 
         Assert.Equal(name, pupil.Name);
         Assert.Equal(dob, pupil.DateOfBirth);
         Assert.Equal("H80123456789", pupil.Upn);
-        Assert.Equal("Y7", pupil.YearGroup);
+        Assert.Equal(yearId, pupil.YearId);
+        Assert.Equal("Year 7", pupil.YearGroup);
         Assert.Equal("7A", pupil.RegistrationGroup);
         Assert.Equal(PupilStatuses.Active, pupil.Status);
         Assert.False(pupil.IsDeleted);
@@ -63,13 +65,17 @@ public sealed class PupilTests
     [Fact]
     public void AssignGroups_trims_or_clears_groups()
     {
-        var pupil = Pupil.Create(SampleName(), yearGroup: "Y8", registrationGroup: "8B");
+        var yearEight = Guid.CreateVersion7();
+        var yearNine = Guid.CreateVersion7();
+        var pupil = Pupil.Create(SampleName(), yearId: yearEight, registrationGroup: "8B", yearGroup: "Year 8");
 
-        pupil.AssignGroups(" Y9 ", " 9C ");
-        Assert.Equal("Y9", pupil.YearGroup);
+        pupil.AssignGroups(yearNine, " 9C ", " Year 9 ");
+        Assert.Equal(yearNine, pupil.YearId);
+        Assert.Equal("Year 9", pupil.YearGroup);
         Assert.Equal("9C", pupil.RegistrationGroup);
 
-        pupil.AssignGroups("  ", null);
+        pupil.AssignGroups(null, null, "  ");
+        Assert.Null(pupil.YearId);
         Assert.Null(pupil.YearGroup);
         Assert.Null(pupil.RegistrationGroup);
     }
@@ -127,6 +133,6 @@ public sealed class PupilTests
         var pupil = Pupil.Create(SampleName());
         pupil.SoftDelete();
 
-        Assert.Throws<InvalidOperationException>(() => pupil.AssignGroups("Y7", "7A"));
+        Assert.Throws<InvalidOperationException>(() => pupil.AssignGroups(Guid.CreateVersion7(), "7A"));
     }
 }

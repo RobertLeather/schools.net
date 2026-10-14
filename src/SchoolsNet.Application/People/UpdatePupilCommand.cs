@@ -14,7 +14,7 @@ public sealed record UpdatePupilCommand(
     string? PreferredName = null,
     DateOnly? DateOfBirth = null,
     string? Upn = null,
-    string? YearGroup = null,
+    Guid? YearId = null,
     string? RegistrationGroup = null,
     string? SendFlags = null,
     string? SafeguardingNotes = null);
@@ -24,17 +24,20 @@ public sealed class UpdatePupilHandler
     private readonly ICurrentTenant _currentTenant;
     private readonly ICurrentUser _currentUser;
     private readonly IPupilRepository _pupils;
+    private readonly ISchoolYearRepository _years;
     private readonly IAuditWriter _audit;
 
     public UpdatePupilHandler(
         ICurrentTenant currentTenant,
         ICurrentUser currentUser,
         IPupilRepository pupils,
+        ISchoolYearRepository years,
         IAuditWriter audit)
     {
         _currentTenant = currentTenant;
         _currentUser = currentUser;
         _pupils = pupils;
+        _years = years;
         _audit = audit;
     }
 
@@ -68,9 +71,19 @@ public sealed class UpdatePupilHandler
             return Result.Failure<PupilDto>(AppErrorCodes.ValidationFailed, ex.Message);
         }
 
+        var year = await PupilYearResolver.ResolveAsync(
+            command.YearId,
+            _currentTenant,
+            _years,
+            cancellationToken);
+        if (!year.Succeeded)
+        {
+            return Result.Failure<PupilDto>(year.ErrorCode!, year.ErrorMessage!);
+        }
+
         var upn = RoleFieldFilter.CanSeeAdminFields(_currentUser.Roles) ? command.Upn : pupil.Upn;
         pupil.UpdateIdentity(name, command.DateOfBirth, upn);
-        pupil.AssignGroups(command.YearGroup, command.RegistrationGroup);
+        pupil.AssignGroups(year.Value?.Id, command.RegistrationGroup, year.Value?.Name);
         if (RoleFieldFilter.CanSeeProtectedFields(_currentUser.Roles))
         {
             pupil.SetProtectedInformation(command.SendFlags, command.SafeguardingNotes);

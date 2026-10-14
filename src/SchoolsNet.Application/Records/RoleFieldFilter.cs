@@ -17,6 +17,7 @@ public static class RoleFieldFilter
         "FamilyName",
         "PreferredName",
         "DateOfBirth",
+        "YearId",
         "YearGroup",
         "RegistrationGroup",
         "Status"
@@ -89,6 +90,7 @@ public static class RoleFieldFilter
             PreferredName = visible.Contains("PreferredName") ? dto.PreferredName : null,
             DateOfBirth = visible.Contains("DateOfBirth") ? dto.DateOfBirth : null,
             Upn = visible.Contains("Upn") ? dto.Upn : null,
+            YearId = visible.Contains("YearId") ? dto.YearId : null,
             YearGroup = visible.Contains("YearGroup") ? dto.YearGroup : null,
             RegistrationGroup = visible.Contains("RegistrationGroup") ? dto.RegistrationGroup : null,
             SendFlags = visible.Contains("SendFlags") ? dto.SendFlags : null,
