@@ -41,25 +41,25 @@
         <div class="school-home__inner school-quick__grid">
             <a class="school-tile" href="#news" @onclick="@(() => SetNewsFilter("letters"))" @onclick:preventDefault="false">
                 <span class="school-tile__icon" aria-hidden="true">
-                    <FluentIcon Icon="@(Icons.Regular.Size24.Mail)" Color="Color.Custom" CustomColor="currentColor" />
+                    <BiIcon Name="bi-envelope" />
                 </span>
                 <span>@L["QuickLetters"]</span>
             </a>
             <a class="school-tile" href="#term-dates">
                 <span class="school-tile__icon" aria-hidden="true">
-                    <FluentIcon Icon="@(Icons.Regular.Size24.CalendarLtr)" Color="Color.Custom" CustomColor="currentColor" />
+                    <BiIcon Name="bi-calendar3" />
                 </span>
                 <span>@L["QuickTermDates"]</span>
             </a>
             <a class="school-tile" href="#events">
                 <span class="school-tile__icon" aria-hidden="true">
-                    <FluentIcon Icon="@(Icons.Regular.Size24.CalendarClock)" Color="Color.Custom" CustomColor="currentColor" />
+                    <BiIcon Name="bi-calendar-event" />
                 </span>
                 <span>@L["QuickDiary"]</span>
             </a>
             <a class="school-tile" href="#contact">
                 <span class="school-tile__icon" aria-hidden="true">
-                    <FluentIcon Icon="@(Icons.Regular.Size24.Call)" Color="Color.Custom" CustomColor="currentColor" />
+                    <BiIcon Name="bi-telephone" />
                 </span>
                 <span>@L["QuickContact"]</span>
             </a>

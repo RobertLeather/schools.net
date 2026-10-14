@@ -11,8 +11,7 @@
 
     @if (!Session.IsAuthenticated)
     {
-        <div class="error-banner" role="status">@L["NavLogin"]</div>
-        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+        <SignInPrompt Href="@LoginHref" />
     }
     else if (loading)
     {
@@ -20,7 +19,7 @@
     }
     else if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="error-banner" role="alert">
+        <div class="alert alert-danger" role="alert">
             <p>@L["ApiError"]</p>
             <p>@errorMessage</p>
         </div>
@@ -28,10 +27,10 @@
     else
     {
         <p>
-            <a class="action-btn" href="/mis/attendance/trends">@L["ViewTrends"]</a>
+            <a class="btn btn-outline-primary" href="/mis/attendance/trends">@L["ViewTrends"]</a>
         </p>
 
-        <form class="login-card form-grid" @onsubmit="OpenRegisterAsync" @onsubmit:preventDefault="true">
+        <form class="card card-body form-grid" @onsubmit="OpenRegisterAsync" @onsubmit:preventDefault="true">
             <h2>@L["TakeRegister"]</h2>
             <label>
                 <span>@L["Group"]</span>
@@ -54,7 +53,7 @@
                     <option value="PM">@L["SessionPm"]</option>
                 </select>
             </label>
-            <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["OpenRegister"]</button>
+            <button type="submit" class="btn btn-primary" disabled="@saving">@L["OpenRegister"]</button>
         </form>
 
         <h2>@L["Groups"]</h2>
@@ -64,7 +63,7 @@
         }
         else
         {
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["Groups"]</caption>
                 <thead>
                     <tr>
@@ -95,7 +94,7 @@
         }
         else
         {
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["RecentRegisters"]</caption>
                 <thead>
                     <tr>

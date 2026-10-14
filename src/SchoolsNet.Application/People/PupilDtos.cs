@@ -7,6 +7,7 @@ public sealed record PupilDto(
     string? PreferredName,
     DateOnly? DateOfBirth,
     string? Upn,
+    Guid? YearId,
     string? YearGroup,
     string? RegistrationGroup,
     string Status,

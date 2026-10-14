@@ -11,8 +11,7 @@
 
     @if (!Session.IsAuthenticated)
     {
-        <div class="error-banner" role="status">@L["NavLogin"]</div>
-        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+        <SignInPrompt Href="@LoginHref" />
     }
     else if (loading)
     {
@@ -20,7 +19,7 @@
     }
     else if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="error-banner" role="alert">
+        <div class="alert alert-danger" role="alert">
             <p>@L["ApiError"]</p>
             <p>@errorMessage</p>
         </div>
@@ -28,16 +27,16 @@
     else
     {
         <p>
-            <a class="action-btn" href="/mis/meals/reports">@L["ViewMealReports"]</a>
+            <a class="btn btn-outline-primary" href="/mis/meals/reports">@L["ViewMealReports"]</a>
         </p>
 
-        <form class="login-card form-grid" @onsubmit="OpenRegisterAsync" @onsubmit:preventDefault="true">
+        <form class="card card-body form-grid" @onsubmit="OpenRegisterAsync" @onsubmit:preventDefault="true">
             <h2>@L["OpenMealRegister"]</h2>
             <label>
                 <span>@L["ServiceDate"]</span>
                 <input type="date" @bind="serviceDate" required />
             </label>
-            <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["OpenMealRegister"]</button>
+            <button type="submit" class="btn btn-primary" disabled="@saving">@L["OpenMealRegister"]</button>
         </form>
 
         <h2>@L["MealRegister"]</h2>
@@ -47,7 +46,7 @@
         }
         else
         {
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["MealRegister"]</caption>
                 <thead>
                     <tr>
@@ -71,11 +70,11 @@
             </table>
         }
 
-        <form class="login-card form-grid" @onsubmit="SaveEligibilityAsync" @onsubmit:preventDefault="true">
+        <form class="card card-body form-grid" @onsubmit="SaveEligibilityAsync" @onsubmit:preventDefault="true">
             <h2>@L["MealEligibility"]</h2>
             @if (!string.IsNullOrEmpty(savedMessage))
             {
-                <div class="success-banner" role="status">@savedMessage</div>
+                <div class="alert alert-success" role="status">@savedMessage</div>
             }
             <label>
                 <span>@L["SelectPupils"]</span>
@@ -113,7 +112,7 @@
                 <span>@L["EvidenceNotes"]</span>
                 <textarea @bind="eligibilityNotes"></textarea>
             </label>
-            <button type="submit" class="action-btn" disabled="@saving">@L["Save"]</button>
+            <button type="submit" class="btn btn-outline-primary" disabled="@saving">@L["Save"]</button>
         </form>
 
         <h2>@L["MealEligibility"]</h2>
@@ -123,7 +122,7 @@
         }
         else
         {
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["MealEligibility"]</caption>
                 <thead>
                     <tr>

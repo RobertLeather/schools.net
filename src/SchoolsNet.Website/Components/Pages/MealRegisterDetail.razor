@@ -8,12 +8,12 @@
 <section class="page-stack">
     <h1>@L["MealRegister"]</h1>
     <p>
-        <FluentLink Href="/mis/meals">@L["BackToList"]</FluentLink>
+        <a class="link-back" href="/mis/meals">@L["BackToList"]</a>
     </p>
 
     @if (!Session.IsAuthenticated)
     {
-        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <div class="alert alert-warning" role="status">@L["NavLogin"]</div>
     }
     else if (loading)
     {
@@ -21,7 +21,7 @@
     }
     else if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="error-banner" role="alert">
+        <div class="alert alert-danger" role="alert">
             <p>@L["ApiError"]</p>
             <p>@errorMessage</p>
         </div>
@@ -30,10 +30,10 @@
     {
         @if (!string.IsNullOrEmpty(savedMessage))
         {
-            <div class="success-banner" role="status">@savedMessage</div>
+            <div class="alert alert-success" role="status">@savedMessage</div>
         }
 
-        <article class="detail-card">
+        <article class="card card-body detail-card">
             <p><strong>@L["ServiceDate"]:</strong> @LocaleFormatter.FormatDate(register.ServiceDate, Session.Language)</p>
             <p><strong>@L["Status"]:</strong> @register.Status</p>
         </article>
@@ -73,7 +73,7 @@
                     }
                 </tbody>
             </table>
-            <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["SaveMealRegister"]</button>
+            <button type="submit" class="btn btn-primary" disabled="@saving">@L["SaveMealRegister"]</button>
         </form>
     }
 </section>

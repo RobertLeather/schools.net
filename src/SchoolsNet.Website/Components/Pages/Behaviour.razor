@@ -11,8 +11,7 @@
 
     @if (!Session.IsAuthenticated)
     {
-        <div class="error-banner" role="status">@L["NavLogin"]</div>
-        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+        <SignInPrompt Href="@LoginHref" />
     }
     else if (loading)
     {
@@ -20,7 +19,7 @@
     }
     else if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="error-banner" role="alert">
+        <div class="alert alert-danger" role="alert">
             <p>@L["ApiError"]</p>
             <p>@errorMessage</p>
         </div>
@@ -29,10 +28,10 @@
     {
         @if (!string.IsNullOrEmpty(savedMessage))
         {
-            <div class="success-banner" role="status">@savedMessage</div>
+            <div class="alert alert-success" role="status">@savedMessage</div>
         }
 
-        <form class="login-card form-grid" @onsubmit="LogIncidentAsync" @onsubmit:preventDefault="true">
+        <form class="card card-body form-grid" @onsubmit="LogIncidentAsync" @onsubmit:preventDefault="true">
             <h2>@L["LogIncident"]</h2>
             <label>
                 <span>@L["PupilList"]</span>
@@ -44,8 +43,8 @@
                     }
                 </select>
             </label>
-            <FluentTextInput @bind-Value="category" Label="@L["Category"]" Name="category" Required="true" />
-            <FluentTextInput @bind-Value="location" Label="@L["Location"]" Name="location" Required="true" />
+            <FormField @bind-Value="category" Label="@L["Category"]" Name="category" Required="true" />
+            <FormField @bind-Value="location" Label="@L["Location"]" Name="location" Required="true" />
             <label>
                 <span>@L["OccurredAt"]</span>
                 <input type="datetime-local" @bind="occurredLocal" required />
@@ -54,7 +53,7 @@
                 <span>@L["Summary"]</span>
                 <textarea @bind="description" required rows="4"></textarea>
             </label>
-            <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["LogIncident"]</button>
+            <button type="submit" class="btn btn-primary" disabled="@saving">@L["LogIncident"]</button>
         </form>
 
         <h2>@L["Incidents"]</h2>
@@ -64,7 +63,7 @@
         }
         else
         {
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["Incidents"]</caption>
                 <thead>
                     <tr>

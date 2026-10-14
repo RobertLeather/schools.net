@@ -10,8 +10,7 @@
 
     @if (!Session.IsAuthenticated)
     {
-        <div class="error-banner" role="status">@L["NavLogin"]</div>
-        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+        <SignInPrompt Href="@LoginHref" />
     }
     else if (loading)
     {
@@ -19,7 +18,7 @@
     }
     else if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="error-banner" role="alert">
+        <div class="alert alert-danger" role="alert">
             <p>@L["ApiError"]</p>
             <p>@errorMessage</p>
         </div>
@@ -28,18 +27,18 @@
     {
         @if (!string.IsNullOrEmpty(savedMessage))
         {
-            <div class="success-banner" role="status">@savedMessage</div>
+            <div class="alert alert-success" role="status">@savedMessage</div>
         }
 
         <p>
-            <FluentAnchorButton Appearance="ButtonAppearance.Outline" Href="/mis/tracker/all">@L["AllPrimaryPupils"]</FluentAnchorButton>
-            <button type="button" class="action-btn" disabled="@busy" @onclick="IngestAsync">@L["IngestAssessments"]</button>
+            <a class="btn btn-outline-primary" href="/mis/tracker/all">@L["AllPrimaryPupils"]</a>
+            <button type="button" class="btn btn-outline-primary" disabled="@busy" @onclick="IngestAsync">@L["IngestAssessments"]</button>
         </p>
 
         @if (gaps.Count > 0)
         {
             <h2>@L["TrackerGaps"]</h2>
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["TrackerGaps"]</caption>
                 <thead>
                     <tr>
@@ -70,7 +69,7 @@
         }
         else
         {
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["Groups"]</caption>
                 <thead>
                     <tr>

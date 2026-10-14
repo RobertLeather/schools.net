@@ -11,8 +11,7 @@
 
     @if (!Session.IsAuthenticated)
     {
-        <div class="error-banner" role="status">@L["NavLogin"]</div>
-        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+        <SignInPrompt Href="@LoginHref" />
     }
     else if (loading)
     {
@@ -20,14 +19,14 @@
     }
     else if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="error-banner" role="alert">
+        <div class="alert alert-danger" role="alert">
             <p>@L["ApiError"]</p>
             <p>@errorMessage</p>
         </div>
     }
     else
     {
-        <form class="login-card form-grid" @onsubmit="CreateAsync" @onsubmit:preventDefault="true">
+        <form class="card card-body form-grid" @onsubmit="CreateAsync" @onsubmit:preventDefault="true">
             <h2>@L["CreateCensus"]</h2>
             <label>
                 <span>@L["ReturnType"]</span>
@@ -44,7 +43,7 @@
                 <span>@L["CensusDate"]</span>
                 <input type="date" @bind="censusDate" required />
             </label>
-            <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["CreateCensus"]</button>
+            <button type="submit" class="btn btn-primary" disabled="@saving">@L["CreateCensus"]</button>
         </form>
 
         <h2>@L["CensusTitle"]</h2>
@@ -54,7 +53,7 @@
         }
         else
         {
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["CensusTitle"]</caption>
                 <thead>
                     <tr>

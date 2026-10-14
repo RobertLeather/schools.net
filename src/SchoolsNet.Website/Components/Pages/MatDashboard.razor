@@ -10,8 +10,7 @@
 
     @if (!Session.IsAuthenticated)
     {
-        <div class="error-banner" role="status">@L["NavLogin"]</div>
-        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+        <SignInPrompt Href="@LoginHref" />
     }
     else if (loading)
     {
@@ -19,7 +18,7 @@
     }
     else if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="error-banner" role="alert">
+        <div class="alert alert-danger" role="alert">
             <p>@L["ApiError"]</p>
             <p>@errorMessage</p>
         </div>
@@ -28,41 +27,14 @@
     {
         <p>@dashboard.From.ToString("d") – @dashboard.To.ToString("d")</p>
         <h2>@L["TrustTotals"]</h2>
-        <table class="data-table">
-            <caption class="visually-hidden">@L["TrustTotals"]</caption>
-            <thead>
-                <tr>
-                    <th scope="col">@L["Status"]</th>
-                    <th scope="col">@L["MetricValue"]</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>@L["TrustSchools"]</td>
-                    <td>@dashboard.SchoolCount</td>
-                </tr>
-                <tr>
-                    <td>@L["PupilCount"]</td>
-                    <td>@dashboard.PupilCount</td>
-                </tr>
-                <tr>
-                    <td>@L["AttendanceRate"]</td>
-                    <td>@dashboard.AttendanceRate.ToString("P1")</td>
-                </tr>
-                <tr>
-                    <td>@L["PersistentAbsence"]</td>
-                    <td>@dashboard.PersistentAbsenceCount</td>
-                </tr>
-                <tr>
-                    <td>@L["OpenIncidents"]</td>
-                    <td>@dashboard.OpenBehaviourIncidents</td>
-                </tr>
-                <tr>
-                    <td>@L["TrackerGapPupils"]</td>
-                    <td>@dashboard.GapPupilCount</td>
-                </tr>
-            </tbody>
-        </table>
+        <div class="metric-grid" role="list">
+            <div role="listitem"><MetricCard Label="@L["TrustSchools"]" Value="@dashboard.SchoolCount.ToString()" /></div>
+            <div role="listitem"><MetricCard Label="@L["PupilCount"]" Value="@dashboard.PupilCount.ToString()" /></div>
+            <div role="listitem"><MetricCard Label="@L["AttendanceRate"]" Value="@dashboard.AttendanceRate.ToString("P1")" /></div>
+            <div role="listitem"><MetricCard Label="@L["PersistentAbsence"]" Value="@dashboard.PersistentAbsenceCount.ToString()" /></div>
+            <div role="listitem"><MetricCard Label="@L["OpenIncidents"]" Value="@dashboard.OpenBehaviourIncidents.ToString()" /></div>
+            <div role="listitem"><MetricCard Label="@L["TrackerGapPupils"]" Value="@dashboard.GapPupilCount.ToString()" /></div>
+        </div>
 
         <h2>@L["TrustSchools"]</h2>
         @if (dashboard.Schools.Count == 0)
@@ -71,7 +43,7 @@
         }
         else
         {
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["TrustSchools"]</caption>
                 <thead>
                     <tr>

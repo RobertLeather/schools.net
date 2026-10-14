@@ -38,6 +38,10 @@
   <data name="TenantLabel" xml:space="preserve"><value>Ysgol</value></data>
   <data name="NoResults" xml:space="preserve"><value>Dim cofnodion wedi'u canfod.</value></data>
   <data name="PupilDetail" xml:space="preserve"><value>Manylion disgybl</value></data>
+  <data name="View" xml:space="preserve"><value>Gweld</value></data>
+  <data name="NewPupil" xml:space="preserve"><value>Disgybl newydd</value></data>
+  <data name="NewPupilSaveFirst" xml:space="preserve"><value>Cadwch y disgybl cyn cysylltu cysylltiadau.</value></data>
+  <data name="PupilSaved" xml:space="preserve"><value>Cadwyd y disgybl.</value></data>
   <data name="LanguageSaved" xml:space="preserve"><value>Dewis iaith wedi'i gadw.</value></data>
   <data name="LoginTitle" xml:space="preserve"><value>Mewngofnodi i'ch ysgol</value></data>
   <data name="MainNavigation" xml:space="preserve"><value>Prif lywio</value></data>
@@ -66,6 +70,11 @@
   <data name="UserAccountId" xml:space="preserve"><value>ID cyfrif defnyddiwr</value></data>
   <data name="TenantDefaultLanguage" xml:space="preserve"><value>Iaith ragosodedig yr ysgol</value></data>
   <data name="TenantLanguageSaved" xml:space="preserve"><value>Iaith ragosodedig yr ysgol wedi'i chadw.</value></data>
+  <data name="TenantCountry" xml:space="preserve"><value>Gwlad yr ysgol</value></data>
+  <data name="SelectCountry" xml:space="preserve"><value>Dewiswch wlad</value></data>
+  <data name="SaveCountry" xml:space="preserve"><value>Cadw gwlad</value></data>
+  <data name="TenantCountrySaved" xml:space="preserve"><value>Gwlad yr ysgol wedi'i chadw.</value></data>
+  <data name="NoLanguagesAvailable" xml:space="preserve"><value>Nid oes ieithoedd wedi'u ffurfweddu ar gyfer y wlad hon.</value></data>
   <data name="Link" xml:space="preserve"><value>Cysylltu</value></data>
   <data name="Linked" xml:space="preserve"><value>Wedi cysylltu.</value></data>
   <data name="PupilContacts" xml:space="preserve"><value>Cysylltiadau rhiant a gofalwr</value></data>
@@ -499,4 +508,9 @@
   <data name="ObservationSaved" xml:space="preserve"><value>Arsylwad wedi’i gadw.</value></data>
   <data name="TrustTotals" xml:space="preserve"><value>Cyfansymiau’r ymddiriedolaeth</value></data>
   <data name="NoTrustSchools" xml:space="preserve"><value>Dim ysgolion yn yr ymddiriedolaeth hon.</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Gwedd</value></data>
+  <data name="AppearanceHint" xml:space="preserve"><value>Dewiswch sut mae’r MIS yn edrych ar gyfer eich cyfrif.</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Golau</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Tywyll</value></data>
+  <data name="AppearanceSaved" xml:space="preserve"><value>Cadwyd y wedd.</value></data>
 </root>

@@ -14,6 +14,8 @@ public static class TenantEndpoints
     public static RouteGroupBuilder MapTenantEndpoints(this RouteGroupBuilder api)
     {
         api.MapGet("/tenants/current", GetCurrentAsync);
+        api.MapGet("/tenants/current/languages", GetCurrentLanguagesAsync);
+        api.MapPut("/tenants/current/country", UpdateCountryAsync);
         api.MapPut("/tenants/current/language", UpdateDefaultLanguageAsync);
 
         var platform = api.MapGroup("/platform/tenants");
@@ -21,6 +23,36 @@ public static class TenantEndpoints
         platform.MapGet("/", ListAsync);
 
         return api;
+    }
+
+    private static async Task<IResult> GetCurrentLanguagesAsync(
+        TenantContext tenantContext,
+        ILanguageRepository languages,
+        CancellationToken cancellationToken)
+    {
+        if (!tenantContext.IsResolved || tenantContext.CountryId is not Guid countryId)
+        {
+            return Results.Json(Array.Empty<LanguageDto>());
+        }
+
+        var records = await languages.ListByCountryIdAsync(countryId, cancellationToken);
+        var result = records
+            .Where(language => !language.IsDeleted)
+            .Select(LanguageMapper.ToDto)
+            .ToList();
+        return Results.Json(result);
+    }
+
+    private static async Task<IResult> UpdateCountryAsync(
+        UpdateTenantCountryRequest body,
+        UpdateTenantCountryHandler handler,
+        IStringLocalizer<ApiMessages> localizer,
+        CancellationToken cancellationToken)
+    {
+        var result = await handler.HandleAsync(
+            new UpdateTenantCountryCommand(body.CountryId),
+            cancellationToken);
+        return ApiResults.FromResult(localizer, result);
     }
 
     private static async Task<IResult> GetCurrentAsync(
@@ -74,7 +106,8 @@ public static class TenantEndpoints
                 body.Urn,
                 body.LaEstab,
                 body.DefaultLanguage ?? "en",
-                body.MatId),
+                body.MatId,
+                body.CountryId),
             cancellationToken);
 
         return ApiResults.FromResult(localizer, result, StatusCodes.Status201Created);
@@ -96,7 +129,9 @@ public static class TenantEndpoints
         string? Urn,
         string? LaEstab,
         string? DefaultLanguage,
-        Guid? MatId);
+        Guid? MatId,
+        Guid? CountryId);
 
+    private sealed record UpdateTenantCountryRequest(Guid CountryId);
     private sealed record UpdateTenantLanguageRequest(string? Language);
 }

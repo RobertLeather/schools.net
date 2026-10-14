@@ -9,12 +9,12 @@
 <section class="page-stack">
     <h1>@Title</h1>
     <p>
-        <FluentLink Href="/mis/reports">@L["BackToList"]</FluentLink>
+        <a class="link-back" href="/mis/reports">@L["BackToList"]</a>
     </p>
 
     @if (!Session.IsAuthenticated)
     {
-        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <div class="alert alert-warning" role="status">@L["NavLogin"]</div>
     }
     else
     {
@@ -27,9 +27,9 @@
                 <span>@L["FilterTo"]</span>
                 <input type="date" @bind="to" required />
             </label>
-            <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["RunReport"]</button>
-            <button type="button" class="action-btn" disabled="@busy" @onclick='() => ExportAsync("csv")'>@L["ExportCsv"]</button>
-            <button type="button" class="action-btn" disabled="@busy" @onclick='() => ExportAsync("pdf")'>@L["ExportPdf"]</button>
+            <button type="submit" class="btn btn-primary" disabled="@busy">@L["RunReport"]</button>
+            <button type="button" class="btn btn-outline-primary" disabled="@busy" @onclick='() => ExportAsync("csv")'>@L["ExportCsv"]</button>
+            <button type="button" class="btn btn-outline-primary" disabled="@busy" @onclick='() => ExportAsync("pdf")'>@L["ExportPdf"]</button>
         </form>
 
         @if (busy)
@@ -38,7 +38,7 @@
         }
         else if (!string.IsNullOrEmpty(errorMessage))
         {
-            <div class="error-banner" role="alert">
+            <div class="alert alert-danger" role="alert">
                 <p>@L["ApiError"]</p>
                 <p>@errorMessage</p>
             </div>
@@ -59,7 +59,7 @@
                 }
                 else
                 {
-                    <table class="data-table">
+                    <table class="table data-table">
                         <caption class="visually-hidden">@table.Title</caption>
                         <thead>
                             <tr>

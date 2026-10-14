@@ -11,16 +11,16 @@
 
     @if (!string.IsNullOrEmpty(savedMessage))
     {
-        <div class="success-banner" role="status">@savedMessage</div>
+        <div class="alert alert-success" role="status">@savedMessage</div>
     }
     @if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="error-banner" role="alert">@errorMessage</div>
+        <div class="alert alert-danger" role="alert">@errorMessage</div>
     }
 
     @if (!Session.IsAuthenticated || !Session.IsSchoolAdmin)
     {
-        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <div class="alert alert-warning" role="status">@L["NavLogin"]</div>
     }
     else
     {
@@ -30,7 +30,7 @@
         }
         else
         {
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["IdentityProviders"]</caption>
                 <thead>
                     <tr>
@@ -54,14 +54,14 @@
             </table>
         }
 
-        <form class="login-card form-grid" @onsubmit="CreateAsync" @onsubmit:preventDefault="true">
+        <form class="card card-body form-grid" @onsubmit="CreateAsync" @onsubmit:preventDefault="true">
             <h2>@L["AddIdentityProvider"]</h2>
-            <FluentTextInput @bind-Value="model.Name" Label="@L["NavIdpSettings"]" LabelPosition="LabelPosition.Above" Required="true" Name="idp-name" />
-            <FluentTextInput @bind-Value="model.Authority" Label="@L["Authority"]" LabelPosition="LabelPosition.Above" Required="true" Name="authority" />
-            <FluentTextInput @bind-Value="model.ClientId" Label="@L["ClientId"]" LabelPosition="LabelPosition.Above" Required="true" Name="client-id" />
-            <FluentTextInput @bind-Value="model.ClientSecret" Label="@L["ClientSecret"]" LabelPosition="LabelPosition.Above" TextInputType="TextInputType.Password" Name="client-secret" />
-            <FluentTextInput @bind-Value="model.BackchannelAuthority" Label="@L["BackchannelAuthority"]" LabelPosition="LabelPosition.Above" Name="backchannel" />
-            <button type="submit" class="action-btn action-btn--primary" disabled="@busy">@L["Create"]</button>
+            <FormField @bind-Value="model.Name" Label="@L["NavIdpSettings"]" Required="true" Name="idp-name" />
+            <FormField @bind-Value="model.Authority" Label="@L["Authority"]" Required="true" Name="authority" />
+            <FormField @bind-Value="model.ClientId" Label="@L["ClientId"]" Required="true" Name="client-id" />
+            <FormField @bind-Value="model.ClientSecret" Label="@L["ClientSecret"]" Type="password" Name="client-secret" />
+            <FormField @bind-Value="model.BackchannelAuthority" Label="@L["BackchannelAuthority"]" Name="backchannel" />
+            <button type="submit" class="btn btn-primary" disabled="@busy">@L["Create"]</button>
         </form>
     }
 </section>

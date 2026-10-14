@@ -70,6 +70,7 @@ public sealed class DemoDataSeeder : IHostedService
             provisioner,
             schoolFactory,
             hasher,
+            platformDb,
             slug: "oak",
             name: "Oak Primary",
             phase: SchoolPhase.Primary,
@@ -80,6 +81,7 @@ public sealed class DemoDataSeeder : IHostedService
             provisioner,
             schoolFactory,
             hasher,
+            platformDb,
             slug: "river",
             name: "River Secondary",
             phase: SchoolPhase.Secondary,
@@ -95,6 +97,7 @@ public sealed class DemoDataSeeder : IHostedService
         ISchoolDbProvisioner provisioner,
         ISchoolDbContextFactory schoolFactory,
         IPasswordHasher hasher,
+        PlatformDbContext platformDb,
         string slug,
         string name,
         SchoolPhase phase,
@@ -133,18 +136,34 @@ public sealed class DemoDataSeeder : IHostedService
             await tenants.UpdateAsync(tenant, cancellationToken);
         }
 
+        if (tenant.CountryId is null)
+        {
+            var england = await platformDb.Countries.FirstAsync(
+                country => country.Name == "England",
+                cancellationToken);
+            tenant.SetCountry(england.Id);
+            await tenants.UpdateAsync(tenant, cancellationToken);
+        }
+
         await provisioner.CreateDatabaseAsync(tenant.DatabaseName, cancellationToken);
         await provisioner.MigrateSchoolSchemaAsync(tenant.DatabaseName, cancellationToken);
-        await SeedSchoolDataAsync(schoolFactory, hasher, tenant, cancellationToken);
+        await SeedSchoolDataAsync(schoolFactory, hasher, tenant, platformDb, cancellationToken);
     }
 
     private async Task SeedSchoolDataAsync(
         ISchoolDbContextFactory schoolFactory,
         IPasswordHasher hasher,
         Tenant tenant,
+        PlatformDbContext platformDb,
         CancellationToken cancellationToken)
     {
         await using var db = schoolFactory.Create(tenant.DatabaseName);
+        var years = tenant.CountryId is Guid countryId
+            ? await platformDb.SchoolYears
+                .Where(year => year.CountryId == countryId)
+                .OrderBy(year => year.Sequence)
+                .ToListAsync(cancellationToken)
+            : [];
 
         if (!await db.Roles.AnyAsync(cancellationToken))
         {
@@ -175,16 +194,18 @@ public sealed class DemoDataSeeder : IHostedService
 
         if (!await db.Pupils.AnyAsync(cancellationToken))
         {
-            SeedPeople(db, tenant.Slug.Value, admin.Id);
+            SeedPeople(db, tenant.Slug.Value, admin.Id, years);
             await db.SaveChangesAsync(cancellationToken);
             _logger.LogInformation("Seeded sample people for {Slug}.", tenant.Slug.Value);
         }
 
-        await SeedPhase1Async(db, tenant, admin.Id, cancellationToken);
+        await BackfillPupilYearsAsync(db, years, cancellationToken);
+
+        await SeedPhase1Async(db, tenant, admin.Id, years, cancellationToken);
         await SeedPhase2Async(db, tenant, admin.Id, cancellationToken);
-        await SeedPhase4Async(db, hasher, tenant, admin.Id, cancellationToken);
-        await SeedPhase5Async(db, tenant, admin.Id, cancellationToken);
-        await SeedPhase6Async(db, tenant, admin.Id, cancellationToken);
+        await SeedPhase4Async(db, hasher, tenant, admin.Id, years, cancellationToken);
+        await SeedPhase5Async(db, tenant, admin.Id, years, cancellationToken);
+        await SeedPhase6Async(db, tenant, admin.Id, years, cancellationToken);
         await EnsureMatLeaderAsync(db, hasher, tenant, cancellationToken);
         await SeedSandboxIdpAsync(db, cancellationToken);
     }
@@ -266,6 +287,7 @@ public sealed class DemoDataSeeder : IHostedService
         SchoolDbContext db,
         Tenant tenant,
         Guid adminUserId,
+        IReadOnlyList<SchoolYear> years,
         CancellationToken cancellationToken)
     {
         if (!await db.AttendanceCodes.AnyAsync(cancellationToken))
@@ -275,7 +297,7 @@ public sealed class DemoDataSeeder : IHostedService
             _logger.LogInformation("Seeded attendance codes for {Slug}.", tenant.Slug.Value);
         }
 
-        var extraPupils = SeedExtraPupils(db, tenant.Slug.Value);
+        var extraPupils = SeedExtraPupils(db, tenant.Slug.Value, years);
         if (extraPupils.Count > 0)
         {
             await db.SaveChangesAsync(cancellationToken);
@@ -295,10 +317,13 @@ public sealed class DemoDataSeeder : IHostedService
         var (groupCode, yearGroup, groupName) = tenant.Slug.Value == "oak"
             ? ("3A", "Y3", "Class 3A")
             : ("10B", "Y10", "Class 10B");
+        ApplyYearNames(pupils, years);
 
         var group = TeachingGroup.Create(groupName, groupCode, GroupTypes.Registration, yearGroup);
         db.TeachingGroups.Add(group);
-        foreach (var pupil in pupils.Where(p => p.RegistrationGroup == groupCode || p.YearGroup == yearGroup))
+        foreach (var pupil in pupils.Where(p =>
+                     p.RegistrationGroup == groupCode
+                     || MatchesYear(p, years, tenant.Slug.Value == "oak" ? "Year 3" : "Year 10")))
         {
             db.GroupMemberships.Add(group.AddMember(pupil.Id));
         }
@@ -361,31 +386,35 @@ public sealed class DemoDataSeeder : IHostedService
         _logger.LogInformation("Seeded Phase 1 attendance and behaviour demo data for {Slug}.", tenant.Slug.Value);
     }
 
-    private static List<Pupil> SeedExtraPupils(SchoolDbContext db, string slug)
+    private static List<Pupil> SeedExtraPupils(SchoolDbContext db, string slug, IReadOnlyList<SchoolYear> years)
     {
         var added = new List<Pupil>();
         if (slug == "oak")
         {
             if (!db.Pupils.Any(p => p.Upn == "A123456789013"))
             {
+                var year = RequireYear(years, "Year 3");
                 var nina = Pupil.Create(
                     PersonName.Create("Nina", "Oaklow"),
                     dateOfBirth: new DateOnly(2016, 7, 2),
                     upn: "A123456789013",
-                    yearGroup: "Y3",
-                    registrationGroup: "3A");
+                    yearId: year.Id,
+                    registrationGroup: "3A",
+                    yearGroup: year.Name);
                 db.Pupils.Add(nina);
                 added.Add(nina);
             }
 
             if (!db.Pupils.Any(p => p.Upn == "A123456789014"))
             {
+                var year = RequireYear(years, "Year 3");
                 var tom = Pupil.Create(
                     PersonName.Create("Tom", "Oaks"),
                     dateOfBirth: new DateOnly(2016, 11, 19),
                     upn: "A123456789014",
-                    yearGroup: "Y3",
-                    registrationGroup: "3A");
+                    yearId: year.Id,
+                    registrationGroup: "3A",
+                    yearGroup: year.Name);
                 db.Pupils.Add(tom);
                 added.Add(tom);
             }
@@ -395,12 +424,14 @@ public sealed class DemoDataSeeder : IHostedService
 
         if (!db.Pupils.Any(p => p.Upn == "B987654321099"))
         {
+            var year = RequireYear(years, "Year 10");
             var maya = Pupil.Create(
                 PersonName.Create("Maya", "Riverton"),
                 dateOfBirth: new DateOnly(2011, 2, 21),
                 upn: "B987654321099",
-                yearGroup: "Y10",
-                registrationGroup: "10B");
+                yearId: year.Id,
+                registrationGroup: "10B",
+                yearGroup: year.Name);
             db.Pupils.Add(maya);
             added.Add(maya);
         }
@@ -554,6 +585,7 @@ public sealed class DemoDataSeeder : IHostedService
         IPasswordHasher hasher,
         Tenant tenant,
         Guid adminUserId,
+        IReadOnlyList<SchoolYear> years,
         CancellationToken cancellationToken)
     {
         await EnsureRoleUserAsync(
@@ -579,6 +611,7 @@ public sealed class DemoDataSeeder : IHostedService
         }
 
         var pupils = await db.Pupils.ToListAsync(cancellationToken);
+        ApplyYearNames(pupils, years);
         var primary = pupils.Where(p => TrackerFramework.IsPrimaryYearGroup(p.YearGroup)).ToList();
         if (primary.Count == 0)
         {
@@ -712,17 +745,19 @@ public sealed class DemoDataSeeder : IHostedService
             desiredBackchannel);
     }
 
-    private static void SeedPeople(SchoolDbContext db, string slug, Guid adminUserId)
+    private static void SeedPeople(SchoolDbContext db, string slug, Guid adminUserId, IReadOnlyList<SchoolYear> years)
     {
         // Distinct rows per tenant so isolation tests can prove database separation.
         if (slug == "oak")
         {
+            var year = RequireYear(years, "Year 3");
             var pupil = Pupil.Create(
                 PersonName.Create("Alice", "Oakley", "Ali"),
                 dateOfBirth: new DateOnly(2016, 3, 12),
                 upn: "A123456789012",
-                yearGroup: "Y3",
-                registrationGroup: "3A");
+                yearId: year.Id,
+                registrationGroup: "3A",
+                yearGroup: year.Name);
             pupil.SetProtectedInformation("SEN support", "DSL-only note for Oak.");
             var contact = Contact.Create(
                 PersonName.Create("Carol", "Oakley"),
@@ -743,12 +778,14 @@ public sealed class DemoDataSeeder : IHostedService
             return;
         }
 
+        var riverYear = RequireYear(years, "Year 10");
         var riverPupil = Pupil.Create(
             PersonName.Create("Bob", "Rivers", "Bobby"),
             dateOfBirth: new DateOnly(2011, 8, 4),
             upn: "B987654321098",
-            yearGroup: "Y10",
-            registrationGroup: "10B");
+            yearId: riverYear.Id,
+            registrationGroup: "10B",
+            yearGroup: riverYear.Name);
         var riverContact = Contact.Create(
             PersonName.Create("Eve", "Rivers"),
             email: "eve.rivers@example.com",
@@ -776,6 +813,7 @@ public sealed class DemoDataSeeder : IHostedService
         SchoolDbContext db,
         Tenant tenant,
         Guid adminUserId,
+        IReadOnlyList<SchoolYear> years,
         CancellationToken cancellationToken)
     {
         if (tenant.Phase is not (SchoolPhase.Secondary or SchoolPhase.AllThrough))
@@ -785,22 +823,26 @@ public sealed class DemoDataSeeder : IHostedService
 
         if (!await db.Pupils.AnyAsync(p => p.Upn == "B987654321100", cancellationToken))
         {
+            var year7 = RequireYear(years, "Year 7");
             db.Pupils.Add(Pupil.Create(
                 PersonName.Create("Sam", "Brook"),
                 dateOfBirth: new DateOnly(2014, 5, 3),
                 upn: "B987654321100",
-                yearGroup: "Y7",
-                registrationGroup: "7A"));
+                yearId: year7.Id,
+                registrationGroup: "7A",
+                yearGroup: year7.Name));
         }
 
         if (!await db.Pupils.AnyAsync(p => p.Upn == "B987654321101", cancellationToken))
         {
+            var year12 = RequireYear(years, "Year 12");
             db.Pupils.Add(Pupil.Create(
                 PersonName.Create("Aisha", "Khan"),
                 dateOfBirth: new DateOnly(2009, 1, 18),
                 upn: "B987654321101",
-                yearGroup: "Y12",
-                registrationGroup: "12A"));
+                yearId: year12.Id,
+                registrationGroup: "12A",
+                yearGroup: year12.Name));
         }
 
         await db.SaveChangesAsync(cancellationToken);
@@ -811,6 +853,7 @@ public sealed class DemoDataSeeder : IHostedService
         }
 
         var pupils = await db.Pupils.ToListAsync(cancellationToken);
+        ApplyYearNames(pupils, years);
         var year = ProgressCalendar.CurrentAcademicYear(DateTimeOffset.UtcNow);
         var checkpoint = ProgressCalendar.CurrentCheckpoint(DateTimeOffset.UtcNow);
         var seriesYear = int.Parse(year.Split('/')[1], System.Globalization.CultureInfo.InvariantCulture);
@@ -889,6 +932,7 @@ public sealed class DemoDataSeeder : IHostedService
         SchoolDbContext db,
         Tenant tenant,
         Guid adminUserId,
+        IReadOnlyList<SchoolYear> years,
         CancellationToken cancellationToken)
     {
         if (await db.CommunicationMessages.AnyAsync(cancellationToken))
@@ -902,17 +946,18 @@ public sealed class DemoDataSeeder : IHostedService
             return;
         }
 
-        var yearGroup = tenant.Slug.Value == "oak" ? "Y3" : "Y10";
-        var yearPupils = pupils.Where(p => string.Equals(p.YearGroup, yearGroup, StringComparison.OrdinalIgnoreCase)).ToList();
+        ApplyYearNames(pupils, years);
+        var yearName = tenant.Slug.Value == "oak" ? "Year 3" : "Year 10";
+        var yearPupils = pupils.Where(p => MatchesYear(p, years, yearName)).ToList();
         if (yearPupils.Count == 0)
         {
             yearPupils = pupils;
-            yearGroup = pupils[0].YearGroup ?? "Y3";
+            yearName = pupils[0].YearGroup ?? yearName;
         }
 
         if (!await db.TeachingGroups.AnyAsync(g => g.GroupType == GroupTypes.Year, cancellationToken))
         {
-            var cohort = TeachingGroup.Create($"{yearGroup} cohort", $"{yearGroup}-COH", GroupTypes.Year, yearGroup);
+            var cohort = TeachingGroup.Create($"{yearName} cohort", $"{yearName}-COH", GroupTypes.Year, yearName);
             db.TeachingGroups.Add(cohort);
             foreach (var pupil in yearPupils)
             {
@@ -944,7 +989,7 @@ public sealed class DemoDataSeeder : IHostedService
                 "Inset day reminder",
                 "School is closed to pupils on Friday.",
                 CommunicationAudienceTypes.Year,
-                yearGroup,
+                yearName,
                 adminUserId);
             message.Queue(resolved.Select(r => new CommunicationRecipientDraft(r.ContactId, r.PupilId, r.Address)).ToList());
             foreach (var recipient in message.Recipients)
@@ -1000,12 +1045,73 @@ public sealed class DemoDataSeeder : IHostedService
                 priority.Id,
                 DateTimeOffset.UtcNow.AddDays(-5),
                 tenant.Slug.Value == "oak" ? "Writing" : "English",
-                yearGroup,
+                yearName,
                 ObservationJudgements.Good,
                 "Clear learning objective and modelled writing on the board."));
         }
 
         await db.SaveChangesAsync(cancellationToken);
         _logger.LogInformation("Seeded Phase 6 communicate, events, and observe for {Slug}.", tenant.Slug.Value);
+    }
+
+    private async Task BackfillPupilYearsAsync(
+        SchoolDbContext db,
+        IReadOnlyList<SchoolYear> years,
+        CancellationToken cancellationToken)
+    {
+        var pupils = await db.Pupils.ToListAsync(cancellationToken);
+        var changed = false;
+        foreach (var pupil in pupils.Where(item => item.YearId is null))
+        {
+            var yearName = pupil.Upn switch
+            {
+                "A123456789012" or "A123456789013" or "A123456789014" => "Year 3",
+                "B987654321098" or "B987654321099" => "Year 10",
+                "B987654321100" => "Year 7",
+                "B987654321101" => "Year 12",
+                _ => null
+            };
+            if (yearName is null)
+            {
+                continue;
+            }
+
+            var year = years.FirstOrDefault(item =>
+                string.Equals(item.Name, yearName, StringComparison.OrdinalIgnoreCase));
+            if (year is null)
+            {
+                continue;
+            }
+
+            pupil.AssignGroups(year.Id, pupil.RegistrationGroup, year.Name);
+            changed = true;
+        }
+
+        if (changed)
+        {
+            await db.SaveChangesAsync(cancellationToken);
+            _logger.LogInformation("Backfilled pupil YearId values from demo UPNs.");
+        }
+    }
+
+    private static SchoolYear RequireYear(IReadOnlyList<SchoolYear> years, string name) =>
+        years.FirstOrDefault(year => string.Equals(year.Name, name, StringComparison.OrdinalIgnoreCase))
+        ?? throw new InvalidOperationException($"Demo year '{name}' was not found for the school's country.");
+
+    private static bool MatchesYear(Pupil pupil, IReadOnlyList<SchoolYear> years, string name)
+    {
+        var year = years.FirstOrDefault(item =>
+            string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase));
+        return year is not null && pupil.YearId == year.Id;
+    }
+
+    private static void ApplyYearNames(IEnumerable<Pupil> pupils, IReadOnlyList<SchoolYear> years)
+    {
+        var lookup = years.ToDictionary(year => year.Id, year => year.Name);
+        foreach (var pupil in pupils)
+        {
+            pupil.ApplyYearName(
+                pupil.YearId is Guid id && lookup.TryGetValue(id, out var name) ? name : null);
+        }
     }
 }

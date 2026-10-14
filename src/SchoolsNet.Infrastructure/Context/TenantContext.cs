@@ -15,6 +15,8 @@ public sealed class TenantContext : ICurrentTenant
 
     public Guid? MatId { get; set; }
 
+    public Guid? CountryId { get; set; }
+
     public string DefaultLanguage { get; set; } = "en";
 
     public bool IsResolved =>

@@ -1,0 +1,35 @@
+<section class="page-stack">
+    <header class="page-frame">
+        <div class="page-frame__heading">
+            @if (!string.IsNullOrEmpty(BackHref))
+            {
+                <p class="page-frame__back">
+                    <a class="link-back" href="@BackHref">@(BackText ?? "Back")</a>
+                </p>
+            }
+            <h1>@Title</h1>
+            @if (!string.IsNullOrEmpty(Lead))
+            {
+                <p class="muted page-frame__lead">@Lead</p>
+            }
+        </div>
+    </header>
+    @ChildContent
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Lead { get; set; }
+
+    [Parameter]
+    public string? BackHref { get; set; }
+
+    [Parameter]
+    public string? BackText { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

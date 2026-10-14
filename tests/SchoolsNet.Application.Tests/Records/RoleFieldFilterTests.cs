@@ -12,6 +12,7 @@ public class RoleFieldFilterTests
 
         Assert.Contains("GivenName", fields);
         Assert.Contains("FamilyName", fields);
+        Assert.Contains("YearId", fields);
         Assert.Contains("YearGroup", fields);
         Assert.Contains("RegistrationGroup", fields);
         Assert.DoesNotContain("Upn", fields);
@@ -58,6 +59,7 @@ public class RoleFieldFilterTests
             "Ali",
             new DateOnly(2016, 3, 12),
             "A123456789012",
+            Guid.CreateVersion7(),
             "Y3",
             "3A",
             "active",

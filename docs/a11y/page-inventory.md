@@ -1,6 +1,6 @@
 # Accessibility page inventory (A11Y-01)
 
-Phase 0–6 MIS website routes and WCAG 2.2 target levels. School-website product routes belong in `websiterequirements.md` (separate project).
+Phase 0–7 MIS website routes and WCAG 2.2 target levels. School-website product routes belong in `websiterequirements.md` (separate project). Shared layout: Bootstrap 5 + Bootstrap Icons from cdnjs (`PageFrame`, `FormField`, `SignInPrompt`, `MetricCard`).
 
 | Route | Page | Target | Notes |
 | --- | --- | --- | --- |
@@ -8,7 +8,8 @@ Phase 0–6 MIS website routes and WCAG 2.2 target levels. School-website produc
 | `/login` | Login | **AAA** | Header-only chrome (no left sidebar); labels, error text, focus order; SSO links |
 | `/login/oidc/complete` | OIDC complete | **AAA** | Header-only chrome; transient SSO callback; error text if session missing |
 | `/mis` | MIS home | **AAA** | Status bar and left nav landmarks, heading hierarchy |
-| `/mis/pupils` | Pupil list | **AAA** | Table headers, filter labels |
+| `/mis/pupils` | Pupil list | **AAA** | Table headers; first-column labelled **View** button opens pupil detail; **New Pupil** button (REC-07) |
+| `/mis/pupils/new` | New pupil | **AAA** | Empty two-column labelled editor (rounded box); date of birth calendar; contacts below; no attendance, behaviour, or safeguarding sections |
 | `/mis/pupils/{id}` | Pupil detail | **AAA** | Form labels, role-filtered fields, contact link workflow |
 | `/mis/contacts` | Contact list | **AAA** | Table headers, create-contact labels |
 | `/mis/staff` | Staff list | **AAA** | Same patterns as pupils |
@@ -36,12 +37,12 @@ Phase 0–6 MIS website routes and WCAG 2.2 target levels. School-website produc
 | `/mis/events` | Events | **AAA** | Create club/trip/parents’ evening; assign, consent, attendance |
 | `/mis/observe` | PASS Observe | **AAA** | Improvement priorities and labelled observation form |
 | `/mis/mat` | MAT dashboard | **AAA** | Trust totals and per-school attendance, behaviour, assessment counts |
-| `/mis/settings` | Settings / language | **AAA** | User language and school-admin default language |
+| `/mis/settings` | Settings / language | **AAA** | Appearance (Light/Dark radios), user language, and school-admin default language |
 | `/mis/settings/idp` | IdP config | **AA** | Admin-only denser form (AA floor) |
 | `/not-found` | Not found | **AAA** | Simple message + link back |
 | `/Error` | Error | **AA** | Generic error surface |
 
-**Coverage:** 34 of 36 in-scope pages target AAA → **94%** (A11Y-01).
+**Coverage:** 35 of 37 in-scope pages target AAA → **95%** (A11Y-01).
 
 ## Shared shell (A11Y-04)
 

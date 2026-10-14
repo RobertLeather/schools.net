@@ -24,7 +24,8 @@ public static class WebsiteSessionCookies
         string tenantSlug,
         string redirectUri,
         string? culture = null,
-        DateTimeOffset? expiresAt = null)
+        DateTimeOffset? expiresAt = null,
+        string? theme = null)
     {
         var path =
             $"{PersistPathBase}?sid={Uri.EscapeDataString(sessionId)}"
@@ -34,6 +35,11 @@ public static class WebsiteSessionCookies
         if (!string.IsNullOrWhiteSpace(culture))
         {
             path += $"&culture={Uri.EscapeDataString(culture.Trim())}";
+        }
+
+        if (!string.IsNullOrWhiteSpace(theme))
+        {
+            path += $"&theme={Uri.EscapeDataString(theme.Trim().ToLowerInvariant())}";
         }
 
         var expires = expiresAt ?? DateTimeOffset.UtcNow.Add(LoginHandler.SessionLifetime);

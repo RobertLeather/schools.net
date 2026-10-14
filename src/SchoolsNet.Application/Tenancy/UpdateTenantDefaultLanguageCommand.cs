@@ -13,17 +13,20 @@ public sealed class UpdateTenantDefaultLanguageHandler
     private readonly ICurrentTenant _currentTenant;
     private readonly ICurrentUser _currentUser;
     private readonly ITenantRepository _tenants;
+    private readonly ILanguageRepository _languages;
     private readonly IAuditWriter _audit;
 
     public UpdateTenantDefaultLanguageHandler(
         ICurrentTenant currentTenant,
         ICurrentUser currentUser,
         ITenantRepository tenants,
+        ILanguageRepository languages,
         IAuditWriter audit)
     {
         _currentTenant = currentTenant;
         _currentUser = currentUser;
         _tenants = tenants;
+        _languages = languages;
         _audit = audit;
     }
 
@@ -54,7 +57,20 @@ public sealed class UpdateTenantDefaultLanguageHandler
             return Result.Failure<TenantDto>(AppErrorCodes.TenantNotFound, "Tenant was not found.");
         }
 
-        tenant.SetDefaultLanguage(command.Language);
+        if (tenant.CountryId is not Guid countryId)
+        {
+            return Result.Failure<TenantDto>(AppErrorCodes.ValidationFailed, "Set a country before choosing a default language.");
+        }
+
+        var language = await _languages.GetByCultureCodeAsync(countryId, command.Language, cancellationToken);
+        if (language is null)
+        {
+            return Result.Failure<TenantDto>(
+                AppErrorCodes.ValidationFailed,
+                "The selected language is not available for this country.");
+        }
+
+        tenant.SetDefaultLanguage(language.CultureCode);
         await _tenants.UpdateAsync(tenant, cancellationToken);
 
         await _audit.WriteAsync(

@@ -43,8 +43,9 @@ public static class PupilEndpoints
                 body.PreferredName,
                 body.DateOfBirth,
                 body.Upn,
-                body.YearGroup,
-                body.RegistrationGroup),
+                body.YearId,
+                body.RegistrationGroup,
+                body.Status),
             cancellationToken);
         return ApiResults.FromResult(localizer, result, StatusCodes.Status201Created);
     }
@@ -74,7 +75,7 @@ public static class PupilEndpoints
                 body.PreferredName,
                 body.DateOfBirth,
                 body.Upn,
-                body.YearGroup,
+                body.YearId,
                 body.RegistrationGroup,
                 body.SendFlags,
                 body.SafeguardingNotes),
@@ -116,8 +117,9 @@ public static class PupilEndpoints
         string? PreferredName,
         DateOnly? DateOfBirth,
         string? Upn,
-        string? YearGroup,
-        string? RegistrationGroup);
+        Guid? YearId,
+        string? RegistrationGroup,
+        string? Status);
 
     private sealed record UpdatePupilRequest(
         string? GivenName,
@@ -125,7 +127,7 @@ public static class PupilEndpoints
         string? PreferredName,
         DateOnly? DateOfBirth,
         string? Upn,
-        string? YearGroup,
+        Guid? YearId,
         string? RegistrationGroup,
         string? SendFlags,
         string? SafeguardingNotes);

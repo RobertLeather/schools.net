@@ -39,7 +39,7 @@ Redis sessions are ephemeral; do not back them up as MIS records.
 
 ## Vulnerability management
 
-- Track .NET, Npgsql, Redis, Fluent UI, and container base image advisories.
+- Track .NET, Npgsql, Redis, Bootstrap (cdnjs), and container base image advisories.
 - Apply patch releases on a defined cadence; emergency patches for remotely exploitable issues.
 - `dotnet list package --vulnerable` (and container image scans) before a production promotion.
 - Do not load third-party browser JavaScript from npm/bundlers; use cdnjs with SRI.

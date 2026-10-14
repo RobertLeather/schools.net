@@ -5,35 +5,41 @@
 
 <PageTitle>@L["PupilList"] — @L["AppTitle"]</PageTitle>
 
-<section class="page-stack">
-    <h1>@L["PupilList"]</h1>
+<PageFrame Title="@L["PupilList"]">
 
     @if (!Session.IsAuthenticated)
     {
-        <div class="error-banner" role="status">@L["NavLogin"]</div>
-        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+        <SignInPrompt Href="@LoginHref" />
     }
     else if (loading)
     {
         <p aria-live="polite">@L["Loading"]</p>
     }
-    else if (!string.IsNullOrEmpty(errorMessage))
-    {
-        <div class="error-banner" role="alert">
-            <p>@L["ApiError"]</p>
-            <p>@errorMessage</p>
-        </div>
-    }
-    else if (pupils.Count == 0)
-    {
-        <p>@L["NoResults"]</p>
-    }
     else
     {
-        <table class="data-table">
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert alert-danger" role="alert">
+                <p>@L["ApiError"]</p>
+                <p>@errorMessage</p>
+            </div>
+        }
+
+        <div class="page-frame__actions">
+            <a class="btn btn-primary" href="/mis/pupils/new">@L["NewPupil"]</a>
+        </div>
+
+        @if (pupils.Count == 0)
+        {
+            <p>@L["NoResults"]</p>
+        }
+        else
+        {
+        <table class="table data-table">
             <caption class="visually-hidden">@L["PupilList"]</caption>
             <thead>
                 <tr>
+                    <th scope="col">@L["View"]</th>
                     <th scope="col">@L["GivenName"]</th>
                     <th scope="col">@L["FamilyName"]</th>
                     <th scope="col">@L["YearGroup"]</th>
@@ -45,7 +51,14 @@
                 @foreach (var pupil in pupils)
                 {
                     <tr>
-                        <td><a href="@($"/mis/pupils/{pupil.Id}")">@pupil.GivenName</a></td>
+                        <td>
+                            <a class="btn btn-outline-primary"
+                               href="@($"/mis/pupils/{pupil.Id}")"
+                               title="@($"{L["View"]} {pupil.GivenName} {pupil.FamilyName}")">
+                                @L["View"]
+                            </a>
+                        </td>
+                        <td>@pupil.GivenName</td>
                         <td>@pupil.FamilyName</td>
                         <td>@(pupil.YearGroup ?? "—")</td>
                         <td>@(pupil.RegistrationGroup ?? "—")</td>
@@ -54,8 +67,9 @@
                 }
             </tbody>
         </table>
+        }
     }
-</section>
+</PageFrame>
 
 @code {
     private readonly List<PupilDto> pupils = [];

@@ -8,12 +8,12 @@
 <section class="page-stack">
     <h1>@L["CensusTitle"]</h1>
     <p>
-        <FluentLink Href="/mis/returns">@L["BackToList"]</FluentLink>
+        <a class="link-back" href="/mis/returns">@L["BackToList"]</a>
     </p>
 
     @if (!Session.IsAuthenticated)
     {
-        <div class="error-banner" role="status">@L["NavLogin"]</div>
+        <div class="alert alert-warning" role="status">@L["NavLogin"]</div>
     }
     else if (loading)
     {
@@ -21,7 +21,7 @@
     }
     else if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="error-banner" role="alert">
+        <div class="alert alert-danger" role="alert">
             <p>@L["ApiError"]</p>
             <p>@errorMessage</p>
         </div>
@@ -30,10 +30,10 @@
     {
         @if (!string.IsNullOrEmpty(savedMessage))
         {
-            <div class="success-banner" role="status">@savedMessage</div>
+            <div class="alert alert-success" role="status">@savedMessage</div>
         }
 
-        <article class="detail-card">
+        <article class="card card-body detail-card">
             <p><strong>@L["ReturnType"]:</strong> @census.ReturnType</p>
             <p><strong>@L["AcademicYear"]:</strong> @census.AcademicYear</p>
             <p><strong>@L["CensusDate"]:</strong> @LocaleFormatter.FormatDate(census.CensusDate, Session.Language)</p>
@@ -41,9 +41,9 @@
         </article>
 
         <div class="demo-links">
-            <button type="button" class="action-btn action-btn--primary" disabled="@saving" @onclick="CollectAsync">@L["Collect"]</button>
-            <button type="button" class="action-btn" disabled="@saving" @onclick="ValidateAsync">@L["Validate"]</button>
-            <button type="button" class="action-btn" disabled="@saving" @onclick="SubmitAsync">@L["SubmitReturn"]</button>
+            <button type="button" class="btn btn-primary" disabled="@saving" @onclick="CollectAsync">@L["Collect"]</button>
+            <button type="button" class="btn btn-outline-primary" disabled="@saving" @onclick="ValidateAsync">@L["Validate"]</button>
+            <button type="button" class="btn btn-outline-primary" disabled="@saving" @onclick="SubmitAsync">@L["SubmitReturn"]</button>
         </div>
 
         <h2>@L["Member"]</h2>
@@ -53,7 +53,7 @@
         }
         else
         {
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["Member"]</caption>
                 <thead>
                     <tr>
@@ -82,7 +82,7 @@
         @if (census.Issues.Count > 0)
         {
             <h2>@L["Issues"]</h2>
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["Issues"]</caption>
                 <thead>
                     <tr>
@@ -106,7 +106,7 @@
 
         @if (census.Members.Count > 0 && census.Status != "submitted")
         {
-            <form class="login-card form-grid" @onsubmit="OverrideAsync" @onsubmit:preventDefault="true">
+            <form class="card card-body form-grid" @onsubmit="OverrideAsync" @onsubmit:preventDefault="true">
                 <h2>@L["Override"]</h2>
                 <label>
                     <span>@L["Member"]</span>
@@ -129,7 +129,7 @@
                     <span>@L["OverrideReason"]</span>
                     <textarea @bind="overrideReason" required></textarea>
                 </label>
-                <button type="submit" class="action-btn" disabled="@saving">@L["Override"]</button>
+                <button type="submit" class="btn btn-outline-primary" disabled="@saving">@L["Override"]</button>
             </form>
         }
 

@@ -4,6 +4,11 @@ window.schoolsNet = {
             document.documentElement.lang = lang;
         }
     },
+    setTheme: function (theme) {
+        if (theme === "dark" || theme === "light") {
+            document.documentElement.setAttribute("data-bs-theme", theme);
+        }
+    },
     downloadFile: function (fileName, contentType, base64) {
         const binary = atob(base64);
         const bytes = new Uint8Array(binary.length);

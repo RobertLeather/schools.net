@@ -3,9 +3,9 @@
 @inject IStringLocalizer<UiStrings> L
 @inject SessionState Session
 @inject LanguageService LanguageService
+@inject ThemeService ThemeService
 @inject ApiClient Api
 @inject NavigationManager Navigation
-@inject IThemeService ThemeService
 @inject IJSRuntime JS
 
 <TenantBootstrap />
@@ -42,29 +42,41 @@
 
             <label class="lang-select">
                 <span class="visually-hidden">@L["Language"]</span>
-                <select @bind="SelectedLanguage" @bind:after="OnLanguageChangedAsync" aria-label="@L["Language"]">
-                    @foreach (var lang in LanguageService.Supported)
+                <select class="form-select"
+                        @bind="SelectedLanguage"
+                        @bind:after="OnLanguageChangedAsync"
+                        aria-label="@L["Language"]"
+                        disabled="@(!LanguageService.HasOptions)">
+                    @if (LanguageService.Options.Count == 0 && !string.IsNullOrEmpty(Session.TenantSlug))
                     {
-                        <option value="@lang">@lang</option>
+                        <option value="en">@L["NoLanguagesAvailable"]</option>
+                    }
+                    @foreach (var lang in LanguageService.Options)
+                    {
+                        <option value="@lang.CultureCode">@lang.Name</option>
                     }
                 </select>
             </label>
+            @if (!string.IsNullOrEmpty(languageErrorMessage))
+            {
+                <span class="language-error" role="alert">@languageErrorMessage</span>
+            }
 
             @if (Session.IsAuthenticated)
             {
                 <span class="signed-in">@Session.DisplayName</span>
-                <button type="button" class="action-btn" title="@L["NavLogout"]" @onclick="LogoutAsync">
+                <button type="button" class="btn btn-outline-primary" title="@L["NavLogout"]" @onclick="LogoutAsync">
                     <span class="app-nav__icon" aria-hidden="true">
-                        <FluentIcon Icon="@(Icons.Regular.Size20.SignOut)" Color="Color.Custom" CustomColor="currentColor" />
+                        <BiIcon Name="bi-box-arrow-right" />
                     </span>
                     <span class="app-header__action-label">@L["NavLogout"]</span>
                 </button>
             }
             else
             {
-                <a class="action-btn action-btn--primary" href="@LoginHref" title="@L["NavLogin"]">
+                <a class="btn btn-primary" href="@LoginHref" title="@L["NavLogin"]">
                     <span class="app-nav__icon" aria-hidden="true">
-                        <FluentIcon Icon="@(Icons.Regular.Size20.Person)" Color="Color.Custom" CustomColor="currentColor" />
+                        <BiIcon Name="bi-person" />
                     </span>
                     <span class="app-header__action-label">@L["NavLogin"]</span>
                 </a>
@@ -90,11 +102,11 @@
             <span class="app-nav__icon" aria-hidden="true">
                 @if (navCollapsed)
                 {
-                    <FluentIcon Icon="@(Icons.Regular.Size20.PanelLeftExpand)" Color="Color.Custom" CustomColor="currentColor" />
+                    <BiIcon Name="bi-layout-sidebar-inset" />
                 }
                 else
                 {
-                    <FluentIcon Icon="@(Icons.Regular.Size20.PanelLeftContract)" Color="Color.Custom" CustomColor="currentColor" />
+                    <BiIcon Name="bi-layout-sidebar" />
                 }
             </span>
             <span class="app-sidebar-label">@(navCollapsed ? L["ExpandNav"] : L["CollapseNav"])</span>
@@ -103,25 +115,25 @@
         <nav class="app-nav" aria-label="@L["MainNavigation"]">
             <NavLink class="app-nav__link" href="/mis" Match="NavLinkMatch.All" title="@L["NavHome"]">
                 <span class="app-nav__icon" aria-hidden="true">
-                    <FluentIcon Icon="@(Icons.Regular.Size20.Home)" Color="Color.Custom" CustomColor="currentColor" />
+                    <BiIcon Name="bi-house" />
                 </span>
                 <span class="app-sidebar-label">@L["NavHome"]</span>
             </NavLink>
             <NavLink class="app-nav__link" href="/mis/pupils" title="@L["NavPupils"]">
                 <span class="app-nav__icon" aria-hidden="true">
-                    <FluentIcon Icon="@(Icons.Regular.Size20.People)" Color="Color.Custom" CustomColor="currentColor" />
+                    <BiIcon Name="bi-people" />
                 </span>
                 <span class="app-sidebar-label">@L["NavPupils"]</span>
             </NavLink>
             <NavLink class="app-nav__link" href="/mis/contacts" title="@L["NavContacts"]">
                 <span class="app-nav__icon" aria-hidden="true">
-                    <FluentIcon Icon="@(Icons.Regular.Size20.ContactCard)" Color="Color.Custom" CustomColor="currentColor" />
+                    <BiIcon Name="bi-person-vcard" />
                 </span>
                 <span class="app-sidebar-label">@L["NavContacts"]</span>
             </NavLink>
             <NavLink class="app-nav__link" href="/mis/staff" title="@L["NavStaff"]">
                 <span class="app-nav__icon" aria-hidden="true">
-                    <FluentIcon Icon="@(Icons.Regular.Size20.Person)" Color="Color.Custom" CustomColor="currentColor" />
+                    <BiIcon Name="bi-person" />
                 </span>
                 <span class="app-sidebar-label">@L["NavStaff"]</span>
             </NavLink>
@@ -129,7 +141,7 @@
             {
                 <NavLink class="app-nav__link" href="/mis/attendance" title="@L["NavAttendance"]">
                     <span class="app-nav__icon" aria-hidden="true">
-                        <FluentIcon Icon="@(Icons.Regular.Size20.CalendarLtr)" Color="Color.Custom" CustomColor="currentColor" />
+                        <BiIcon Name="bi-calendar3" />
                     </span>
                     <span class="app-sidebar-label">@L["NavAttendance"]</span>
                 </NavLink>
@@ -138,7 +150,7 @@
             {
                 <NavLink class="app-nav__link" href="/mis/behaviour" title="@L["NavBehaviour"]">
                     <span class="app-nav__icon" aria-hidden="true">
-                        <FluentIcon Icon="@(Icons.Regular.Size20.Alert)" Color="Color.Custom" CustomColor="currentColor" />
+                        <BiIcon Name="bi-exclamation-triangle" />
                     </span>
                     <span class="app-sidebar-label">@L["NavBehaviour"]</span>
                 </NavLink>
@@ -147,7 +159,7 @@
             {
                 <NavLink class="app-nav__link" href="/mis/meals" title="@L["NavMeals"]">
                     <span class="app-nav__icon" aria-hidden="true">
-                        <FluentIcon Icon="@(Icons.Regular.Size20.Food)" Color="Color.Custom" CustomColor="currentColor" />
+                        <BiIcon Name="bi-cup-hot" />
                     </span>
                     <span class="app-sidebar-label">@L["NavMeals"]</span>
                 </NavLink>
@@ -156,7 +168,7 @@
             {
                 <NavLink class="app-nav__link" href="/mis/returns" title="@L["NavReturns"]">
                     <span class="app-nav__icon" aria-hidden="true">
-                        <FluentIcon Icon="@(Icons.Regular.Size20.Document)" Color="Color.Custom" CustomColor="currentColor" />
+                        <BiIcon Name="bi-file-earmark-text" />
                     </span>
                     <span class="app-sidebar-label">@L["NavReturns"]</span>
                 </NavLink>
@@ -165,7 +177,7 @@
             {
                 <NavLink class="app-nav__link" href="/mis/assessments" title="@L["NavAssessments"]">
                     <span class="app-nav__icon" aria-hidden="true">
-                        <FluentIcon Icon="@(Icons.Regular.Size20.Clipboard)" Color="Color.Custom" CustomColor="currentColor" />
+                        <BiIcon Name="bi-clipboard" />
                     </span>
                     <span class="app-sidebar-label">@L["NavAssessments"]</span>
                 </NavLink>
@@ -174,7 +186,7 @@
             {
                 <NavLink class="app-nav__link" href="/mis/transfers" title="@L["NavTransfers"]">
                     <span class="app-nav__icon" aria-hidden="true">
-                        <FluentIcon Icon="@(Icons.Regular.Size20.ArrowSwap)" Color="Color.Custom" CustomColor="currentColor" />
+                        <BiIcon Name="bi-arrow-left-right" />
                     </span>
                     <span class="app-sidebar-label">@L["NavTransfers"]</span>
                 </NavLink>
@@ -183,7 +195,7 @@
             {
                 <NavLink class="app-nav__link" href="/mis/reports" title="@L["NavReports"]">
                     <span class="app-nav__icon" aria-hidden="true">
-                        <FluentIcon Icon="@(Icons.Regular.Size20.DataBarVertical)" Color="Color.Custom" CustomColor="currentColor" />
+                        <BiIcon Name="bi-bar-chart" />
                     </span>
                     <span class="app-sidebar-label">@L["NavReports"]</span>
                 </NavLink>
@@ -192,7 +204,7 @@
             {
                 <NavLink class="app-nav__link" href="/mis/tracker" title="@L["NavTracker"]">
                     <span class="app-nav__icon" aria-hidden="true">
-                        <FluentIcon Icon="@(Icons.Regular.Size20.ClipboardBulletList)" Color="Color.Custom" CustomColor="currentColor" />
+                        <BiIcon Name="bi-clipboard2-check" />
                     </span>
                     <span class="app-sidebar-label">@L["NavTracker"]</span>
                 </NavLink>
@@ -201,7 +213,7 @@
             {
                 <NavLink class="app-nav__link" href="/mis/analytics" title="@L["NavAnalytics"]">
                     <span class="app-nav__icon" aria-hidden="true">
-                        <FluentIcon Icon="@(Icons.Regular.Size20.DataTrending)" Color="Color.Custom" CustomColor="currentColor" />
+                        <BiIcon Name="bi-graph-up" />
                     </span>
                     <span class="app-sidebar-label">@L["NavAnalytics"]</span>
                 </NavLink>
@@ -210,7 +222,7 @@
             {
                 <NavLink class="app-nav__link" href="/mis/progress" title="@L["NavProgress"]">
                     <span class="app-nav__icon" aria-hidden="true">
-                        <FluentIcon Icon="@(Icons.Regular.Size20.Book)" Color="Color.Custom" CustomColor="currentColor" />
+                        <BiIcon Name="bi-book" />
                     </span>
                     <span class="app-sidebar-label">@L["NavProgress"]</span>
                 </NavLink>
@@ -219,7 +231,7 @@
             {
                 <NavLink class="app-nav__link" href="/mis/exams" title="@L["NavExams"]">
                     <span class="app-nav__icon" aria-hidden="true">
-                        <FluentIcon Icon="@(Icons.Regular.Size20.HatGraduation)" Color="Color.Custom" CustomColor="currentColor" />
+                        <BiIcon Name="bi-mortarboard" />
                     </span>
                     <span class="app-sidebar-label">@L["NavExams"]</span>
                 </NavLink>
@@ -228,7 +240,7 @@
             {
                 <NavLink class="app-nav__link" href="/mis/communicate" title="@L["NavCommunicate"]">
                     <span class="app-nav__icon" aria-hidden="true">
-                        <FluentIcon Icon="@(Icons.Regular.Size20.Mail)" Color="Color.Custom" CustomColor="currentColor" />
+                        <BiIcon Name="bi-envelope" />
                     </span>
                     <span class="app-sidebar-label">@L["NavCommunicate"]</span>
                 </NavLink>
@@ -237,7 +249,7 @@
             {
                 <NavLink class="app-nav__link" href="/mis/events" title="@L["NavEvents"]">
                     <span class="app-nav__icon" aria-hidden="true">
-                        <FluentIcon Icon="@(Icons.Regular.Size20.CalendarClock)" Color="Color.Custom" CustomColor="currentColor" />
+                        <BiIcon Name="bi-calendar-event" />
                     </span>
                     <span class="app-sidebar-label">@L["NavEvents"]</span>
                 </NavLink>
@@ -246,7 +258,7 @@
             {
                 <NavLink class="app-nav__link" href="/mis/observe" title="@L["NavObserve"]">
                     <span class="app-nav__icon" aria-hidden="true">
-                        <FluentIcon Icon="@(Icons.Regular.Size20.Eye)" Color="Color.Custom" CustomColor="currentColor" />
+                        <BiIcon Name="bi-eye" />
                     </span>
                     <span class="app-sidebar-label">@L["NavObserve"]</span>
                 </NavLink>
@@ -255,14 +267,14 @@
             {
                 <NavLink class="app-nav__link" href="/mis/mat" title="@L["NavMat"]">
                     <span class="app-nav__icon" aria-hidden="true">
-                        <FluentIcon Icon="@(Icons.Regular.Size20.BuildingBank)" Color="Color.Custom" CustomColor="currentColor" />
+                        <BiIcon Name="bi-bank" />
                     </span>
                     <span class="app-sidebar-label">@L["NavMat"]</span>
                 </NavLink>
             }
             <NavLink class="app-nav__link" href="/mis/settings" title="@L["NavSettings"]">
                 <span class="app-nav__icon" aria-hidden="true">
-                    <FluentIcon Icon="@(Icons.Regular.Size20.Settings)" Color="Color.Custom" CustomColor="currentColor" />
+                    <BiIcon Name="bi-gear" />
                 </span>
                 <span class="app-sidebar-label">@L["NavSettings"]</span>
             </NavLink>
@@ -275,8 +287,6 @@
     </main>
 </div>
 
-<FluentProviders />
-
 <div id="blazor-error-ui" data-nosnippet>
     @L["ErrorTitle"]
     <a href="." class="reload">Reload</a>
@@ -288,6 +298,7 @@
     private string SelectedLanguage = "en";
     private bool navOpen;
     private bool navCollapsed;
+    private string? languageErrorMessage;
     private HashSet<string> disabledModules = new(StringComparer.OrdinalIgnoreCase);
 
     private bool IsPublicHome => PublicSiteChrome.IsPublicHome(Navigation.Uri);
@@ -303,6 +314,7 @@
     {
         SelectedLanguage = LanguageService.Current;
         LanguageService.ApplyCurrentCulture();
+        LanguageService.CountryLanguagesChanged += OnCountryLanguagesChanged;
         Session.Changed += OnSessionChanged;
         Navigation.LocationChanged += OnLocationChanged;
     }
@@ -316,7 +328,6 @@
 
         try
         {
-            await ThemeService.SetThemeAsync(ThemeMode.Light);
             var stored = await JS.InvokeAsync<string?>("localStorage.getItem", NavCollapsedStorageKey);
             var collapsed = string.Equals(stored, "1", StringComparison.Ordinal);
             if (collapsed != navCollapsed)
@@ -327,10 +338,11 @@
         }
         catch (JSException)
         {
-            // data-theme="light" on the document still applies before JS is ready.
         }
 
         await LoadModulesAsync();
+        await LoadTenantLanguagesAsync();
+        await ApplyThemeAsync();
     }
 
     private async Task ToggleCollapseAsync()
@@ -374,14 +386,67 @@
     private void OnSessionChanged() => InvokeAsync(async () =>
     {
         await LoadModulesAsync();
+        await LoadTenantLanguagesAsync();
+        await ApplyThemeAsync();
         StateHasChanged();
     });
+
+    private async Task LoadTenantLanguagesAsync()
+    {
+        if (string.IsNullOrWhiteSpace(Session.TenantSlug))
+        {
+            LanguageService.ClearCountryLanguages();
+            SelectedLanguage = LanguageService.Current;
+            return;
+        }
+
+        var languages = await Api.GetAsync<List<LanguageDto>>("/api/v1/tenants/current/languages");
+        var tenant = await Api.GetAsync<TenantLanguageDto>("/api/v1/tenants/current");
+        if (!languages.Succeeded || languages.Value is null)
+        {
+            languageErrorMessage = languages.ErrorMessage ?? L["ApiError"].Value;
+            LanguageService.SetCountryLanguages([], null);
+            SelectedLanguage = LanguageService.Current;
+            StateHasChanged();
+            return;
+        }
+
+        languageErrorMessage = tenant.Succeeded ? null : tenant.ErrorMessage ?? L["ApiError"].Value;
+        var changed = LanguageService.SetCountryLanguages(
+            languages.Value.Select(language =>
+                new CountryLanguageOption(language.Name, language.CultureCode)),
+            tenant.Succeeded ? tenant.Value?.DefaultLanguage : null);
+        SelectedLanguage = LanguageService.Current;
+        if (changed)
+        {
+            var returnUrl = new Uri(Navigation.Uri).PathAndQuery;
+            Navigation.NavigateTo(
+                LanguageService.SwitchPath(LanguageService.Current, returnUrl, Session.TenantSlug),
+                forceLoad: true);
+            return;
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task ApplyThemeAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("schoolsNet.setTheme", ThemeService.Current);
+        }
+        catch (JSException)
+        {
+        }
+    }
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
         navOpen = false;
         InvokeAsync(StateHasChanged);
     }
+
+    private void OnCountryLanguagesChanged() => InvokeAsync(StateHasChanged);
 
     private void ToggleNav() => navOpen = !navOpen;
 
@@ -413,7 +478,9 @@
         }
 
         var returnUrl = new Uri(Navigation.Uri).PathAndQuery;
-        Navigation.NavigateTo(LanguageService.SwitchPath(SelectedLanguage, returnUrl), forceLoad: true);
+        Navigation.NavigateTo(
+            LanguageService.SwitchPath(SelectedLanguage, returnUrl, Session.TenantSlug),
+            forceLoad: true);
         return Task.CompletedTask;
     }
 
@@ -429,9 +496,14 @@
         Navigation.NavigateTo(WebsiteSessionCookies.ClearPath("/"), forceLoad: true);
     }
 
+    private sealed record ModuleDto(string Id, bool IsEnabled);
+    private sealed record LanguageDto(Guid Id, Guid CountryId, string Name, string CultureCode, DateTimeOffset CreatedAt);
+    private sealed record TenantLanguageDto(string? DefaultLanguage, Guid? CountryId);
+
     public void Dispose()
     {
         Session.Changed -= OnSessionChanged;
+        LanguageService.CountryLanguagesChanged -= OnCountryLanguagesChanged;
         Navigation.LocationChanged -= OnLocationChanged;
     }
 }

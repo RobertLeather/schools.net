@@ -10,8 +10,7 @@
 
     @if (!Session.IsAuthenticated)
     {
-        <div class="error-banner" role="status">@L["NavLogin"]</div>
-        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+        <SignInPrompt Href="@LoginHref" />
     }
     else if (loading)
     {
@@ -21,7 +20,7 @@
     {
         @if (!string.IsNullOrEmpty(errorMessage))
         {
-            <div class="error-banner" role="alert">
+            <div class="alert alert-danger" role="alert">
                 <p>@L["ApiError"]</p>
                 <p>@errorMessage</p>
             </div>
@@ -29,16 +28,16 @@
 
         @if (!string.IsNullOrEmpty(savedMessage))
         {
-            <div class="success-banner" role="status">@savedMessage</div>
+            <div class="alert alert-success" role="status">@savedMessage</div>
         }
 
-        <form class="login-card form-grid" @onsubmit="CreateAsync" @onsubmit:preventDefault="true">
+        <form class="card card-body form-grid" @onsubmit="CreateAsync" @onsubmit:preventDefault="true">
             <h2>@L["CreateContact"]</h2>
-            <FluentTextInput @bind-Value="form.GivenName" Label="@L["GivenName"]" Name="contact-given" Required="true" />
-            <FluentTextInput @bind-Value="form.FamilyName" Label="@L["FamilyName"]" Name="contact-family" Required="true" />
-            <FluentTextInput @bind-Value="form.Email" Label="@L["Email"]" TextInputType="TextInputType.Email" Name="contact-email" />
-            <FluentTextInput @bind-Value="form.Phone" Label="@L["Phone"]" Name="contact-phone" />
-            <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["Create"]</button>
+            <FormField @bind-Value="form.GivenName" Label="@L["GivenName"]" Name="contact-given" Required="true" />
+            <FormField @bind-Value="form.FamilyName" Label="@L["FamilyName"]" Name="contact-family" Required="true" />
+            <FormField @bind-Value="form.Email" Label="@L["Email"]" Type="email" Name="contact-email" />
+            <FormField @bind-Value="form.Phone" Label="@L["Phone"]" Name="contact-phone" />
+            <button type="submit" class="btn btn-primary" disabled="@saving">@L["Create"]</button>
         </form>
 
         @if (contacts.Count == 0)
@@ -47,7 +46,7 @@
         }
         else
         {
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["ContactList"]</caption>
                 <thead>
                     <tr>

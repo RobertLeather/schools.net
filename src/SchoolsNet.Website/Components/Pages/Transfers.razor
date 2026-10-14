@@ -10,8 +10,7 @@
 
     @if (!Session.IsAuthenticated)
     {
-        <div class="error-banner" role="status">@L["NavLogin"]</div>
-        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+        <SignInPrompt Href="@LoginHref" />
     }
     else if (loading)
     {
@@ -19,7 +18,7 @@
     }
     else if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="error-banner" role="alert">
+        <div class="alert alert-danger" role="alert">
             <p>@L["ApiError"]</p>
             <p>@errorMessage</p>
         </div>
@@ -28,12 +27,12 @@
     {
         @if (!string.IsNullOrEmpty(savedMessage))
         {
-            <div class="success-banner" role="status">@savedMessage</div>
+            <div class="alert alert-success" role="status">@savedMessage</div>
         }
 
         <p class="muted">@L["S2SNotConfigured"]</p>
 
-        <form class="login-card form-grid" @onsubmit="ExportAsync" @onsubmit:preventDefault="true">
+        <form class="card card-body form-grid" @onsubmit="ExportAsync" @onsubmit:preventDefault="true">
             <h2>@L["ExportCtf"]</h2>
             <fieldset>
                 <legend>@L["SelectPupils"]</legend>
@@ -49,7 +48,7 @@
                 <span>@L["AcademicYear"]</span>
                 <input type="text" @bind="academicYear" required />
             </label>
-            <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["ExportCtf"]</button>
+            <button type="submit" class="btn btn-primary" disabled="@saving">@L["ExportCtf"]</button>
         </form>
 
         <h2>@L["ExportCtf"]</h2>
@@ -59,7 +58,7 @@
         }
         else
         {
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["ExportCtf"]</caption>
                 <thead>
                     <tr>
@@ -74,12 +73,12 @@
                     {
                         <tr>
                             <td>
-                                <button type="button" class="action-btn" disabled="@saving" @onclick="() => LoadExportXmlAsync(item.Id)">@item.FileName</button>
+                                <button type="button" class="btn btn-outline-primary" disabled="@saving" @onclick="() => LoadExportXmlAsync(item.Id)">@item.FileName</button>
                             </td>
                             <td>@LocaleFormatter.FormatNumber(item.PupilCount, Session.Language)</td>
                             <td>@LocaleFormatter.FormatDateTime(item.GeneratedAt, Session.Language)</td>
                             <td>
-                                <button type="button" class="action-btn" disabled="@saving" @onclick="() => SendS2SAsync(item.Id)">@L["SendS2S"]</button>
+                                <button type="button" class="btn btn-outline-primary" disabled="@saving" @onclick="() => SendS2SAsync(item.Id)">@L["SendS2S"]</button>
                             </td>
                         </tr>
                     }
@@ -93,7 +92,7 @@
             <pre class="muted">@exportXml</pre>
         }
 
-        <form class="login-card form-grid" @onsubmit="ImportAsync" @onsubmit:preventDefault="true">
+        <form class="card card-body form-grid" @onsubmit="ImportAsync" @onsubmit:preventDefault="true">
             <h2>@L["ImportCtf"]</h2>
             <label>
                 <span>@L["FileName"]</span>
@@ -103,7 +102,7 @@
                 <span>@L["CtfXml"]</span>
                 <textarea @bind="importXml" rows="8" required aria-label="@L["CtfXml"]"></textarea>
             </label>
-            <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["ImportCtf"]</button>
+            <button type="submit" class="btn btn-primary" disabled="@saving">@L["ImportCtf"]</button>
         </form>
 
         <h2>@L["ImportCtf"]</h2>
@@ -115,14 +114,14 @@
         {
             @foreach (var item in imports)
             {
-                <article class="detail-card">
+                <article class="card card-body detail-card">
                     <p><strong>@L["FileName"]:</strong> @item.FileName</p>
                     <p><strong>@L["Status"]:</strong> @item.Status</p>
                     <p>@L["Members"]: @LocaleFormatter.FormatNumber(item.CreatedCount, Session.Language)</p>
                     @if (item.Conflicts.Count > 0)
                     {
                         <h3>@L["Conflicts"]</h3>
-                        <table class="data-table">
+                        <table class="table data-table">
                             <caption class="visually-hidden">@L["Conflicts"]</caption>
                             <thead>
                                 <tr>
@@ -144,8 +143,8 @@
                                         <td>
                                             @if (conflict.Resolution == "pending")
                                             {
-                                                <button type="button" class="action-btn" disabled="@saving" @onclick="@(() => ResolveAsync(item.Id, conflict.Id, skipResolution))">@L["Skip"]</button>
-                                                <button type="button" class="action-btn action-btn--primary" disabled="@saving" @onclick="@(() => ResolveAsync(item.Id, conflict.Id, overwriteResolution))">@L["Overwrite"]</button>
+                                                <button type="button" class="btn btn-outline-primary" disabled="@saving" @onclick="@(() => ResolveAsync(item.Id, conflict.Id, skipResolution))">@L["Skip"]</button>
+                                                <button type="button" class="btn btn-primary" disabled="@saving" @onclick="@(() => ResolveAsync(item.Id, conflict.Id, overwriteResolution))">@L["Overwrite"]</button>
                                             }
                                         </td>
                                     </tr>
@@ -164,7 +163,7 @@
         }
         else
         {
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["S2STransfers"]</caption>
                 <thead>
                     <tr>

@@ -6,7 +6,10 @@ using SchoolsNet.Application.Records;
 using SchoolsNet.Domain.Audit;
 using SchoolsNet.Domain.People;
 using SchoolsNet.Domain.Ports;
+using SchoolsNet.Domain.Progress;
+using SchoolsNet.Domain.Tenancy;
 using SchoolsNet.Domain.Transfers;
+using SchoolsNet.Domain.Tracker;
 
 namespace SchoolsNet.Application.Transfers;
 
@@ -208,6 +211,7 @@ public sealed class ImportCtfHandler
     private readonly IModuleRepository _modules;
     private readonly ICtfImportRepository _imports;
     private readonly IPupilRepository _pupils;
+    private readonly ISchoolYearRepository _years;
     private readonly IAuditWriter _audit;
 
     public ImportCtfHandler(
@@ -216,6 +220,7 @@ public sealed class ImportCtfHandler
         IModuleRepository modules,
         ICtfImportRepository imports,
         IPupilRepository pupils,
+        ISchoolYearRepository years,
         IAuditWriter audit)
     {
         _currentTenant = currentTenant;
@@ -223,6 +228,7 @@ public sealed class ImportCtfHandler
         _modules = modules;
         _imports = imports;
         _pupils = pupils;
+        _years = years;
         _audit = audit;
     }
 
@@ -246,6 +252,9 @@ public sealed class ImportCtfHandler
             var import = CtfImport.Start(command.FileName, command.Xml, _currentUser.UserId.Value);
             var incoming = CtfDocument.Parse(command.Xml);
             var existingPupils = await _pupils.ListAsync(cancellationToken);
+            var countryYears = _currentTenant.CountryId is Guid countryId
+                ? await _years.ListByCountryIdAsync(countryId, cancellationToken)
+                : [];
             var created = 0;
             var updated = 0;
             var skipped = 0;
@@ -255,13 +264,15 @@ public sealed class ImportCtfHandler
                 var match = CtfMatcher.FindExisting(record, existingPupils);
                 if (match is null)
                 {
+                    var year = MatchCtfYear(countryYears, record.YearGroup);
                     var pupil = Pupil.Create(
                         PersonName.Create(record.GivenName, record.FamilyName),
                         record.DateOfBirth,
                         record.Upn,
-                        record.YearGroup,
+                        year?.Id,
                         record.RegistrationGroup,
-                        string.IsNullOrWhiteSpace(record.Status) ? PupilStatuses.Active : record.Status);
+                        string.IsNullOrWhiteSpace(record.Status) ? PupilStatuses.Active : record.Status,
+                        year?.Name ?? record.YearGroup);
                     await _pupils.AddAsync(pupil, cancellationToken);
                     created++;
                     continue;
@@ -299,6 +310,33 @@ public sealed class ImportCtfHandler
         {
             return Result.Failure<CtfImportDto>(AppErrorCodes.ValidationFailed, ex.Message);
         }
+    }
+
+    private static SchoolYear? MatchCtfYear(IReadOnlyList<SchoolYear> years, string? yearGroup)
+    {
+        if (string.IsNullOrWhiteSpace(yearGroup) || years.Count == 0)
+        {
+            return null;
+        }
+
+        var exact = years.FirstOrDefault(year =>
+            !year.IsDeleted && string.Equals(year.Name, yearGroup, StringComparison.OrdinalIgnoreCase));
+        if (exact is not null)
+        {
+            return exact;
+        }
+
+        var token = yearGroup.Trim();
+        return years.FirstOrDefault(year =>
+            !year.IsDeleted
+            && (string.Equals(
+                    TrackerFramework.DisplayYearGroup(year.Name),
+                    TrackerFramework.DisplayYearGroup(token),
+                    StringComparison.OrdinalIgnoreCase)
+                || string.Equals(
+                    SecondaryFramework.DisplayYearGroup(year.Name),
+                    SecondaryFramework.DisplayYearGroup(token),
+                    StringComparison.OrdinalIgnoreCase)));
     }
 }
 

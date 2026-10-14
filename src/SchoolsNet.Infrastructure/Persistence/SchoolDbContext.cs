@@ -143,6 +143,7 @@ public sealed class SchoolDbContext : DbContext
             b.Property(x => x.PasswordHash).HasMaxLength(500);
             b.Property(x => x.DisplayName).HasMaxLength(200).IsRequired();
             b.Property(x => x.PreferredLanguage).HasMaxLength(8).IsRequired();
+            b.Property(x => x.PreferredTheme).HasMaxLength(8).IsRequired();
             b.Property(x => x.IsLockedOut).IsRequired();
             b.Property(x => x.FailedLoginCount).IsRequired();
             b.Property(x => x.LockoutEnd);
@@ -225,7 +226,8 @@ public sealed class SchoolDbContext : DbContext
             b.Navigation(x => x.Name).IsRequired();
             b.Property(x => x.DateOfBirth);
             b.Property(x => x.Upn).HasMaxLength(20);
-            b.Property(x => x.YearGroup).HasMaxLength(32);
+            b.Property(x => x.YearId).HasColumnName("YearId");
+            b.Ignore(x => x.YearGroup);
             b.Property(x => x.RegistrationGroup).HasMaxLength(32);
             b.Property(x => x.Status).HasMaxLength(32).IsRequired();
             b.Property(x => x.SendFlags).HasMaxLength(500);

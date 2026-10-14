@@ -29,6 +29,81 @@ GET {{SchoolsNet.Api_HostAddress}}/api/v1/auth/me
 X-Tenant-Slug: {{TenantSlug}}
 X-Session-Id: {{sessionId}}
 
+### List countries
+GET {{SchoolsNet.Api_HostAddress}}/api/v1/countries
+X-Tenant-Slug: {{TenantSlug}}
+X-Session-Id: {{sessionId}}
+
+### Create a country
+POST {{SchoolsNet.Api_HostAddress}}/api/v1/countries
+Content-Type: application/json
+X-Tenant-Slug: {{TenantSlug}}
+X-Session-Id: {{sessionId}}
+
+{
+  "name": "Wales",
+  "countryCode": "GB"
+}
+
+### Get a country
+GET {{SchoolsNet.Api_HostAddress}}/api/v1/countries/{{countryId}}
+X-Tenant-Slug: {{TenantSlug}}
+X-Session-Id: {{sessionId}}
+
+### Update a country
+PUT {{SchoolsNet.Api_HostAddress}}/api/v1/countries/{{countryId}}
+Content-Type: application/json
+X-Tenant-Slug: {{TenantSlug}}
+X-Session-Id: {{sessionId}}
+
+{
+  "name": "Wales",
+  "countryCode": "GB-WLS"
+}
+
+### Soft-delete a country
+DELETE {{SchoolsNet.Api_HostAddress}}/api/v1/countries/{{countryId}}
+X-Tenant-Slug: {{TenantSlug}}
+X-Session-Id: {{sessionId}}
+
+### List languages
+GET {{SchoolsNet.Api_HostAddress}}/api/v1/languages
+X-Tenant-Slug: {{TenantSlug}}
+X-Session-Id: {{sessionId}}
+
+### Create a language for a country (countryId is the countries.id Guid)
+POST {{SchoolsNet.Api_HostAddress}}/api/v1/languages
+Content-Type: application/json
+X-Tenant-Slug: {{TenantSlug}}
+X-Session-Id: {{sessionId}}
+
+{
+  "countryId": "{{countryId}}",
+  "name": "Cymraeg",
+  "cultureCode": "cy"
+}
+
+### Get a language
+GET {{SchoolsNet.Api_HostAddress}}/api/v1/languages/{{languageId}}
+X-Tenant-Slug: {{TenantSlug}}
+X-Session-Id: {{sessionId}}
+
+### Update a language
+PUT {{SchoolsNet.Api_HostAddress}}/api/v1/languages/{{languageId}}
+Content-Type: application/json
+X-Tenant-Slug: {{TenantSlug}}
+X-Session-Id: {{sessionId}}
+
+{
+  "name": "Cymraeg",
+  "cultureCode": "cy"
+}
+
+### Soft-delete a language
+DELETE {{SchoolsNet.Api_HostAddress}}/api/v1/languages/{{languageId}}
+X-Tenant-Slug: {{TenantSlug}}
+X-Session-Id: {{sessionId}}
+
 ### Reports catalog (RPT-01)
 GET {{SchoolsNet.Api_HostAddress}}/api/v1/reports
 X-Tenant-Slug: {{TenantSlug}}

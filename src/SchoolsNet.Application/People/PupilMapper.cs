@@ -12,6 +12,7 @@ internal static class PupilMapper
             pupil.Name.PreferredName,
             pupil.DateOfBirth,
             pupil.Upn,
+            pupil.YearId,
             pupil.YearGroup,
             pupil.RegistrationGroup,
             pupil.Status,

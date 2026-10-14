@@ -1,6 +1,6 @@
 # schools.net
 
-School MIS platform (C# / .NET 10, Domain-Driven Design, shared Domain library) with PostgreSQL per school, Redis sessions, Blazor FluentUI website, and ASP.NET Core API — each in its own container. Development uses **Podman**.
+School MIS platform (C# / .NET 10, Domain-Driven Design, shared Domain library) with PostgreSQL per school, Redis sessions, Blazor website (Bootstrap 5 from cdnjs), and ASP.NET Core API — each in its own container. Development uses **Podman**.
 
 ## Solution map (DDD)
 
@@ -10,7 +10,7 @@ School MIS platform (C# / .NET 10, Domain-Driven Design, shared Domain library) 
 | `src/SchoolsNet.Application` | Use cases / handlers |
 | `src/SchoolsNet.Infrastructure` | PostgreSQL (EF Core), Redis sessions, bcrypt, demo seeder |
 | `src/SchoolsNet.Api` | HTTP API `/api/v1` |
-| `src/SchoolsNet.Website` | Blazor FluentUI SPA |
+| `src/SchoolsNet.Website` | Blazor SPA with Bootstrap 5 |
 | `src/SchoolsNet.SandboxIdp` | Development sandbox OIDC provider (authorization code + PKCE) |
 | `tests/*` | Domain, Application, Api, Website unit tests |
 | `a11y/` | Open-source WCAG 2.2 gate (axe-core + Playwright) |
@@ -85,7 +85,7 @@ ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/SchoolsNet.Website -
 
 `--no-launch-profile --urls` keeps the API on port 8080 and the website on port 8081 so `Api:BaseUrl`, the OIDC redirect URI, and `SchoolsNet:WebsiteBaseUrl` match compose. Without those flags, the API `launchSettings.json` binds `http://localhost:5235`. The website profile already uses port 8081.
 
-Set `ASPNETCORE_ENVIRONMENT=Development` on the website so Fluent UI static web assets (CSS, `blazor.web.js`, scoped styles) load from the project. `--no-launch-profile` defaults the host to Production, which looks for those files under `wwwroot/` and leaves the login form and Fluent controls unstyled. Compose website containers already set `ASPNETCORE_ENVIRONMENT=Development`.
+Set `ASPNETCORE_ENVIRONMENT=Development` on the website so `blazor.web.js` and scoped styles load from the project. `--no-launch-profile` defaults the host to Production, which looks for those files under `wwwroot/` and leaves the app unstyled. Compose website containers already set `ASPNETCORE_ENVIRONMENT=Development`. Bootstrap CSS and Icons load from cdnjs (see `Components/App.razor`).
 
 The API uses `localhost:5432` (platform DB) and `localhost:6379` (Redis) from `src/SchoolsNet.Api/appsettings.json`. The website calls the API at `http://localhost:8080`. Stop data services with `podman compose -f compose-dev.yaml down`.
 

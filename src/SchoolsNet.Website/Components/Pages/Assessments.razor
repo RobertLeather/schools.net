@@ -10,8 +10,7 @@
 
     @if (!Session.IsAuthenticated)
     {
-        <div class="error-banner" role="status">@L["NavLogin"]</div>
-        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">@L["NavLogin"]</FluentAnchorButton>
+        <SignInPrompt Href="@LoginHref" />
     }
     else if (loading)
     {
@@ -19,7 +18,7 @@
     }
     else if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="error-banner" role="alert">
+        <div class="alert alert-danger" role="alert">
             <p>@L["ApiError"]</p>
             <p>@errorMessage</p>
         </div>
@@ -28,10 +27,10 @@
     {
         @if (!string.IsNullOrEmpty(savedMessage))
         {
-            <div class="success-banner" role="status">@savedMessage</div>
+            <div class="alert alert-success" role="status">@savedMessage</div>
         }
 
-        <form class="login-card form-grid" @onsubmit="RecordAsync" @onsubmit:preventDefault="true">
+        <form class="card card-body form-grid" @onsubmit="RecordAsync" @onsubmit:preventDefault="true">
             <h2>@L["RecordAssessment"]</h2>
             <label>
                 <span>@L["SelectPupils"]</span>
@@ -68,7 +67,7 @@
                 <span>@L["ResultDate"]</span>
                 <input type="date" @bind="resultDate" required />
             </label>
-            <button type="submit" class="action-btn action-btn--primary" disabled="@saving">@L["RecordAssessment"]</button>
+            <button type="submit" class="btn btn-primary" disabled="@saving">@L["RecordAssessment"]</button>
         </form>
 
         <h2>@L["AssessmentsTitle"]</h2>
@@ -78,7 +77,7 @@
         }
         else
         {
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["AssessmentsTitle"]</caption>
                 <thead>
                     <tr>
@@ -104,15 +103,15 @@
             </table>
         }
 
-        <form class="login-card form-grid" @onsubmit="SubmitPackageAsync" @onsubmit:preventDefault="true">
+        <form class="card card-body form-grid" @onsubmit="SubmitPackageAsync" @onsubmit:preventDefault="true">
             <h2>@L["CreateSubmission"]</h2>
             <p class="muted">@L["Submissions"]</p>
-            <button type="submit" class="action-btn" disabled="@saving || results.Count == 0">@L["SubmitReturn"]</button>
+            <button type="submit" class="btn btn-outline-primary" disabled="@saving || results.Count == 0">@L["SubmitReturn"]</button>
         </form>
 
         @if (submissions.Count > 0)
         {
-            <table class="data-table">
+            <table class="table data-table">
                 <caption class="visually-hidden">@L["Submissions"]</caption>
                 <thead>
                     <tr>

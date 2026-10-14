@@ -38,6 +38,10 @@
   <data name="TenantLabel" xml:space="preserve"><value>Centro</value></data>
   <data name="NoResults" xml:space="preserve"><value>No se encontraron registros.</value></data>
   <data name="PupilDetail" xml:space="preserve"><value>Detalle del alumno</value></data>
+  <data name="View" xml:space="preserve"><value>Ver</value></data>
+  <data name="NewPupil" xml:space="preserve"><value>Nuevo alumno</value></data>
+  <data name="NewPupilSaveFirst" xml:space="preserve"><value>Guarde el alumno antes de vincular contactos.</value></data>
+  <data name="PupilSaved" xml:space="preserve"><value>Alumno guardado.</value></data>
   <data name="LanguageSaved" xml:space="preserve"><value>Preferencia de idioma guardada.</value></data>
   <data name="LoginTitle" xml:space="preserve"><value>Inicie sesión en su centro</value></data>
   <data name="MainNavigation" xml:space="preserve"><value>Navegación principal</value></data>
@@ -66,6 +70,11 @@
   <data name="UserAccountId" xml:space="preserve"><value>ID de cuenta de usuario</value></data>
   <data name="TenantDefaultLanguage" xml:space="preserve"><value>Idioma predeterminado del centro</value></data>
   <data name="TenantLanguageSaved" xml:space="preserve"><value>Idioma predeterminado del centro guardado.</value></data>
+  <data name="TenantCountry" xml:space="preserve"><value>País del centro</value></data>
+  <data name="SelectCountry" xml:space="preserve"><value>Seleccione un país</value></data>
+  <data name="SaveCountry" xml:space="preserve"><value>Guardar país</value></data>
+  <data name="TenantCountrySaved" xml:space="preserve"><value>País del centro guardado.</value></data>
+  <data name="NoLanguagesAvailable" xml:space="preserve"><value>No hay idiomas configurados para este país.</value></data>
   <data name="Link" xml:space="preserve"><value>Vincular</value></data>
   <data name="Linked" xml:space="preserve"><value>Vinculado.</value></data>
   <data name="PupilContacts" xml:space="preserve"><value>Contactos de padres y tutores</value></data>
@@ -499,4 +508,9 @@
   <data name="ObservationSaved" xml:space="preserve"><value>Observación guardada.</value></data>
   <data name="TrustTotals" xml:space="preserve"><value>Totales del trust</value></data>
   <data name="NoTrustSchools" xml:space="preserve"><value>No hay centros en este trust.</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Apariencia</value></data>
+  <data name="AppearanceHint" xml:space="preserve"><value>Elija cómo se ve el MIS para su cuenta.</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Claro</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Oscuro</value></data>
+  <data name="AppearanceSaved" xml:space="preserve"><value>Apariencia guardada.</value></data>
 </root>

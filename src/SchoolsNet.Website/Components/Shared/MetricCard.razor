@@ -1,0 +1,14 @@
+<div class="card metric-card h-100">
+    <div class="card-body">
+        <p class="metric-card__label">@Label</p>
+        <p class="metric-card__value">@Value</p>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Value { get; set; } = string.Empty;
+}

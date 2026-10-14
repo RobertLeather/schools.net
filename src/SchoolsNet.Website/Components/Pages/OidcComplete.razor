@@ -11,10 +11,10 @@
     <h1>@L["OidcCompleteTitle"]</h1>
     @if (!string.IsNullOrEmpty(errorMessage))
     {
-        <div class="error-banner" role="alert">@errorMessage</div>
-        <FluentAnchorButton Appearance="ButtonAppearance.Primary" Href="@LoginHref">
+        <div class="alert alert-danger" role="alert">@errorMessage</div>
+        <a class="btn btn-primary" href="@LoginHref">
             @L["NavLogin"]
-        </FluentAnchorButton>
+        </a>
     }
     else
     {
@@ -64,7 +64,13 @@
             return;
         }
 
-        Session.ApplyLogin(SessionId.Trim(), tenantSlug, me.Value.Email, me.Value.DisplayName, me.Value.Roles);
+        Session.ApplyLogin(
+            SessionId.Trim(),
+            tenantSlug,
+            me.Value.Email,
+            me.Value.DisplayName,
+            me.Value.Roles,
+            me.Value.PreferredTheme);
         Session.NotifyChanged();
 
         var target = WebsiteSessionCookies.SafeLocalPath(ReturnPath, "/mis");
@@ -77,7 +83,12 @@
         }
 
         Navigation.NavigateTo(
-            WebsiteSessionCookies.PersistPath(SessionId.Trim(), tenantSlug, target, culture),
+            WebsiteSessionCookies.PersistPath(
+                SessionId.Trim(),
+                tenantSlug,
+                target,
+                culture,
+                theme: me.Value.PreferredTheme),
             forceLoad: true);
     }
 

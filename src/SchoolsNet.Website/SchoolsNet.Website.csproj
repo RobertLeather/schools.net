@@ -16,11 +16,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components" Version="5.0.0" />
-    <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components.Icons" Version="5.0.0" />
-  </ItemGroup>
-
-  <ItemGroup>
     <EmbeddedResource Update="Resources\*.resx">
       <Generator>ResXFileCodeGenerator</Generator>
     </EmbeddedResource>

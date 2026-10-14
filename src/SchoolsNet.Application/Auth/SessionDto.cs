@@ -1,3 +1,4 @@
+using SchoolsNet.Domain.Identity;
 using SchoolsNet.Domain.Ports;
 
 namespace SchoolsNet.Application.Auth;
@@ -9,9 +10,10 @@ public sealed record SessionDto(
     string DisplayName,
     IReadOnlyList<string> Roles,
     string PreferredLanguage,
-    DateTimeOffset ExpiresAt)
+    DateTimeOffset ExpiresAt,
+    string PreferredTheme = "light")
 {
-    public static SessionDto From(SessionRecord session) =>
+    public static SessionDto From(SessionRecord session, string? preferredTheme = null) =>
         new(
             session.SessionId,
             session.UserId,
@@ -19,7 +21,8 @@ public sealed record SessionDto(
             session.DisplayName,
             session.Roles,
             session.PreferredLanguage,
-            session.ExpiresAt);
+            session.ExpiresAt,
+            UiThemes.Normalise(preferredTheme));
 }
 
 public sealed record MeDto(
@@ -27,4 +30,5 @@ public sealed record MeDto(
     string Email,
     string DisplayName,
     IReadOnlyList<string> Roles,
-    string PreferredLanguage);
+    string PreferredLanguage,
+    string PreferredTheme = "light");

@@ -134,7 +134,10 @@ public sealed class CompleteOidcLoginHandler
             cancellationToken);
 
         return Result.Success(
-            new CompletedOidcLogin(SessionDto.From(session), loginState.TenantSlug, loginState.ReturnPath));
+            new CompletedOidcLogin(
+                SessionDto.From(session, user.PreferredTheme),
+                loginState.TenantSlug,
+                loginState.ReturnPath));
     }
 
     private async Task<IReadOnlyList<string>> ResolveRoleNamesAsync(

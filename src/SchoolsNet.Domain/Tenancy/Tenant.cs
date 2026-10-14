@@ -15,6 +15,7 @@ public sealed class Tenant : AggregateRoot, ISoftDeletable
     public SchoolPhase Phase { get; private set; }
     public TenantStatus Status { get; private set; }
     public string DefaultLanguage { get; private set; } = "en";
+    public Guid? CountryId { get; private set; }
     public Guid? MatId { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset? DeletedAt { get; private set; }
@@ -33,6 +34,7 @@ public sealed class Tenant : AggregateRoot, ISoftDeletable
         string? urn,
         string? laEstab,
         string defaultLanguage,
+        Guid? countryId,
         Guid? matId) : base(id)
     {
         Slug = slug;
@@ -42,6 +44,7 @@ public sealed class Tenant : AggregateRoot, ISoftDeletable
         Urn = urn;
         LaEstab = laEstab;
         DefaultLanguage = defaultLanguage;
+        CountryId = countryId;
         MatId = matId;
         Status = TenantStatus.Provisional;
         CreatedAt = DateTimeOffset.UtcNow;
@@ -55,7 +58,8 @@ public sealed class Tenant : AggregateRoot, ISoftDeletable
         string? laEstab = null,
         string defaultLanguage = "en",
         Guid? matId = null,
-        string? databaseName = null)
+        string? databaseName = null,
+        Guid? countryId = null)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -79,6 +83,7 @@ public sealed class Tenant : AggregateRoot, ISoftDeletable
             string.IsNullOrWhiteSpace(urn) ? null : urn.Trim(),
             string.IsNullOrWhiteSpace(laEstab) ? null : laEstab.Trim(),
             culture,
+            countryId,
             matId);
 
         tenant.Raise(new TenantProvisioned(tenant.Id, tenant.Slug.Value, tenant.DatabaseName));
@@ -114,6 +119,16 @@ public sealed class Tenant : AggregateRoot, ISoftDeletable
     public void SetDefaultLanguage(string language)
     {
         DefaultLanguage = SupportedLanguages.Normalise(language);
+    }
+
+    public void SetCountry(Guid countryId)
+    {
+        if (countryId == Guid.Empty)
+        {
+            throw new ArgumentException("Country ID is required.", nameof(countryId));
+        }
+
+        CountryId = countryId;
     }
 
     public void Rename(string name)
