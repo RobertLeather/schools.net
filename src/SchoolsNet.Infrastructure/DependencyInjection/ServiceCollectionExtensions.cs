@@ -66,6 +66,8 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<ITenantRepository, TenantRepository>();
         services.AddScoped<ICountryRepository, CountryRepository>();
+        services.AddScoped<ILanguageRepository, LanguageRepository>();
+        services.AddScoped<ISchoolYearRepository, SchoolYearRepository>();
         services.AddScoped<ISchoolUserRepository, SchoolUserRepository>();
         services.AddScoped<IPupilRepository, PupilRepository>();
         services.AddScoped<IContactRepository, ContactRepository>();

@@ -10,7 +10,8 @@ public sealed record ProvisionTenantCommand(
     string? Urn = null,
     string? LaEstab = null,
     string DefaultLanguage = "en",
-    Guid? MatId = null);
+    Guid? MatId = null,
+    Guid? CountryId = null);
 
 public sealed record TenantDto(
     Guid Id,
@@ -21,4 +22,5 @@ public sealed record TenantDto(
     string Status,
     string DefaultLanguage,
     string? Urn,
-    string? LaEstab);
+    string? LaEstab,
+    Guid? CountryId);

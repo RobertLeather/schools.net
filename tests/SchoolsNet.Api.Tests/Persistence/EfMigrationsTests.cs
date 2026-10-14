@@ -16,8 +16,43 @@ public sealed class EfMigrationsTests
 
         Assert.NotEmpty(db.Database.GetMigrations());
         Assert.Contains(db.Database.GetMigrations(), name => name.Contains("AddCountries"));
+        Assert.Contains(db.Database.GetMigrations(), name => name.Contains("AddLanguages"));
+        Assert.Contains(db.Database.GetMigrations(), name => name.Contains("TenantCountryAndLanguageCulture"));
+        Assert.Contains(db.Database.GetMigrations(), name => name.Contains("AddSchoolYears"));
         var tables = db.Model.GetEntityTypes().Select(t => t.GetTableName()).ToHashSet();
         Assert.Contains("countries", tables);
+        Assert.Contains("language", tables);
+        Assert.Contains("year", tables);
+
+        var language = db.Model.FindEntityType(typeof(SchoolsNet.Domain.Tenancy.Language));
+        Assert.NotNull(language);
+        Assert.Equal(typeof(Guid), language.FindProperty(nameof(SchoolsNet.Domain.Tenancy.Language.Id))!.ClrType);
+        Assert.Equal(typeof(Guid), language.FindProperty(nameof(SchoolsNet.Domain.Tenancy.Language.CountryId))!.ClrType);
+        Assert.Equal(nameof(SchoolsNet.Domain.Tenancy.Language.Id), language.FindPrimaryKey()!.Properties.Single().Name);
+        Assert.Equal(typeof(string), language.FindProperty(nameof(SchoolsNet.Domain.Tenancy.Language.CultureCode))!.ClrType);
+        Assert.Contains(language.GetForeignKeys(), foreignKey =>
+            foreignKey.PrincipalEntityType.ClrType == typeof(SchoolsNet.Domain.Tenancy.Country)
+            && foreignKey.DeleteBehavior == DeleteBehavior.Restrict);
+
+        var tenant = db.Model.FindEntityType(typeof(SchoolsNet.Domain.Tenancy.Tenant));
+        Assert.NotNull(tenant);
+        Assert.Equal(typeof(Guid?), tenant.FindProperty(nameof(SchoolsNet.Domain.Tenancy.Tenant.CountryId))!.ClrType);
+        Assert.Contains(tenant.GetForeignKeys(), foreignKey =>
+            foreignKey.PrincipalEntityType.ClrType == typeof(SchoolsNet.Domain.Tenancy.Country)
+            && foreignKey.DeleteBehavior == DeleteBehavior.Restrict);
+
+        var year = db.Model.FindEntityType(typeof(SchoolsNet.Domain.Tenancy.SchoolYear));
+        Assert.NotNull(year);
+        Assert.Equal("year", year.GetTableName());
+        Assert.Equal("public", year.GetSchema());
+        Assert.Equal("YearId", year.FindProperty(nameof(SchoolsNet.Domain.Tenancy.SchoolYear.Id))!
+            .GetColumnName(Microsoft.EntityFrameworkCore.Metadata.StoreObjectIdentifier.Table("year", "public")));
+        Assert.Equal("sequence", year.FindProperty(nameof(SchoolsNet.Domain.Tenancy.SchoolYear.Sequence))!
+            .GetColumnName(Microsoft.EntityFrameworkCore.Metadata.StoreObjectIdentifier.Table("year", "public")));
+        Assert.Equal(30, year.FindProperty(nameof(SchoolsNet.Domain.Tenancy.SchoolYear.Name))!.GetMaxLength());
+        Assert.Contains(year.GetForeignKeys(), foreignKey =>
+            foreignKey.PrincipalEntityType.ClrType == typeof(SchoolsNet.Domain.Tenancy.Country)
+            && foreignKey.DeleteBehavior == DeleteBehavior.Restrict);
     }
 
     [Fact]

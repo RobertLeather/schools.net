@@ -70,6 +70,11 @@
   <data name="UserAccountId" xml:space="preserve"><value>ID de cuenta de usuario</value></data>
   <data name="TenantDefaultLanguage" xml:space="preserve"><value>Idioma predeterminado del centro</value></data>
   <data name="TenantLanguageSaved" xml:space="preserve"><value>Idioma predeterminado del centro guardado.</value></data>
+  <data name="TenantCountry" xml:space="preserve"><value>País del centro</value></data>
+  <data name="SelectCountry" xml:space="preserve"><value>Seleccione un país</value></data>
+  <data name="SaveCountry" xml:space="preserve"><value>Guardar país</value></data>
+  <data name="TenantCountrySaved" xml:space="preserve"><value>País del centro guardado.</value></data>
+  <data name="NoLanguagesAvailable" xml:space="preserve"><value>No hay idiomas configurados para este país.</value></data>
   <data name="Link" xml:space="preserve"><value>Vincular</value></data>
   <data name="Linked" xml:space="preserve"><value>Vinculado.</value></data>
   <data name="PupilContacts" xml:space="preserve"><value>Contactos de padres y tutores</value></data>

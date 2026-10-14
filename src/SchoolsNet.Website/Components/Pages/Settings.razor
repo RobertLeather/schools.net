@@ -45,17 +45,24 @@
         <h2>@L["Language"]</h2>
         <p class="muted">@L["DemoTenants"]</p>
 
-        <div class="demo-links" role="group" aria-label="@L["Language"]">
-            @foreach (var lang in LanguageService.Supported)
-            {
-                <button type="button"
-                        class="btn @(lang == LanguageService.Current ? "btn-primary" : "btn-outline-primary")"
-                        title="@($"{L["Language"]}: {lang}")"
-                        @onclick="() => SaveLanguageAsync(lang)">
-                    @lang
-                </button>
-            }
-        </div>
+        @if (LanguageService.Options.Count == 0 && !string.IsNullOrEmpty(Session.TenantSlug))
+        {
+            <p class="muted">@L["NoLanguagesAvailable"]</p>
+        }
+        else
+        {
+            <div class="demo-links" role="group" aria-label="@L["Language"]">
+                @foreach (var lang in LanguageService.Options)
+                {
+                    <button type="button"
+                            class="btn @(lang.CultureCode == LanguageService.Current ? "btn-primary" : "btn-outline-primary")"
+                            title="@($"{L["Language"]}: {lang.Name}")"
+                            @onclick="() => SaveLanguageAsync(lang.CultureCode)">
+                        @lang.Name
+                    </button>
+                }
+            </div>
+        }
 
         @if (!string.IsNullOrEmpty(Session.TenantSlug))
         {
@@ -66,18 +73,43 @@
     @if (Session.IsAuthenticated && Session.IsSchoolAdmin)
     {
         <div class="card card-body page-stack">
-            <h2>@L["TenantDefaultLanguage"]</h2>
-            <div class="demo-links" role="group" aria-label="@L["TenantDefaultLanguage"]">
-                @foreach (var lang in LanguageService.Supported)
+            <h2>@L["TenantCountry"]</h2>
+            <label for="tenant-country">@L["TenantCountry"]</label>
+            <select id="tenant-country" class="form-select" @bind="selectedCountryId">
+                <option value="">@L["SelectCountry"]</option>
+                @foreach (var country in countries)
                 {
-                    <button type="button"
-                            class="btn @(lang == tenantDefaultLanguage ? "btn-primary" : "btn-outline-primary")"
-                            title="@($"{L["TenantDefaultLanguage"]}: {lang}")"
-                            @onclick="() => SaveTenantLanguageAsync(lang)">
-                        @lang
-                    </button>
+                    <option value="@country.Id">@country.Name</option>
                 }
-            </div>
+            </select>
+            <button type="button"
+                    class="btn btn-primary"
+                    disabled="@(!Guid.TryParse(selectedCountryId, out _))"
+                    @onclick="SaveTenantCountryAsync">
+                @L["SaveCountry"]
+            </button>
+        </div>
+
+        <div class="card card-body page-stack">
+            <h2>@L["TenantDefaultLanguage"]</h2>
+            @if (LanguageService.Options.Count == 0)
+            {
+                <p class="muted">@L["NoLanguagesAvailable"]</p>
+            }
+            else
+            {
+                <div class="demo-links" role="group" aria-label="@L["TenantDefaultLanguage"]">
+                    @foreach (var lang in LanguageService.Options)
+                    {
+                        <button type="button"
+                                class="btn @(lang.CultureCode == tenantDefaultLanguage ? "btn-primary" : "btn-outline-primary")"
+                                title="@($"{L["TenantDefaultLanguage"]}: {lang.Name}")"
+                                @onclick="() => SaveTenantLanguageAsync(lang.CultureCode)">
+                            @lang.Name
+                        </button>
+                    }
+                </div>
+            }
         </div>
 
         <div class="card card-body page-stack">
@@ -94,10 +126,28 @@
     private string? errorMessage;
     private string tenantDefaultLanguage = "en";
     private string selectedTheme = "light";
+    private string selectedCountryId = string.Empty;
+    private IReadOnlyList<CountryDto> countries = [];
 
     protected override async Task OnInitializedAsync()
     {
         selectedTheme = ThemeService.Current;
+        if (!string.IsNullOrWhiteSpace(Session.TenantSlug))
+        {
+            var languages = await Api.GetAsync<List<LanguageDto>>("/api/v1/tenants/current/languages");
+            if (!languages.Succeeded || languages.Value is null)
+            {
+                errorMessage = languages.ErrorMessage ?? L["ApiError"].Value;
+            }
+            else
+            {
+                LanguageService.SetCountryLanguages(
+                    languages.Value.Select(language =>
+                        new CountryLanguageOption(language.Name, language.CultureCode)),
+                    null);
+            }
+        }
+
         if (!Session.IsAuthenticated)
         {
             return;
@@ -110,10 +160,24 @@
             ThemeService.SetTheme(selectedTheme);
         }
 
-        var result = await Api.GetAsync<TenantLanguageDto>("/api/v1/tenants/current");
-        if (result.Succeeded && result.Value is not null && !string.IsNullOrWhiteSpace(result.Value.DefaultLanguage))
+        var result = await Api.GetAsync<TenantSettingsDto>("/api/v1/tenants/current");
+        if (result.Succeeded && result.Value is not null)
         {
-            tenantDefaultLanguage = result.Value.DefaultLanguage!;
+            tenantDefaultLanguage = result.Value.DefaultLanguage ?? "en";
+            selectedCountryId = result.Value.CountryId?.ToString() ?? string.Empty;
+        }
+
+        if (Session.IsSchoolAdmin)
+        {
+            var countryResult = await Api.GetAsync<List<CountryDto>>("/api/v1/countries/");
+            if (!countryResult.Succeeded || countryResult.Value is null)
+            {
+                errorMessage = countryResult.ErrorMessage ?? L["ApiError"].Value;
+            }
+            else
+            {
+                countries = countryResult.Value;
+            }
         }
     }
 
@@ -147,14 +211,16 @@
         }
 
         var returnUrl = new Uri(Navigation.Uri).PathAndQuery;
-        Navigation.NavigateTo(LanguageService.SwitchPath(lang, returnUrl), forceLoad: true);
+        Navigation.NavigateTo(
+            LanguageService.SwitchPath(lang, returnUrl, Session.TenantSlug),
+            forceLoad: true);
         return Task.CompletedTask;
     }
 
     private async Task SaveTenantLanguageAsync(string lang)
     {
         errorMessage = null;
-        var result = await Api.PutAsync<TenantLanguageDto>(
+        var result = await Api.PutAsync<TenantSettingsDto>(
             "/api/v1/tenants/current/language",
             new { language = lang });
         if (!result.Succeeded || result.Value is null)
@@ -167,5 +233,47 @@
         savedMessage = L["TenantLanguageSaved"];
     }
 
-    private sealed record TenantLanguageDto(string? DefaultLanguage);
+    private async Task SaveTenantCountryAsync()
+    {
+        if (!Guid.TryParse(selectedCountryId, out var countryId))
+        {
+            return;
+        }
+
+        errorMessage = null;
+        var result = await Api.PutAsync<TenantSettingsDto>(
+            "/api/v1/tenants/current/country",
+            new { countryId });
+        if (!result.Succeeded || result.Value is null)
+        {
+            errorMessage = result.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        tenantDefaultLanguage = result.Value.DefaultLanguage ?? "en";
+        selectedCountryId = result.Value.CountryId?.ToString() ?? string.Empty;
+        var languages = await Api.GetAsync<List<LanguageDto>>("/api/v1/tenants/current/languages");
+        if (!languages.Succeeded || languages.Value is null)
+        {
+            errorMessage = languages.ErrorMessage ?? L["ApiError"].Value;
+            return;
+        }
+
+        var changed = LanguageService.SetCountryLanguages(
+            languages.Value.Select(language =>
+                new CountryLanguageOption(language.Name, language.CultureCode)),
+            tenantDefaultLanguage);
+        savedMessage = L["TenantCountrySaved"];
+        if (changed)
+        {
+            var returnUrl = new Uri(Navigation.Uri).PathAndQuery;
+            Navigation.NavigateTo(
+                LanguageService.SwitchPath(LanguageService.Current, returnUrl, Session.TenantSlug),
+                forceLoad: true);
+        }
+    }
+
+    private sealed record CountryDto(Guid Id, string Name, string CountryCode, DateTimeOffset CreatedAt);
+    private sealed record LanguageDto(Guid Id, Guid CountryId, string Name, string CultureCode, DateTimeOffset CreatedAt);
+    private sealed record TenantSettingsDto(string? DefaultLanguage, Guid? CountryId);
 }

@@ -6,15 +6,15 @@ using SchoolsNet.Domain.Tenancy;
 
 namespace SchoolsNet.Application.Tenancy;
 
-public sealed record CountryDto(Guid Id, string Name, DateTimeOffset CreatedAt);
+public sealed record CountryDto(Guid Id, string Name, string CountryCode, DateTimeOffset CreatedAt);
 
 public static class CountryMapper
 {
     public static CountryDto ToDto(Country country) =>
-        new(country.Id, country.Name, country.CreatedAt);
+        new(country.Id, country.Name, country.CountryCode, country.CreatedAt);
 }
 
-public sealed record CreateCountryCommand(string Name);
+public sealed record CreateCountryCommand(string Name, string CountryCode);
 
 public sealed class CreateCountryHandler
 {
@@ -52,7 +52,7 @@ public sealed class CreateCountryHandler
         Country country;
         try
         {
-            country = Country.Create(command.Name);
+            country = Country.Create(command.Name, command.CountryCode);
         }
         catch (ArgumentException ex)
         {
@@ -169,7 +169,7 @@ public sealed class GetCountryHandler
     }
 }
 
-public sealed record UpdateCountryCommand(Guid CountryId, string Name);
+public sealed record UpdateCountryCommand(Guid CountryId, string Name, string CountryCode);
 
 public sealed class UpdateCountryHandler
 {
@@ -218,7 +218,7 @@ public sealed class UpdateCountryHandler
 
         try
         {
-            country.Rename(command.Name);
+            country.Update(command.Name, command.CountryCode);
         }
         catch (ArgumentException ex)
         {

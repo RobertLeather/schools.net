@@ -1,5 +1,6 @@
 @inject SessionState SessionState
 @inject SessionRestoreService SessionRestore
+@inject LanguageService LanguageService
 @inject ThemeService ThemeService
 @inject PersistentComponentState ApplicationState
 @inject NavigationManager Navigation
@@ -16,11 +17,18 @@
 
 @code {
     private const string PersistKey = "schoolsnet.session";
+    private const string LanguagePersistKey = "schoolsnet.language";
     private PersistingComponentStateSubscription subscription;
 
     protected override async Task OnInitializedAsync()
     {
         subscription = ApplicationState.RegisterOnPersisting(PersistAsync);
+        if (ApplicationState.TryTakeFromJson<string>(LanguagePersistKey, out var language)
+            && !string.IsNullOrWhiteSpace(language))
+        {
+            LanguageService.SetLanguage(language);
+        }
+
         if (ApplicationState.TryTakeFromJson<PersistedWebsiteSession>(PersistKey, out var taken)
             && taken is not null)
         {
@@ -48,6 +56,7 @@
 
     private Task PersistAsync()
     {
+        ApplicationState.PersistAsJson(LanguagePersistKey, LanguageService.Current);
         var snapshot = SessionRestore.Capture();
         if (snapshot is not null)
         {

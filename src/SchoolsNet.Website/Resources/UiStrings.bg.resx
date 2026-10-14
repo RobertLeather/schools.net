@@ -70,6 +70,11 @@
   <data name="UserAccountId" xml:space="preserve"><value>ID на потребителски акаунт</value></data>
   <data name="TenantDefaultLanguage" xml:space="preserve"><value>Език по подразбиране на училището</value></data>
   <data name="TenantLanguageSaved" xml:space="preserve"><value>Езикът по подразбиране на училището е запазен.</value></data>
+  <data name="TenantCountry" xml:space="preserve"><value>Държава на училището</value></data>
+  <data name="SelectCountry" xml:space="preserve"><value>Изберете държава</value></data>
+  <data name="SaveCountry" xml:space="preserve"><value>Запази държавата</value></data>
+  <data name="TenantCountrySaved" xml:space="preserve"><value>Държавата на училището е запазена.</value></data>
+  <data name="NoLanguagesAvailable" xml:space="preserve"><value>Няма конфигурирани езици за тази държава.</value></data>
   <data name="Link" xml:space="preserve"><value>Свържи</value></data>
   <data name="Linked" xml:space="preserve"><value>Свързано.</value></data>
   <data name="PupilContacts" xml:space="preserve"><value>Контакти на родители и настойници</value></data>

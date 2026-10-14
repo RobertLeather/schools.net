@@ -7,11 +7,16 @@ namespace SchoolsNet.Application.Tenancy;
 public sealed class ProvisionTenantHandler
 {
     private readonly ITenantRepository _tenants;
+    private readonly ICountryRepository _countries;
     private readonly ISchoolDbProvisioner _provisioner;
 
-    public ProvisionTenantHandler(ITenantRepository tenants, ISchoolDbProvisioner provisioner)
+    public ProvisionTenantHandler(
+        ITenantRepository tenants,
+        ICountryRepository countries,
+        ISchoolDbProvisioner provisioner)
     {
         _tenants = tenants;
+        _countries = countries;
         _provisioner = provisioner;
     }
 
@@ -45,6 +50,12 @@ public sealed class ProvisionTenantHandler
             return Result.Failure<TenantDto>(AppErrorCodes.TenantExists, "A tenant with this slug already exists.");
         }
 
+        if (command.CountryId is Guid countryId
+            && await _countries.GetByIdAsync(countryId, cancellationToken) is null)
+        {
+            return Result.Failure<TenantDto>(AppErrorCodes.ValidationFailed, "Country was not found.");
+        }
+
         Tenant tenant;
         try
         {
@@ -55,7 +66,8 @@ public sealed class ProvisionTenantHandler
                 command.Urn,
                 command.LaEstab,
                 command.DefaultLanguage,
-                command.MatId);
+                command.MatId,
+                countryId: command.CountryId);
         }
         catch (ArgumentException ex)
         {

@@ -14,5 +14,6 @@ public static class TenantMapper
             tenant.Status.ToString(),
             tenant.DefaultLanguage,
             tenant.Urn,
-            tenant.LaEstab);
+            tenant.LaEstab,
+            tenant.CountryId);
 }

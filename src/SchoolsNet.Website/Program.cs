@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net.Http.Json;
 using Microsoft.AspNetCore.Localization;
 using SchoolsNet.Domain.Tenancy;
 using SchoolsNet.Website.Components;
@@ -37,6 +38,11 @@ builder.Services.AddHttpClient<ApiClient>(client =>
     var baseUrl = builder.Configuration["Api:BaseUrl"] ?? "http://localhost:8080";
     client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
 });
+builder.Services.AddHttpClient("Api", client =>
+{
+    var baseUrl = builder.Configuration["Api:BaseUrl"] ?? "http://localhost:8080";
+    client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
+});
 
 builder.Services.AddScoped<SessionState>();
 builder.Services.AddScoped<LanguageService>();
@@ -57,9 +63,69 @@ app.UseRequestLocalization();
 app.UseAntiforgery();
 app.UseStaticFiles();
 app.MapStaticAssets();
-app.MapGet("/culture", (string culture, string? redirectUri, HttpContext http) =>
+app.MapGet("/culture", async (
+    string culture,
+    string? redirectUri,
+    string? tenant,
+    HttpContext http,
+    IHttpClientFactory httpClientFactory,
+    CancellationToken cancellationToken) =>
 {
-    LanguageService.WriteCultureCookie(http.Response, culture, http.Request.IsHttps);
+    var requestedCulture = SupportedLanguages.Normalise(culture);
+    var targetCulture = requestedCulture;
+    var rawTenant = tenant;
+    if (string.IsNullOrWhiteSpace(rawTenant))
+    {
+        http.Request.Cookies.TryGetValue(WebsiteSessionCookies.TenantCookieName, out rawTenant);
+    }
+
+    if (WebsiteSessionCookies.TryNormaliseTenant(rawTenant, out var tenantSlug))
+    {
+        var client = httpClientFactory.CreateClient("Api");
+        using var request = new HttpRequestMessage(
+            HttpMethod.Get,
+            "api/v1/tenants/current/languages");
+        request.Headers.TryAddWithoutValidation("X-Tenant-Slug", tenantSlug);
+        using var response = await client.SendAsync(request, cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+        }
+
+        var languages = await response.Content.ReadFromJsonAsync<List<CountryLanguageOption>>(
+            cancellationToken: cancellationToken) ?? [];
+        var allowedCultures = languages
+            .Where(language => SupportedLanguages.IsSupported(language.CultureCode))
+            .Select(language => SupportedLanguages.Normalise(language.CultureCode))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (!allowedCultures.Contains(requestedCulture))
+        {
+            using var tenantRequest = new HttpRequestMessage(HttpMethod.Get, "api/v1/tenants/current");
+            tenantRequest.Headers.TryAddWithoutValidation("X-Tenant-Slug", tenantSlug);
+            using var tenantResponse = await client.SendAsync(tenantRequest, cancellationToken);
+            if (!tenantResponse.IsSuccessStatusCode)
+            {
+                return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+            }
+
+            var tenantSettings = await tenantResponse.Content.ReadFromJsonAsync<TenantCultureSettings>(
+                cancellationToken: cancellationToken);
+            targetCulture = languages
+                .Where(language => SupportedLanguages.IsSupported(language.CultureCode))
+                .Select(language => SupportedLanguages.Normalise(language.CultureCode))
+                .FirstOrDefault(language => string.Equals(
+                    language,
+                    tenantSettings?.DefaultLanguage,
+                    StringComparison.OrdinalIgnoreCase))
+                ?? languages
+                    .Where(language => SupportedLanguages.IsSupported(language.CultureCode))
+                    .Select(language => SupportedLanguages.Normalise(language.CultureCode))
+                    .FirstOrDefault()
+                ?? "en";
+        }
+    }
+
+    LanguageService.WriteCultureCookie(http.Response, targetCulture, http.Request.IsHttps);
     http.Response.Headers.CacheControl = "no-store";
     return Results.LocalRedirect(WebsiteSessionCookies.SafeLocalPath(redirectUri, "/"));
 });
@@ -93,17 +159,17 @@ app.MapGet("/session", (
         WebsiteSessionCookies.ParseExpiry(exp),
         http.Request.IsHttps);
 
-    if (!string.IsNullOrWhiteSpace(culture))
-    {
-        LanguageService.WriteCultureCookie(http.Response, culture, http.Request.IsHttps);
-    }
-
     if (!string.IsNullOrWhiteSpace(theme))
     {
         ThemeService.WriteThemeCookie(http.Response, theme, http.Request.IsHttps);
     }
 
-    return Results.LocalRedirect(target);
+    return string.IsNullOrWhiteSpace(culture)
+        ? Results.LocalRedirect(target)
+        : Results.LocalRedirect(
+            $"/culture?culture={Uri.EscapeDataString(culture)}"
+            + $"&tenant={Uri.EscapeDataString(slug)}"
+            + $"&redirectUri={Uri.EscapeDataString(target)}");
 });
 app.MapGet("/session/clear", (string? redirectUri, HttpContext http) =>
 {
@@ -125,3 +191,5 @@ static IResult LocalMis(HttpRequest request, string path)
     var query = request.QueryString.HasValue ? request.QueryString.Value : string.Empty;
     return Results.LocalRedirect(path + query);
 }
+
+internal sealed record TenantCultureSettings(string? DefaultLanguage);

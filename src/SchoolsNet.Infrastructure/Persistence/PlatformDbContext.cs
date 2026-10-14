@@ -15,6 +15,10 @@ public sealed class PlatformDbContext : DbContext
 
     public DbSet<Country> Countries => Set<Country>();
 
+    public DbSet<Language> Languages => Set<Language>();
+
+    public DbSet<SchoolYear> SchoolYears => Set<SchoolYear>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema("public");
@@ -42,6 +46,7 @@ public sealed class PlatformDbContext : DbContext
             b.Property(x => x.Phase).HasConversion<string>().HasMaxLength(32);
             b.Property(x => x.Status).HasConversion<string>().HasMaxLength(32);
             b.Property(x => x.DefaultLanguage).HasMaxLength(8).IsRequired();
+            b.Property(x => x.CountryId);
             b.Property(x => x.MatId);
             b.Property(x => x.CreatedAt).IsRequired();
             b.Property(x => x.DeletedAt);
@@ -53,6 +58,11 @@ public sealed class PlatformDbContext : DbContext
                 .WithMany()
                 .HasForeignKey(x => x.MatId)
                 .OnDelete(DeleteBehavior.SetNull);
+
+            b.HasOne<Country>()
+                .WithMany()
+                .HasForeignKey(x => x.CountryId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             b.HasQueryFilter(x => x.DeletedAt == null);
             b.UsePropertyAccessMode(PropertyAccessMode.Field);
@@ -84,6 +94,7 @@ public sealed class PlatformDbContext : DbContext
             b.Property(x => x.Id).ValueGeneratedNever();
 
             b.Property(x => x.Name).HasMaxLength(Country.NameMaxLength).IsRequired();
+            b.Property(x => x.CountryCode).IsRequired();
             b.HasIndex(x => x.Name)
                 .IsUnique()
                 .HasFilter("\"DeletedAt\" IS NULL");
@@ -92,6 +103,61 @@ public sealed class PlatformDbContext : DbContext
 
             b.Ignore(x => x.IsDeleted);
             b.Ignore(x => x.DomainEvents);
+
+            b.HasQueryFilter(x => x.DeletedAt == null);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<Language>(b =>
+        {
+            b.ToTable("language");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).ValueGeneratedNever();
+
+            b.Property(x => x.CountryId).IsRequired();
+            b.Property(x => x.Name).HasMaxLength(Language.NameMaxLength).IsRequired();
+            b.Property(x => x.CultureCode).HasMaxLength(8).IsRequired();
+            b.Property(x => x.CreatedAt).IsRequired();
+            b.Property(x => x.DeletedAt);
+
+            b.Ignore(x => x.IsDeleted);
+            b.Ignore(x => x.DomainEvents);
+
+            b.HasOne<Country>()
+                .WithMany()
+                .HasForeignKey(x => x.CountryId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            b.HasQueryFilter(x => x.DeletedAt == null);
+            b.UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<SchoolYear>(b =>
+        {
+            b.ToTable("year");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).HasColumnName("YearId").ValueGeneratedNever();
+
+            b.Property(x => x.CountryId).IsRequired();
+            b.Property(x => x.Name).HasMaxLength(SchoolYear.NameMaxLength).IsRequired();
+            b.Property(x => x.Sequence).HasColumnName("sequence").IsRequired();
+            b.Property(x => x.CreatedAt).IsRequired();
+            b.Property(x => x.DeletedAt);
+
+            b.HasIndex(x => new { x.CountryId, x.Name })
+                .IsUnique()
+                .HasFilter("\"DeletedAt\" IS NULL");
+            b.HasIndex(x => new { x.CountryId, x.Sequence })
+                .IsUnique()
+                .HasFilter("\"DeletedAt\" IS NULL");
+
+            b.Ignore(x => x.IsDeleted);
+            b.Ignore(x => x.DomainEvents);
+
+            b.HasOne<Country>()
+                .WithMany()
+                .HasForeignKey(x => x.CountryId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             b.HasQueryFilter(x => x.DeletedAt == null);
             b.UsePropertyAccessMode(PropertyAccessMode.Field);

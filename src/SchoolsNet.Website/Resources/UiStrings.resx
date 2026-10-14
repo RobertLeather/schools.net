@@ -70,6 +70,11 @@
   <data name="UserAccountId" xml:space="preserve"><value>User account ID</value></data>
   <data name="TenantDefaultLanguage" xml:space="preserve"><value>School default language</value></data>
   <data name="TenantLanguageSaved" xml:space="preserve"><value>School default language saved.</value></data>
+  <data name="TenantCountry" xml:space="preserve"><value>School country</value></data>
+  <data name="SelectCountry" xml:space="preserve"><value>Select a country</value></data>
+  <data name="SaveCountry" xml:space="preserve"><value>Save country</value></data>
+  <data name="TenantCountrySaved" xml:space="preserve"><value>School country saved.</value></data>
+  <data name="NoLanguagesAvailable" xml:space="preserve"><value>No languages are configured for this country.</value></data>
   <data name="Link" xml:space="preserve"><value>Link</value></data>
   <data name="Linked" xml:space="preserve"><value>Linked.</value></data>
   <data name="PupilContacts" xml:space="preserve"><value>Parent and carer contacts</value></data>

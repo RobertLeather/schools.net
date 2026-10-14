@@ -42,13 +42,25 @@
 
             <label class="lang-select">
                 <span class="visually-hidden">@L["Language"]</span>
-                <select class="form-select" @bind="SelectedLanguage" @bind:after="OnLanguageChangedAsync" aria-label="@L["Language"]">
-                    @foreach (var lang in LanguageService.Supported)
+                <select class="form-select"
+                        @bind="SelectedLanguage"
+                        @bind:after="OnLanguageChangedAsync"
+                        aria-label="@L["Language"]"
+                        disabled="@(!LanguageService.HasOptions)">
+                    @if (LanguageService.Options.Count == 0 && !string.IsNullOrEmpty(Session.TenantSlug))
                     {
-                        <option value="@lang">@lang</option>
+                        <option value="en">@L["NoLanguagesAvailable"]</option>
+                    }
+                    @foreach (var lang in LanguageService.Options)
+                    {
+                        <option value="@lang.CultureCode">@lang.Name</option>
                     }
                 </select>
             </label>
+            @if (!string.IsNullOrEmpty(languageErrorMessage))
+            {
+                <span class="language-error" role="alert">@languageErrorMessage</span>
+            }
 
             @if (Session.IsAuthenticated)
             {
@@ -286,6 +298,7 @@
     private string SelectedLanguage = "en";
     private bool navOpen;
     private bool navCollapsed;
+    private string? languageErrorMessage;
     private HashSet<string> disabledModules = new(StringComparer.OrdinalIgnoreCase);
 
     private bool IsPublicHome => PublicSiteChrome.IsPublicHome(Navigation.Uri);
@@ -301,6 +314,7 @@
     {
         SelectedLanguage = LanguageService.Current;
         LanguageService.ApplyCurrentCulture();
+        LanguageService.CountryLanguagesChanged += OnCountryLanguagesChanged;
         Session.Changed += OnSessionChanged;
         Navigation.LocationChanged += OnLocationChanged;
     }
@@ -327,6 +341,7 @@
         }
 
         await LoadModulesAsync();
+        await LoadTenantLanguagesAsync();
         await ApplyThemeAsync();
     }
 
@@ -371,9 +386,48 @@
     private void OnSessionChanged() => InvokeAsync(async () =>
     {
         await LoadModulesAsync();
+        await LoadTenantLanguagesAsync();
         await ApplyThemeAsync();
         StateHasChanged();
     });
+
+    private async Task LoadTenantLanguagesAsync()
+    {
+        if (string.IsNullOrWhiteSpace(Session.TenantSlug))
+        {
+            LanguageService.ClearCountryLanguages();
+            SelectedLanguage = LanguageService.Current;
+            return;
+        }
+
+        var languages = await Api.GetAsync<List<LanguageDto>>("/api/v1/tenants/current/languages");
+        var tenant = await Api.GetAsync<TenantLanguageDto>("/api/v1/tenants/current");
+        if (!languages.Succeeded || languages.Value is null)
+        {
+            languageErrorMessage = languages.ErrorMessage ?? L["ApiError"].Value;
+            LanguageService.SetCountryLanguages([], null);
+            SelectedLanguage = LanguageService.Current;
+            StateHasChanged();
+            return;
+        }
+
+        languageErrorMessage = tenant.Succeeded ? null : tenant.ErrorMessage ?? L["ApiError"].Value;
+        var changed = LanguageService.SetCountryLanguages(
+            languages.Value.Select(language =>
+                new CountryLanguageOption(language.Name, language.CultureCode)),
+            tenant.Succeeded ? tenant.Value?.DefaultLanguage : null);
+        SelectedLanguage = LanguageService.Current;
+        if (changed)
+        {
+            var returnUrl = new Uri(Navigation.Uri).PathAndQuery;
+            Navigation.NavigateTo(
+                LanguageService.SwitchPath(LanguageService.Current, returnUrl, Session.TenantSlug),
+                forceLoad: true);
+            return;
+        }
+
+        StateHasChanged();
+    }
 
     private async Task ApplyThemeAsync()
     {
@@ -391,6 +445,8 @@
         navOpen = false;
         InvokeAsync(StateHasChanged);
     }
+
+    private void OnCountryLanguagesChanged() => InvokeAsync(StateHasChanged);
 
     private void ToggleNav() => navOpen = !navOpen;
 
@@ -422,7 +478,9 @@
         }
 
         var returnUrl = new Uri(Navigation.Uri).PathAndQuery;
-        Navigation.NavigateTo(LanguageService.SwitchPath(SelectedLanguage, returnUrl), forceLoad: true);
+        Navigation.NavigateTo(
+            LanguageService.SwitchPath(SelectedLanguage, returnUrl, Session.TenantSlug),
+            forceLoad: true);
         return Task.CompletedTask;
     }
 
@@ -438,9 +496,14 @@
         Navigation.NavigateTo(WebsiteSessionCookies.ClearPath("/"), forceLoad: true);
     }
 
+    private sealed record ModuleDto(string Id, bool IsEnabled);
+    private sealed record LanguageDto(Guid Id, Guid CountryId, string Name, string CultureCode, DateTimeOffset CreatedAt);
+    private sealed record TenantLanguageDto(string? DefaultLanguage, Guid? CountryId);
+
     public void Dispose()
     {
         Session.Changed -= OnSessionChanged;
+        LanguageService.CountryLanguagesChanged -= OnCountryLanguagesChanged;
         Navigation.LocationChanged -= OnLocationChanged;
     }
 }

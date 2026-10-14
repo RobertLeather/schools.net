@@ -36,7 +36,7 @@ public static class CountryEndpoints
         CancellationToken cancellationToken)
     {
         var result = await handler.HandleAsync(
-            new CreateCountryCommand(body.Name ?? string.Empty),
+            new CreateCountryCommand(body.Name ?? string.Empty, body.CountryCode ?? string.Empty),
             cancellationToken);
         return ApiResults.FromResult(localizer, result, StatusCodes.Status201Created);
     }
@@ -59,7 +59,7 @@ public static class CountryEndpoints
         CancellationToken cancellationToken)
     {
         var result = await handler.HandleAsync(
-            new UpdateCountryCommand(id, body.Name ?? string.Empty),
+            new UpdateCountryCommand(id, body.Name ?? string.Empty, body.CountryCode ?? string.Empty),
             cancellationToken);
         return ApiResults.FromResult(localizer, result);
     }
@@ -74,7 +74,7 @@ public static class CountryEndpoints
         return ApiResults.FromResult(localizer, result);
     }
 
-    private sealed record CreateCountryRequest(string? Name);
+    private sealed record CreateCountryRequest(string? Name, string? CountryCode);
 
-    private sealed record UpdateCountryRequest(string? Name);
+    private sealed record UpdateCountryRequest(string? Name, string? CountryCode);
 }

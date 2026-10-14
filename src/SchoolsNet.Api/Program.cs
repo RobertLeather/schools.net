@@ -70,6 +70,8 @@ var api = app.MapGroup("/api/v1");
 api.MapAuthEndpoints();
 api.MapTenantEndpoints();
 api.MapCountryEndpoints();
+api.MapLanguageEndpoints();
+api.MapYearEndpoints();
 api.MapPupilEndpoints();
 api.MapStaffEndpoints();
 api.MapContactEndpoints();

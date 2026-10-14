@@ -70,6 +70,11 @@
   <data name="UserAccountId" xml:space="preserve"><value>ID cyfrif defnyddiwr</value></data>
   <data name="TenantDefaultLanguage" xml:space="preserve"><value>Iaith ragosodedig yr ysgol</value></data>
   <data name="TenantLanguageSaved" xml:space="preserve"><value>Iaith ragosodedig yr ysgol wedi'i chadw.</value></data>
+  <data name="TenantCountry" xml:space="preserve"><value>Gwlad yr ysgol</value></data>
+  <data name="SelectCountry" xml:space="preserve"><value>Dewiswch wlad</value></data>
+  <data name="SaveCountry" xml:space="preserve"><value>Cadw gwlad</value></data>
+  <data name="TenantCountrySaved" xml:space="preserve"><value>Gwlad yr ysgol wedi'i chadw.</value></data>
+  <data name="NoLanguagesAvailable" xml:space="preserve"><value>Nid oes ieithoedd wedi'u ffurfweddu ar gyfer y wlad hon.</value></data>
   <data name="Link" xml:space="preserve"><value>Cysylltu</value></data>
   <data name="Linked" xml:space="preserve"><value>Wedi cysylltu.</value></data>
   <data name="PupilContacts" xml:space="preserve"><value>Cysylltiadau rhiant a gofalwr</value></data>

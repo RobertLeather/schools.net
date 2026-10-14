@@ -76,7 +76,55 @@ The platform is the system of record for school operational and statutory data. 
 - The DfE-compliant school website is a **separate project** (`websiterequirements.md`). This solution is the MIS. Application routes stay under `/mis`.
 - **Domain-Driven Design (DDD):** model the MIS as bounded contexts (e.g. identity/tenancy, pupils, attendance, behaviour). Express ubiquitous language in code. Keep domain logic in the domain model — not only in controllers or Blazor pages.
 - **Shared Domain class library:** one .NET class library (e.g. `SchoolsNet.Domain`) holds **all shared domain objects** — entities, value objects, aggregates, domain events, repository ports/interfaces, and shared enums/IDs. Website and API both reference this library. Do not duplicate shared types across projects; do not put infrastructure (EF, Redis, HTTP) inside the Domain project.
-- Typical solution shape: `Domain` ← `Application` (use cases) ← `Infrastructure` (PostgreSQL, Redis) ← `Api` / `Website` (or Api and Website depending on Application + Infrastructure). Adjust project names to the repo, but keep the Domain library free of UI and persistence concerns.
+- The project and dependency structure below records the current solution layout. Keep dependencies pointing inward toward Domain; runtime projects may compose and call the inner layers but Domain must remain independent of persistence and UI.
+
+### Solution and project structure
+
+The repository is a .NET solution (`SchoolsNet.slnx`) with production projects under `src/` and test projects under `tests/`:
+
+```text
+SchoolsNet.slnx
+├── src/
+│   ├── SchoolsNet.Domain/          # Shared domain model and ports
+│   ├── SchoolsNet.Application/     # Use cases, handlers, and application contracts
+│   ├── SchoolsNet.Infrastructure/  # Persistence and external-service adapters
+│   ├── SchoolsNet.Api/             # ASP.NET Core HTTP API and composition root
+│   ├── SchoolsNet.Website/         # Blazor website and browser-facing services
+│   └── SchoolsNet.SandboxIdp/      # Development identity-provider simulator
+├── tests/
+│   ├── SchoolsNet.Domain.Tests/
+│   ├── SchoolsNet.Application.Tests/
+│   ├── SchoolsNet.Api.Tests/
+│   └── SchoolsNet.Website.Tests/
+├── compose.yamlD                   # Deployment Compose definition
+├── compose-dev.yaml                # Development Compose overrides
+└── requirements.md
+```
+
+The project-reference direction is:
+
+```text
+SchoolsNet.Application ──> SchoolsNet.Domain
+SchoolsNet.Infrastructure ──> SchoolsNet.Application, SchoolsNet.Domain
+SchoolsNet.Api ──> SchoolsNet.Application, SchoolsNet.Infrastructure, SchoolsNet.Domain
+SchoolsNet.Website ──> SchoolsNet.Application, SchoolsNet.Domain
+SchoolsNet.SandboxIdp     (standalone development utility)
+```
+
+`SchoolsNet.Website` calls the API over HTTP; it must not reference Infrastructure or access databases directly. The API is the composition root that registers Infrastructure implementations for Application and Domain ports. `SchoolsNet.SandboxIdp` is a development utility, not a layer in the production request path.
+
+| Project | Responsibility and typical contents |
+| --- | --- |
+| `SchoolsNet.Domain` | Framework-independent shared model: entities, value objects, domain rules, and ports. Organised by bounded context (for example `People`, `Attendance`, `Tenancy`, and `Identity`). No EF Core, Redis, HTTP, or UI dependencies. |
+| `SchoolsNet.Application` | Use cases and orchestration: commands/queries, handlers, application abstractions, DTOs/records, and validation. Depends on Domain and invokes ports rather than infrastructure implementations. |
+| `SchoolsNet.Infrastructure` | Adapters and technical implementations: EF Core contexts, repositories, migrations, database routing, Redis-backed session and OIDC state, security, health checks, seeding, and integrations. Implements the ports consumed by Application. |
+| `SchoolsNet.Api` | ASP.NET Core host: HTTP endpoints, middleware, API-specific request/response mapping, localization, authentication/authorization setup, and dependency-injection composition. Calls Application handlers and wires Infrastructure. |
+| `SchoolsNet.Website` | Blazor UI: Razor components, layouts, localized resources, website-scoped services, static assets, and the HTTP client used to call the API. References Application/Domain only for shared contracts and types. |
+| `SchoolsNet.SandboxIdp` | Standalone development identity-provider simulator for local authentication flows. Keep it out of production runtime dependencies. |
+| `*.Tests` projects | Unit tests are grouped by Domain, Application, API, and Website. API tests also cover integration concerns such as middleware and persistence. Keep tests with the layer they exercise. |
+
+Bounded contexts are represented as feature folders inside the Domain, Application, and Infrastructure projects rather than as separate projects. Add new feature code to the matching context and layer; do not create a new project for a feature unless an explicitly approved architectural change requires it.
+
 - **Website and API are multi-language** from Phase 0: English, Welsh, Spanish, Bulgarian, with resource packs so further languages can be added later.
 - **JavaScript packages load from cdnjs** (cdnjs.cloudflare.com), not from a local npm/bundler pipeline for third-party scripts.
 - **Out of scope:** evolving the single PostgreSQL server into a more resilient HA/clustered production topology. This programme assumes one PostgreSQL server (with per-school databases) suitable for development and initial deployment.
@@ -103,7 +151,7 @@ Do not introduce a second application language for the website or API. Stick to 
 
 | Phase | Name | Goal | Status |
 | --- | --- | --- | --- |
-| **0** | Platform foundation | DDD + shared Domain library, tenancy, per-school PostgreSQL databases, Redis session store, SSO/security baseline, core people records, roles, audit, multi-language (EN/CY/ES/BG), WCAG 2.2 a11y tests, health, Compose-on-Podman | **Done** |
+| **0** | Platform foundation | DDD + shared Domain library, tenancy, per-school PostgreSQL databases, Redis session store, SSO/security baseline, core people records, roles, audit, multi-language (EN/CY/ES/BG), WCAG 2.2 a11y tests, health, Compose-on-Podman | **In progress** |
 | **1** | Core MIS — attendance & behaviour | Daily registers, trends/intervention signals, behaviour incidents; SEND/safeguarding fields with behaviour | **Done** |
 | **2** | Core MIS — meals & statutory | Meal register/eligibility; School Census & SWF Census collect/validate/submit; statutory assessments; CTF/S2S | Not started |
 | **3** | Core MIS — reporting | Operational and decision-making reports over MIS data | **Done** |
@@ -125,7 +173,7 @@ Shared types below are implemented in the **Domain** class library (DDD-02). Per
 
 | Database | Holds |
 | --- | --- |
-| **Platform catalog DB** | `tenants` (including `database_name`), `mats` / `tenant_groups`, `countries`, platform operators, global feature flags, routing metadata |
+| **Platform catalog DB** | `tenants` (including `database_name`), `mats` / `tenant_groups`, `countries`, `language`, `year` reference data in the `public` schema, platform operators, global feature flags, routing metadata |
 | **School DB** (one per school) | That school’s users (school-scoped), roles assignments, pupils, contacts, staff, groups/classes, modules flags, IdP config, audit events, and all MIS module tables |
 
 Provisioning a tenant **creates** its PostgreSQL database (naming convention documented, e.g. `school_{slug}`), runs school-schema migrations, and registers the mapping in the platform catalog. Decommissioning marks the tenant suspended/deleted and retains or archives the DB per retention policy — it does not drop data silently.
@@ -134,9 +182,11 @@ Provisioning a tenant **creates** its PostgreSQL database (naming convention doc
 
 | Table / concept | Database | Purpose |
 | --- | --- | --- |
-| `tenants` | Platform | School registry. `slug`, `name`, `urn`/`la_estab`, `phase`, `status`, **`database_name`** |
+| `tenants` | Platform | School registry. `slug`, `name`, `urn`/`la_estab`, `phase`, `status`, **`database_name`**, and `country_id` (Guid foreign key to `countries.id`); shared Domain `Tenant` exposes `CountryId` (Guid) for the school's selected country |
 | `mats` / `tenant_groups` | Platform | Trust grouping for MAT dashboards |
-| `countries` | Platform | Location/reference data. `id` (unique UUID primary key), `name` (string country name), `created_at`, and nullable `deleted_at`; the shared Domain library contains a `Country` aggregate with `Id` (Guid), `Name`, `CreatedAt`, `DeletedAt`, and an `IsDeleted` flag derived from `DeletedAt` |
+| `countries` | Platform | Location/reference data. `id` (unique UUID primary key), `name` (string country name), `country_code` (string), `created_at`, and nullable `deleted_at`; each row has a shared Domain `Country` aggregate with `Id` (Guid), `Name`, `CountryCode`, `CreatedAt`, `DeletedAt`, and an `IsDeleted` flag derived from `DeletedAt` |
+| `language` | Platform | Country-related language lookup. `id` (unique UUID primary key generated by the shared `Entity` base), `country_id` (Guid foreign key storing the referenced row's `countries.id`, not a country name or string identifier), `name` (localized language name), `culture_code` (supported UI/API culture such as `en` or `cy`), `created_at`, nullable `deleted_at`, and `is_deleted` (bool derived from `deleted_at`); shared Domain `Language` aggregate exposes `Id` (Guid), `CountryId` (Guid), `Name`, `CultureCode`, `CreatedAt`, `DeletedAt`, and `IsDeleted`, with create, list, get-by-id, rename, and soft-delete operations |
+| `year` | Platform (`public` schema) | Country-specific school-year lookup. Columns: `YearId` (UUID primary key), `CountryId` (UUID foreign key to `countries.Id`), `Name` (NVARCHAR(30), stored as PostgreSQL `VARCHAR(30)`), `sequence` (integer), `CreatedAt` (timestamp with time zone), and nullable `DeletedAt` (timestamp with time zone). A year belongs to exactly one country; active rows have unique `Name` and `sequence` within a country. Shared Domain `SchoolYear` entity contains `Id` (mapped to `YearId`), `CountryId`, `Name`, `Sequence`, `CreatedAt`, and nullable `DeletedAt` |
 | `users` | School (and platform operators as designed) | Login principals linked to staff/parent/pupil where relevant |
 | `roles` | School | `platform_operator`, `mat_leader`, `headteacher`, `slt`, `school_business_manager`, `teacher`, `staff`, `sen_co`, `dsl`, `parent` (parent UI limited until apps phase) |
 | `pupils` | School | One secure pupil record for that school |
@@ -147,11 +197,43 @@ Provisioning a tenant **creates** its PostgreSQL database (naming convention doc
 | `audit_events` | School | Who did what, when, on which record (school-local) |
 | `idp_configs` | School | OIDC/SAML metadata for that school |
 
+#### Reference data seed
+
+Pre-populate the platform catalog with these country records (`name`, `country_code`):
+
+| Country name | Country code |
+| --- | --- |
+| England | `en` |
+| Cymru | `cy` |
+| España | `es` |
+| България | `bg` |
+
+Pre-populate `language` with the country-language records below. Resolve each `CountryId` from the matching `countries.Id` (Guid); never use country names or textual UUIDs as the `CountryId`. Generate a unique Guid `Id` for each language row. Store country names using the translated reference-data names above, language names in the language's own native form, and `CultureCode` as the supported UI/API culture:
+
+| Country name | Language name | Culture code |
+| --- | --- | --- |
+| England | English | `en` |
+| Cymru | Saesneg | `en` |
+| Cymru | Cymraeg | `cy` |
+| España | Español | `es` |
+| България | Български | `bg` |
+| България | Английски | `en` |
+
+Pre-populate `year` with the following country-specific names. Names are stored as supplied here and are lookup values, not age or assessment-stage calculations. Set `sequence` to the 1-based position in each country's list and keep this ordering when presenting the lists.
+
+| Country | School-year labels, in order |
+| --- | --- |
+| England (`en`) | `Nursery`, `Reception`, `Year 1`, `Year 2`, `Year 3`, `Year 4`, `Year 5`, `Year 6`, `Year 7`, `Year 8`, `Year 9`, `Year 10`, `Year 11`, `Year 12`, `Year 13` (Years 12–13 include sixth form) |
+| Cymru (`cy`) | `Meithrin`, `Derbyn`, `Blwyddyn 1`, `Blwyddyn 2`, `Blwyddyn 3`, `Blwyddyn 4`, `Blwyddyn 5`, `Blwyddyn 6`, `Blwyddyn 7`, `Blwyddyn 8`, `Blwyddyn 9`, `Blwyddyn 10`, `Blwyddyn 11`, `Blwyddyn 12`, `Blwyddyn 13` |
+| España (`es`) | `0-1 años (Educación Infantil)`, `1-2 años (Educación Infantil)`, `2-3 años (Educación Infantil)`, `3 años (Educación Infantil)`, `4 años (Educación Infantil)`, `5 años (Educación Infantil)`, `1º de Primaria`, `2º de Primaria`, `3º de Primaria`, `4º de Primaria`, `5º de Primaria`, `6º de Primaria`, `1º de ESO`, `2º de ESO`, `3º de ESO`, `4º de ESO`, `1º de Bachillerato`, `2º de Bachillerato` |
+| България (`bg`) | `Яслена група`, `Първа група`, `Втора група`, `Трета подготвителна група`, `Четвърта подготвителна група`, `1. клас`, `2. клас`, `3. клас`, `4. клас`, `5. клас`, `6. клас`, `7. клас`, `8. клас`, `9. клас`, `10. клас`, `11. клас`, `12. клас` |
+
 School databases are single-tenant: school tables do **not** rely on a `tenant_id` column for isolation. Isolation is the separate database. MAT aggregate reads use explicit, authorised cross-DB queries or materialised aggregates — never an accidental shared school schema.
 
 ### 4.3 Constraints
 
-- Unique `email` within a school DB; unique `tenants.slug` and `tenants.database_name` in the platform DB; unique statutory identifiers within a school where DfE rules require.
+- Unique `email` within a school DB; unique `tenants.slug` and `tenants.database_name` in the platform DB; unique `(year.CountryId, year.Name)` and `(year.CountryId, year.sequence)`; unique statutory identifiers within a school where DfE rules require.
+- `tenants.country_id`, `language.country_id`, and `year.CountryId` reference `countries.Id`; deleting a country must not cascade-delete its tenant, language, or year lookup rows.
 - Soft-delete people and tenants (`status` / `deleted_at`). No hard-delete of pupil history in production without an approved purge process.
 - Prepared statements only. Never trust client-supplied tenant or database name over host/session resolution from the platform catalog.
 - Migrations run against **each** school database (and the platform DB). New school provision applies the current school schema version.
@@ -190,7 +272,9 @@ Status: **Done** (acceptance met) · **Partial** (in repo, gaps remain) · **Ope
 | REC-03 | Staff record | Must | 0 | Done | Staff linked to user account and basic employment fields needed for later SWF |
 | REC-04 | Role-filtered views | Must | 0 | Done | Teacher sees teaching-relevant fields; SBM/admin sees admin fields; DSL/SENCO see protected fields when authorised |
 | REC-05 | One secure record | Must | 0 | Done | Single pupil/staff ID reused by attendance, behaviour, meals, returns, modules |
-| REC-08 | Country lookup | Must | 0 | Done | Platform `countries` table stores location-related country reference data with a unique Guid `Id`, string country name (`Name`), `CreatedAt`, nullable `DeletedAt`, and an `IsDeleted` flag derived from `DeletedAt`. Implement the `Country` aggregate in the shared Domain library with create, read (list and get-by-id), update (rename), and soft-delete |
+| REC-08 | Country lookup | Must | 0 | Done | Platform `countries` table stores location-related country reference data with a unique Guid `Id`, string country name (`Name`), string `CountryCode`, `CreatedAt`, nullable `DeletedAt`, and an `IsDeleted` flag derived from `DeletedAt`. Implement the `Country` aggregate in the shared Domain library with create, read (list and get-by-id), update (name and country code), and soft-delete |
+| REC-09 | Country-specific school years | Must | 0 | Done | Platform `public.year` table stores `YearId` (unique UUID primary key), `CountryId` (UUID foreign key to `countries.Id`), `Name` (NVARCHAR(30), PostgreSQL `VARCHAR(30)`), `sequence` (integer), `CreatedAt` and nullable `DeletedAt` (timestamps with time zone). The `SchoolYear` Domain aggregate, repository, application handlers, and authenticated API CRUD (`/api/v1/years`, optionally filtered by `countryId`) support create, list, get, update, and soft-delete. Each country owns an ordered set of unique active names and sequences, with sequence starting at 1. The platform migration seeds the country-specific names listed in the Domain model reference-data seed section |
+| REC-10 | Country languages | Must | 0 | Done | Platform `language` table stores a unique Guid `Id` generated by the shared `Entity` base, `CountryId` as the Guid from the referenced `countries.Id`, localized string `Name`, supported `CultureCode`, `CreatedAt`, nullable `DeletedAt`, and an `IsDeleted` bool derived from `DeletedAt`. Pre-populate it with the country-language records, culture codes, and native-language translations in the Domain model reference-data seed section. Implement `Language` in the shared Domain library and matching repository, application handlers, and API CRUD: create, list, get-by-id, update the name and culture code, and soft-delete. Enforce an existing country association, required trimmed name and culture code, and prevent updates after deletion |
 
 ### 5.2a Internationalisation — website and API (Phase 0)
 
@@ -199,12 +283,14 @@ Both the **website** and the **API** must support multiple languages from Phase 
 | ID | Requirement | Pri | Phase | Status | Acceptance |
 | --- | --- | --- | --- | --- | --- |
 | I18N-01 | Launch languages | Must | 0 | Done | English (`en`), Welsh (`cy`), Spanish (`es`), and Bulgarian (`bg`) are fully selectable for UI chrome and user-facing API messages |
-| I18N-02 | Language selection | Must | 0 | Done | User (or tenant default) can choose language; preference persists across sessions (cookie/profile); `Accept-Language` respected as fallback |
+| I18N-02 | Language selection | Must | 0 | Done | User (or tenant default) can choose a language available for the tenant's selected country; preference persists across sessions (cookie/profile); `Accept-Language` is used as fallback only when it is available for that country (country filtering: I18N-09) |
 | I18N-03 | Website localisation | Must | 0 | Done | All Phase 0 website strings (login, shell, settings, records UI) come from resource files / localisation pipeline — no hard-coded user-facing copy in one language only |
 | I18N-04 | API localisation | Must | 0 | Done | User-facing API error and validation `message` values are localised for the request language; stable `error.code` remains language-independent |
 | I18N-05 | Extensible language pack | Must | 0 | Done | Adding a new language is done by adding resource packs (and registering the culture) without rewriting features; document the add-language steps in README |
 | I18N-06 | Locale-aware formatting | Should | 0 | Done | Dates/numbers displayed per selected culture; storage remains UTC ISO-8601 and culture-neutral in the database |
 | I18N-07 | Tenant default language | Should | 0 | Done | School admin can set a default language for the tenant; users may override |
+| I18N-08 | Tenant country setting | Must | 0 | Done | The shared `Tenant` object and platform `tenants` row store nullable `CountryId` as a Guid foreign key to `countries.Id` until selected. Existing tenants are assigned a country during migration based on their default language where unambiguous, otherwise England. A school admin can set or change the school's country on the Settings page using an accessible, labelled dropdown populated from active Country table records. Persist the selection and validate that the Country exists and is not deleted. |
+| I18N-09 | Country-filtered language options | Must | 0 | Done | The main-page language selector lists only active `language` records whose `CountryId` matches the current tenant's selected `CountryId`; display each language's localized `Name` and use its `CultureCode` for the selected UI/API culture. User language overrides, tenant default, and `Accept-Language` fallback must all be restricted to the same filtered set. When the country changes, refresh the available options and replace any now-unavailable selection with the tenant's valid default or the first available country language. If the selected country has no active language records, show no language choices, disable the selector, and report that a language must be configured; never fall back to a language belonging to another country. |
 
 Initial cultures: **English, Welsh, Spanish, Bulgarian**. Further languages are expected after Phase 0 via I18N-05.
 
@@ -500,7 +586,7 @@ Phase 0 remaining foundation work (live OIDC and EF migrations) is on branch `ph
 - [x] Pupil create/read/update API with core identity, year group, and registration group (REC-01); stable pupil/staff UUIDs (REC-05)
 - [x] Pupils screen table has a View button in the first column that opens pupil detail (REC-06)
 - [x] New Pupil button on the Pupils screen opens an empty two-column editor with contacts below and no attendance/behaviour/safeguarding sections (REC-07)
-- [x] Platform `countries` table with Guid id, name, created/deleted timestamps, and Country domain CRUD (REC-08)
+- [x] Platform `countries` table with Guid id, name, country code, created/deleted timestamps, and Country domain CRUD (REC-08)
 - [x] SSO IdP config stored; local login/invite/logout/`/me` work (SEC-03 config, SEC-04 hash + lockout)
 - [x] Audit events for admin actions; `/healthz` and `/readyz`; OpenAPI for `/api/v1` (SEC-05)
 - [x] Website shell (fixed top status bar with Demo school heading, language, and sign-in/out; public `/` and `/login` are header-only; MIS left navigation panel, collapse to icons on desktop, labelled hamburger drawer ≤720px); module registry seeded (`portal-shell`, `mis-core`)
@@ -523,7 +609,9 @@ Phase 0 remaining foundation work (live OIDC and EF migrations) is on branch `ph
 
 **Remaining**
 
-- none for Phase 0 Must items
+- [x] Add tenant `CountryId` and Settings-page country dropdown backed by active Country records (I18N-08)
+- [x] Add `CultureCode` to Language reference data and restrict the main-page language picker and language fallbacks to the selected tenant country (REC-10, I18N-09)
+- [x] Add and seed the platform `public.year` reference table with authenticated CRUD and soft-delete (REC-09)
 
 ### Phase 1 — Attendance & behaviour
 

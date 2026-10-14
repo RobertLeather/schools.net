@@ -15,10 +15,11 @@ public sealed class CountryHandlerTests
         var repo = new InMemoryCountryRepository();
         var handler = new CreateCountryHandler(ResolvedTenant(), AuthenticatedUser(), repo, Audit());
 
-        var result = await handler.HandleAsync(new CreateCountryCommand("  Wales  "));
+        var result = await handler.HandleAsync(new CreateCountryCommand("  Wales  ", " GB "));
 
         Assert.True(result.Succeeded);
         Assert.Equal("Wales", result.Value!.Name);
+        Assert.Equal("GB", result.Value.CountryCode);
         Assert.NotEqual(Guid.Empty, result.Value.Id);
         Assert.NotNull(await repo.GetByIdAsync(result.Value.Id));
     }
@@ -27,10 +28,10 @@ public sealed class CountryHandlerTests
     public async Task Create_rejects_duplicate_name_ignoring_case()
     {
         var repo = new InMemoryCountryRepository();
-        await repo.AddAsync(Country.Create("Wales"));
+        await repo.AddAsync(Country.Create("Wales", "GB"));
         var handler = new CreateCountryHandler(ResolvedTenant(), AuthenticatedUser(), repo, Audit());
 
-        var result = await handler.HandleAsync(new CreateCountryCommand("wales"));
+        var result = await handler.HandleAsync(new CreateCountryCommand("wales", "GB"));
 
         Assert.False(result.Succeeded);
         Assert.Equal(AppErrorCodes.Conflict, result.ErrorCode);
@@ -45,7 +46,7 @@ public sealed class CountryHandlerTests
             new InMemoryCountryRepository(),
             Audit());
 
-        var result = await handler.HandleAsync(new CreateCountryCommand(" "));
+        var result = await handler.HandleAsync(new CreateCountryCommand(" ", "GB"));
 
         Assert.False(result.Succeeded);
         Assert.Equal(AppErrorCodes.ValidationFailed, result.ErrorCode);
@@ -55,8 +56,8 @@ public sealed class CountryHandlerTests
     public async Task List_returns_non_deleted_countries()
     {
         var repo = new InMemoryCountryRepository();
-        var wales = Country.Create("Wales");
-        var england = Country.Create("England");
+        var wales = Country.Create("Wales", "GB");
+        var england = Country.Create("England", "GB");
         england.SoftDelete();
         await repo.AddAsync(wales);
         await repo.AddAsync(england);
@@ -74,7 +75,7 @@ public sealed class CountryHandlerTests
     public async Task Get_returns_country()
     {
         var repo = new InMemoryCountryRepository();
-        var country = Country.Create("Scotland");
+        var country = Country.Create("Scotland", "GB");
         await repo.AddAsync(country);
         var handler = new GetCountryHandler(ResolvedTenant(), AuthenticatedUser(), repo);
 
@@ -88,7 +89,7 @@ public sealed class CountryHandlerTests
     public async Task Get_returns_not_found_for_deleted()
     {
         var repo = new InMemoryCountryRepository();
-        var country = Country.Create("Scotland");
+        var country = Country.Create("Scotland", "GB");
         country.SoftDelete();
         await repo.AddAsync(country);
         var handler = new GetCountryHandler(ResolvedTenant(), AuthenticatedUser(), repo);
@@ -103,28 +104,30 @@ public sealed class CountryHandlerTests
     public async Task Update_renames_country()
     {
         var repo = new InMemoryCountryRepository();
-        var country = Country.Create("Wales");
+        var country = Country.Create("Wales", "GB");
         await repo.AddAsync(country);
         var handler = new UpdateCountryHandler(ResolvedTenant(), AuthenticatedUser(), repo, Audit());
 
-        var result = await handler.HandleAsync(new UpdateCountryCommand(country.Id, "  Cymru  "));
+        var result = await handler.HandleAsync(new UpdateCountryCommand(country.Id, "  Cymru  ", " CY "));
 
         Assert.True(result.Succeeded);
         Assert.Equal("Cymru", result.Value!.Name);
+        Assert.Equal("CY", result.Value.CountryCode);
         Assert.Equal("Cymru", (await repo.GetByIdAsync(country.Id))!.Name);
+        Assert.Equal("CY", (await repo.GetByIdAsync(country.Id))!.CountryCode);
     }
 
     [Fact]
     public async Task Update_rejects_name_taken_by_another_country()
     {
         var repo = new InMemoryCountryRepository();
-        var wales = Country.Create("Wales");
-        var england = Country.Create("England");
+        var wales = Country.Create("Wales", "GB");
+        var england = Country.Create("England", "GB");
         await repo.AddAsync(wales);
         await repo.AddAsync(england);
         var handler = new UpdateCountryHandler(ResolvedTenant(), AuthenticatedUser(), repo, Audit());
 
-        var result = await handler.HandleAsync(new UpdateCountryCommand(wales.Id, "England"));
+        var result = await handler.HandleAsync(new UpdateCountryCommand(wales.Id, "England", "GB"));
 
         Assert.False(result.Succeeded);
         Assert.Equal(AppErrorCodes.Conflict, result.ErrorCode);
@@ -135,7 +138,7 @@ public sealed class CountryHandlerTests
     public async Task Delete_soft_deletes_country()
     {
         var repo = new InMemoryCountryRepository();
-        var country = Country.Create("Wales");
+        var country = Country.Create("Wales", "GB");
         await repo.AddAsync(country);
         var handler = new DeleteCountryHandler(ResolvedTenant(), AuthenticatedUser(), repo, Audit());
 
@@ -169,7 +172,7 @@ public sealed class CountryHandlerTests
             new InMemoryCountryRepository(),
             Audit());
 
-        var result = await handler.HandleAsync(new CreateCountryCommand("Wales"));
+        var result = await handler.HandleAsync(new CreateCountryCommand("Wales", "GB"));
 
         Assert.False(result.Succeeded);
         Assert.Equal(AppErrorCodes.Unauthorized, result.ErrorCode);
@@ -184,7 +187,7 @@ public sealed class CountryHandlerTests
             new InMemoryCountryRepository(),
             Audit());
 
-        var result = await handler.HandleAsync(new CreateCountryCommand("Wales"));
+        var result = await handler.HandleAsync(new CreateCountryCommand("Wales", "GB"));
 
         Assert.False(result.Succeeded);
         Assert.Equal(AppErrorCodes.TenantNotResolved, result.ErrorCode);

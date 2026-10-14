@@ -4,10 +4,16 @@ using SchoolsNet.Domain.Tenancy;
 
 namespace SchoolsNet.Website.Services;
 
+public sealed record CountryLanguageOption(string Name, string CultureCode);
+
 public sealed class LanguageService
 {
+    private static readonly IReadOnlyList<CountryLanguageOption> GlobalOptions =
+        SupportedLanguages.All.Select(culture => new CountryLanguageOption(culture, culture)).ToArray();
+
     private readonly SessionState _session;
     private readonly IHttpContextAccessor _httpContextAccessor;
+    private IReadOnlyList<CountryLanguageOption>? _countryLanguages;
 
     public LanguageService(SessionState session, IHttpContextAccessor httpContextAccessor)
     {
@@ -22,9 +28,19 @@ public sealed class LanguageService
         ApplyCurrentCulture();
     }
 
-    public IReadOnlyCollection<string> Supported => SupportedLanguages.All;
+    public IReadOnlyCollection<string> Supported => _countryLanguages is null
+        ? SupportedLanguages.All
+        : _countryLanguages.Select(language => language.CultureCode)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+    public IReadOnlyList<CountryLanguageOption> Options => _countryLanguages ?? GlobalOptions;
+
+    public bool HasOptions => _countryLanguages is null || _countryLanguages.Count > 0;
 
     public string Current => _session.Language;
+
+    public event Action? CountryLanguagesChanged;
 
     public bool HasPersistedCookie =>
         _httpContextAccessor.HttpContext?.Request.Cookies.ContainsKey(
@@ -33,10 +49,57 @@ public sealed class LanguageService
     public void SetLanguage(string culture)
     {
         var normalised = SupportedLanguages.Normalise(culture);
+        if (_countryLanguages is not null
+            && !_countryLanguages.Any(language => string.Equals(
+                language.CultureCode,
+                normalised,
+                StringComparison.OrdinalIgnoreCase)))
+        {
+            return;
+        }
+
         _session.Language = normalised;
         ApplyCulture(normalised);
         TryPersistCookie(normalised);
         _session.NotifyChanged();
+    }
+
+    public bool SetCountryLanguages(
+        IEnumerable<CountryLanguageOption> languages,
+        string? defaultCulture)
+    {
+        _countryLanguages = languages
+            .Where(language => SupportedLanguages.IsSupported(language.CultureCode))
+            .GroupBy(language => language.CultureCode, StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.First())
+            .OrderBy(language => language.Name, StringComparer.CurrentCulture)
+            .ToList();
+        CountryLanguagesChanged?.Invoke();
+
+        var selected = _countryLanguages.FirstOrDefault(language =>
+            string.Equals(language.CultureCode, Current, StringComparison.OrdinalIgnoreCase))
+            ?? _countryLanguages.FirstOrDefault(language =>
+                string.Equals(language.CultureCode, defaultCulture, StringComparison.OrdinalIgnoreCase))
+            ?? _countryLanguages.FirstOrDefault();
+
+        if (selected is null)
+        {
+            var reset = !string.Equals(Current, "en", StringComparison.OrdinalIgnoreCase);
+            _session.Language = "en";
+            ApplyCulture("en");
+            return reset;
+        }
+
+        var changed = !string.Equals(Current, selected.CultureCode, StringComparison.OrdinalIgnoreCase);
+        _session.Language = selected.CultureCode;
+        ApplyCulture(selected.CultureCode);
+        return changed;
+    }
+
+    public void ClearCountryLanguages()
+    {
+        _countryLanguages = null;
+        CountryLanguagesChanged?.Invoke();
     }
 
     public void ApplyCurrentCulture() => ApplyCulture(_session.Language);
@@ -47,11 +110,18 @@ public sealed class LanguageService
     /// Interactive Server captures culture when the circuit starts. Persist the cookie
     /// on a real HTTP response, then force-load so the next circuit uses the new culture.
     /// </summary>
-    public static string SwitchPath(string culture, string redirectUri)
+    public static string SwitchPath(string culture, string redirectUri, string? tenantSlug = null)
     {
         var normalised = SupportedLanguages.Normalise(culture);
         var target = string.IsNullOrWhiteSpace(redirectUri) ? "/" : redirectUri;
-        return $"/culture?culture={Uri.EscapeDataString(normalised)}&redirectUri={Uri.EscapeDataString(target)}";
+        var path = $"/culture?culture={Uri.EscapeDataString(normalised)}"
+            + $"&redirectUri={Uri.EscapeDataString(target)}";
+        if (WebsiteSessionCookies.TryNormaliseTenant(tenantSlug, out var slug))
+        {
+            path += $"&tenant={Uri.EscapeDataString(slug)}";
+        }
+
+        return path;
     }
 
     public static void WriteCultureCookie(HttpResponse response, string culture, bool secure)

@@ -28,6 +28,10 @@ namespace SchoolsNet.Infrastructure.Persistence.Migrations.Platform
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("CountryCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -46,6 +50,37 @@ namespace SchoolsNet.Infrastructure.Persistence.Migrations.Platform
                         .HasFilter("\"DeletedAt\" IS NULL");
 
                     b.ToTable("countries", "public");
+                });
+
+            modelBuilder.Entity("SchoolsNet.Domain.Tenancy.Language", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CountryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CultureCode")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CountryId");
+
+                    b.ToTable("language", "public");
                 });
 
             modelBuilder.Entity("SchoolsNet.Domain.Tenancy.Mat", b =>
@@ -77,9 +112,49 @@ namespace SchoolsNet.Infrastructure.Persistence.Migrations.Platform
                     b.ToTable("mats", "public");
                 });
 
+            modelBuilder.Entity("SchoolsNet.Domain.Tenancy.SchoolYear", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("YearId");
+
+                    b.Property<Guid>("CountryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("integer")
+                        .HasColumnName("sequence");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CountryId", "Name")
+                        .IsUnique()
+                        .HasFilter("\"DeletedAt\" IS NULL");
+
+                    b.HasIndex("CountryId", "Sequence")
+                        .IsUnique()
+                        .HasFilter("\"DeletedAt\" IS NULL");
+
+                    b.ToTable("year", "public");
+                });
+
             modelBuilder.Entity("SchoolsNet.Domain.Tenancy.Tenant", b =>
                 {
                     b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CountryId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTimeOffset>("CreatedAt")
@@ -131,6 +206,8 @@ namespace SchoolsNet.Infrastructure.Persistence.Migrations.Platform
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CountryId");
+
                     b.HasIndex("DatabaseName")
                         .IsUnique();
 
@@ -142,8 +219,31 @@ namespace SchoolsNet.Infrastructure.Persistence.Migrations.Platform
                     b.ToTable("tenants", "public");
                 });
 
+            modelBuilder.Entity("SchoolsNet.Domain.Tenancy.Language", b =>
+                {
+                    b.HasOne("SchoolsNet.Domain.Tenancy.Country", null)
+                        .WithMany()
+                        .HasForeignKey("CountryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SchoolsNet.Domain.Tenancy.SchoolYear", b =>
+                {
+                    b.HasOne("SchoolsNet.Domain.Tenancy.Country", null)
+                        .WithMany()
+                        .HasForeignKey("CountryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SchoolsNet.Domain.Tenancy.Tenant", b =>
                 {
+                    b.HasOne("SchoolsNet.Domain.Tenancy.Country", null)
+                        .WithMany()
+                        .HasForeignKey("CountryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("SchoolsNet.Domain.Tenancy.Mat", null)
                         .WithMany()
                         .HasForeignKey("MatId")

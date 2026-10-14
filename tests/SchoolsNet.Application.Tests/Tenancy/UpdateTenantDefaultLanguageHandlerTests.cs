@@ -16,7 +16,17 @@ public class UpdateTenantDefaultLanguageHandlerTests
     public async Task Headteacher_updates_default_language()
     {
         var tenant = Tenant.Provision(TenantSlug.Create("oak"), "Oak Primary", SchoolPhase.Primary);
+        var country = Country.Create("Cymru", "cy");
+        tenant.SetCountry(country.Id);
         tenant.Activate();
+
+        var language = Language.Create(country.Id, "Cymraeg", "cy");
+        var languages = new Mock<ILanguageRepository>();
+        languages.Setup(repository => repository.GetByCultureCodeAsync(
+                country.Id,
+                "cy",
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(language);
 
         var tenants = new Mock<ITenantRepository>();
         tenants.Setup(t => t.GetByIdAsync(tenant.Id, It.IsAny<CancellationToken>())).ReturnsAsync(tenant);
@@ -30,6 +40,7 @@ public class UpdateTenantDefaultLanguageHandlerTests
             CurrentTenant(tenant),
             CurrentUser(RoleNames.Headteacher),
             tenants.Object,
+            languages.Object,
             audit.Object);
 
         var result = await handler.HandleAsync(new UpdateTenantDefaultLanguageCommand("cy"));
@@ -43,10 +54,12 @@ public class UpdateTenantDefaultLanguageHandlerTests
     public async Task Teacher_is_forbidden_from_setting_tenant_language()
     {
         var tenant = Tenant.Provision(TenantSlug.Create("oak"), "Oak Primary", SchoolPhase.Primary);
+        tenant.SetCountry(Guid.CreateVersion7());
         var handler = new UpdateTenantDefaultLanguageHandler(
             CurrentTenant(tenant),
             CurrentUser(RoleNames.Teacher),
             Mock.Of<ITenantRepository>(),
+            Mock.Of<ILanguageRepository>(),
             Mock.Of<IAuditWriter>());
 
         var result = await handler.HandleAsync(new UpdateTenantDefaultLanguageCommand("es"));

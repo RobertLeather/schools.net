@@ -34,6 +34,7 @@ public sealed class TenantResolutionMiddleware
                     tenantContext.Slug = tenant.Slug.Value;
                     tenantContext.DatabaseName = tenant.DatabaseName;
                     tenantContext.MatId = tenant.MatId;
+                    tenantContext.CountryId = tenant.CountryId;
                     tenantContext.DefaultLanguage = tenant.DefaultLanguage;
                 }
             }
