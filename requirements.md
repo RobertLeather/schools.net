@@ -466,7 +466,7 @@ Phase 8 restyles the MIS website and the Demo school public landing using the Bo
 | UI-03 | Forms | Must | 8 | Open | Create/edit/filter forms share label, control, help, and error treatment. Labels stay visible (no placeholder-only labels). Controls meet the 44×44px target already used in the shell. Native or Bootstrap controls are allowed when they meet AAA contrast and keyboard access. |
 | UI-04 | Data tables | Must | 8 | Open | List tables share header, cell, empty-state, and overflow treatment (horizontal scroll or stacked rows on narrow viewports). Captions or visually-hidden captions remain. Row actions stay labelled. |
 | UI-05 | Header and sidebar | Must | 8 | Open | Status bar, brand, language, sign-in/out, and MIS left nav keep current landmarks and behaviour (collapse to icons ≥721px; labelled drawer ≤720px). Visual hierarchy, spacing, and active-item treatment are consistent. Skip link, focus-visible ring, and 44×44px targets remain. |
-| UI-06 | Public vs MIS surfaces | Must | 8 | Open | `/` and `/login` stay header-only. Signed-in `/mis` keeps the left nav. Public Demo school home and MIS app read as two surfaces of one product (shared brand and type, distinct content width and density). `/edit` stays header-only if that route is present. |
+| UI-06 | Public vs MIS surfaces | Must | 8 | Done | `/` and `/login` stay header-only. Signed-in `/mis` keeps the left nav. Public Demo school home and MIS app read as two surfaces of one product (shared brand and type, distinct content width and density). `/edit` stays header-only if that route is present. |
 | UI-07 | Density and spacing | Must | 8 | Open | MIS content uses a consistent vertical rhythm from tokens. Page stack, cards/panels, and section headings align. Role home, reports, and MAT dashboard metrics use a shared metric-card or summary-row pattern. |
 | UI-08 | Responsive layout | Must | 8 | Open | Usable from 360px through desktop. Tables, filter rows, and action groups wrap or scroll without clipping the status bar or covering the skip link. Recheck desktop (≥721px) and mobile (≤720px) for every restyled primary flow. |
 | UI-10 | Status, empty, and error | Must | 8 | Open | Success, error, loading, and empty states share banner/empty patterns with role, colour, and icon+text. Loading still uses `aria-live`. Localise every new string (`en`/`cy`/`es`/`bg`). |
@@ -554,7 +554,7 @@ GET  /api/v1/platform/tenants
 
 ### Experience
 
-- Reactive SPA; Blazor with Bootstrap 5 for chrome and forms. Website chrome is a fixed top status bar (Demo school heading, language, sign-in/out). The public homepage at `/` and sign-in at `/login` are header-only. MIS routes add a left navigation panel (icon plus label, collapsible to icons on desktop; labelled drawer on narrow viewports). Phase 7 delivered the Bootstrap kit and Light/Dark preference (UI-09, UI-12). Phase 8 (UI-01–UI-08, UI-10, UI-11) is the remaining styling and layout pass over that chrome and the `/mis` pages.
+- Reactive SPA; Blazor with Bootstrap 5 for chrome and forms. Website chrome is a fixed top status bar (Demo school heading, language, sign-in/out). The public homepage at `/` and sign-in at `/login` are header-only; `/edit` is header-only when that route is present. MIS routes add a left navigation panel (icon plus label, collapsible to icons on desktop; labelled drawer on narrow viewports). Public Demo school home and MIS share that brand and type with distinct content width and density (UI-06). Phase 7 delivered the Bootstrap kit and Light/Dark preference (UI-09, UI-12). Phase 8 remaining work is UI-01–UI-05, UI-07, UI-08, UI-10, and UI-11.
 - Include third-party JavaScript from **cdnjs** only.
 - Usable from 360px; dates UTC ISO-8601 in storage.
 - **Multi-language:** website and API ship with English, Welsh, Spanish, and Bulgarian; architecture allows additional languages without feature rewrites (see §5.2a).
@@ -675,7 +675,7 @@ School website (WEB-01–WEB-03) is out of this solution. Spec: `websiterequirem
 - [ ] Shared MIS page frame on `/mis` routes (UI-02)
 - [ ] Consistent forms, tables, and status/empty/error patterns (UI-03, UI-04, UI-10)
 - [ ] Header/sidebar polish with existing landmarks and collapse/drawer behaviour (UI-05)
-- [ ] Public `/` and `/login` stay header-only; MIS keeps the left nav; two surfaces of one product (UI-06)
+- [x] Public `/` and `/login` stay header-only; MIS keeps the left nav; two surfaces of one product (UI-06)
 - [ ] Density, metric summaries, and 360px–desktop responsive pass (UI-07, UI-08)
 - [ ] Website unit tests and a11y inventory/scans updated for restyled routes (UI-11, TEST-03, A11Y-04)
 

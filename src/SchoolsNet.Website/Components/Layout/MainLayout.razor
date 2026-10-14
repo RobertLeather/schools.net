@@ -12,7 +12,7 @@
 
 <a class="skip-link" href="#main-content">@L["SkipToContent"]</a>
 
-<div class="app-shell @(HideSidebar ? "app-shell--no-nav" : null) @(IsPublicHome ? "app-shell--public" : null)" @onkeydown="OnShellKeyDown">
+<div class="@PublicSiteChrome.ShellClass(Navigation.Uri)" @onkeydown="OnShellKeyDown">
     <header class="app-header">
         @if (!HideSidebar)
         {
