@@ -34,58 +34,58 @@
         }
 
         <article class="card card-body detail-card">
-            <dl class="page-stack">
-                <div>
+            <dl class="detail-list">
+                <div class="detail-list__row">
                     <dt>@L["GivenName"]</dt>
                     <dd>@pupil.GivenName</dd>
                 </div>
-                <div>
+                <div class="detail-list__row">
                     <dt>@L["FamilyName"]</dt>
                     <dd>@pupil.FamilyName</dd>
                 </div>
                 @if (pupil.PreferredName is not null)
                 {
-                    <div>
+                    <div class="detail-list__row">
                         <dt>@L["PreferredName"]</dt>
                         <dd>@pupil.PreferredName</dd>
                     </div>
                 }
                 @if (pupil.DateOfBirth is not null)
                 {
-                    <div>
+                    <div class="detail-list__row">
                         <dt>@L["DateOfBirth"]</dt>
                         <dd>@LocaleFormatter.FormatDate(pupil.DateOfBirth, Session.Language)</dd>
                     </div>
                 }
                 @if (pupil.Upn is not null)
                 {
-                    <div>
+                    <div class="detail-list__row">
                         <dt>@L["Upn"]</dt>
                         <dd>@pupil.Upn</dd>
                     </div>
                 }
-                <div>
+                <div class="detail-list__row">
                     <dt>@L["YearGroup"]</dt>
                     <dd>@(pupil.YearGroup ?? "—")</dd>
                 </div>
-                <div>
+                <div class="detail-list__row">
                     <dt>@L["RegistrationGroup"]</dt>
                     <dd>@(pupil.RegistrationGroup ?? "—")</dd>
                 </div>
-                <div>
+                <div class="detail-list__row">
                     <dt>@L["Status"]</dt>
                     <dd>@pupil.Status</dd>
                 </div>
                 @if (pupil.SendFlags is not null)
                 {
-                    <div>
+                    <div class="detail-list__row">
                         <dt>@L["SendFlags"]</dt>
                         <dd>@pupil.SendFlags</dd>
                     </div>
                 }
                 @if (pupil.SafeguardingNotes is not null)
                 {
-                    <div>
+                    <div class="detail-list__row">
                         <dt>@L["SafeguardingNotes"]</dt>
                         <dd>@pupil.SafeguardingNotes</dd>
                     </div>

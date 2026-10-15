@@ -10,7 +10,7 @@ Phase 0–7 MIS website routes and WCAG 2.2 target levels. School-website produc
 | `/mis` | MIS home | **AAA** | Status bar and left nav landmarks, heading hierarchy |
 | `/mis/pupils` | Pupil list | **AAA** | Table headers; first-column labelled **View** button opens pupil detail; **New Pupil** button (REC-07) |
 | `/mis/pupils/new` | New pupil | **AAA** | Empty two-column labelled editor (rounded box); date of birth calendar; contacts below; no attendance, behaviour, or safeguarding sections |
-| `/mis/pupils/{id}` | Pupil detail | **AAA** | Form labels, role-filtered fields, contact link workflow |
+| `/mis/pupils/{id}` | Pupil detail | **AAA** | Identity card two-column label/value rows (REC-12); form labels, role-filtered fields, contact link workflow |
 | `/mis/contacts` | Contact list | **AAA** | Table headers, create-contact labels |
 | `/mis/staff` | Staff list | **AAA** | Same patterns as pupils |
 | `/mis/staff/{id}` | Staff detail | **AAA** | Employment fields, link-user form |
