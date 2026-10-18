@@ -54,7 +54,7 @@ Every listed route uses `MainLayout.razor`. Chrome is a fixed top status bar (`h
 
 Automated scans load this shell on every AAA route. Manual residual checks must cover the status bar, expanded and collapsed desktop states, and the mobile drawer.
 
-Automated gate: axe-core via Playwright (`a11y/`) and optional Pa11y. Serious/critical violations on AAA-target routes fail the gate (A11Y-02, A11Y-03). The suite scans public routes, signed-out app shells, and signed-in AAA routes when demo login succeeds.
+Automated gate: axe-core via Playwright (`a11y/`) and optional Pa11y. Serious/critical violations on AAA-target routes fail the gate (A11Y-02, A11Y-03). Specs are split by completed phase (`phase0`–`phase7`) plus an AA-floor spec. Shell scans cover every inventory route, including `/mis/pupils/new`. Signed-in scans (one demo login) cover Phases 0–7 primary flows, Light/Dark on Settings and pupils, and IdP config. Phase 7 also scans public/MIS chrome, collapsed desktop nav, the mobile drawer, and Light/Dark on sample routes.
 
 Documented pipeline failure (A11Y-03): `cd a11y && npm ci && npx playwright install chromium && npm run test:a11y` must exit non-zero on serious/critical violations. Unit tests run in CI (`.github/workflows/ci.yml`). Enable the a11y job in that workflow when the website is served in CI.
 

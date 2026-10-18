@@ -116,7 +116,9 @@ cd a11y && npm install && npx playwright install chromium
 npm run test:a11y
 ```
 
-Serious/critical axe violations on AAA-target routes fail the gate (A11Y-03). The suite covers public routes, signed-out app shells, and signed-in AAA pages when demo login succeeds (`admin@oak.schools.local` / `ChangeMe!123` with API and data services running). Inventory: `docs/a11y/page-inventory.md`. Website session cookies keep the signed-in circuit after the post-login `/session` persist redirect. This command is the documented pipeline failure gate until the a11y job is enabled in CI against a running website.
+On Windows run these commands with Node from `C:\Program Files\nodejs` (`npx.cmd`). On WSL the suite downloads `libnspr4`/`libnss3`/`libasound` into `~/.cache/ms-playwright/syslibs` so Linux Chromium can start (`sudo npx playwright install-deps chromium` is the distro-package equivalent). AA-floor only: `npm run test:a11y:aa`.
+
+Serious/critical axe violations on AAA-target routes fail the gate (A11Y-03). Specs are split by completed phase (`a11y/tests/phase0-a11y.spec.ts`–`phase7-a11y.spec.ts`) plus `aa-floor.spec.ts` and a single signed-in walk (`signed-in-a11y.spec.ts`) so login stays within the 5/min rate limit. The suite covers public routes, signed-out shells for every inventory page (including New Pupil), Phase 7 Light/Dark and chrome states, and signed-in Phases 0–7 when demo login succeeds (`admin@oak.schools.local` / `ChangeMe!123` with API and data services running). Inventory: `docs/a11y/page-inventory.md`. Website session cookies keep the signed-in circuit after the post-login `/session` persist redirect. This command is the documented pipeline failure gate until the a11y job is enabled in CI against a running website.
 
 Manual residual checks (A11Y-05): keyboard-only navigation (skip link, status bar language and sign-in, sidebar links, collapse/expand, mobile hamburger drawer), visible focus, 200% zoom, screen-reader smoke on login and pupil list. Exercise the shell expanded and collapsed on a wide viewport, and the labelled drawer at ≤720px.
 

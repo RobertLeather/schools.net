@@ -57,7 +57,7 @@ html[data-bs-theme="dark"] {
     --app-header-bg: #1a1a1a;
     --app-header-fg: #f1f3f4;
     --app-sidebar-bg: #1c1c1c;
-    --app-nav-active: #a8c7fa;
+    --app-nav-active: #d2e3fc; /* ≥7:1 on --app-nav-active-bg for AAA active nav */
     --app-chip-bg: #1a3a6b;
     --app-primary: #8ab4f8;
     --app-primary-hover: #aecbfa;

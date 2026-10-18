@@ -5,7 +5,8 @@
   "description": "Open-source WCAG 2.2 a11y gate (axe-core via Playwright)",
   "scripts": {
     "test:a11y": "playwright test",
-    "test:a11y:aaa": "playwright test --grep @aaa"
+    "test:a11y:aaa": "playwright test --grep @aaa",
+    "test:a11y:aa": "playwright test tests/aa-floor.spec.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.1",
